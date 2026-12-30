@@ -1,0 +1,36 @@
+---
+name: produksi-animasi
+description: Koordinasikan produksi dari ide sampai MP4, konsistensi karakter lintas episode, penyutradaraan dialog, penataan latar, animasi deterministik dan sinkronisasi audio.
+---
+# Produksi animasi lintas agen
+
+Mulai dari tahap yang diminta. Baca [peta pilihan](../../AGENTS.md) bila proyek belum memiliki mesin. Jika sudah ada proyek, periksa versi terakhir, naskah, aset dan file hasil sebelum mengubah apa pun.
+
+## Menentukan ritme
+
+- Untuk komedi pendek, tunjukkan tindakan sehari-hari, satu aturan mustahil, akibat berantai, lalu respons yang justru biasa saja. Misalnya pembeli menyalakan kipas warung, atap ikut terbang, penjual berkomentar soal angka pada sakelar. Biarkan gambar membuktikan keanehan. Gunakan pembuka khas seri hanya bila sesuai.
+- Untuk episode 5–8 menit, bangun keinginan tokoh sebelum insiden. Tulis satu akibat yang memaksa tokoh mengambil tindakan di setiap sambungan adegan. Sisakan masalah kecil untuk episode berikutnya setelah konflik utama selesai.
+- Contoh susunan awal 100 detik ialah 0–4 detik pemancing, 4–16 konteks, 16–46 eskalasi, 46–73 titik balik, 73–94 akibat, dan 94–100 lelucon terakhir. Geser batas mengikuti rekaman dan ekspresi.
+- [Bang Story](../bang-story/SKILL.md) untuk rencana shot. [VoiceStudio](../voicestudio/SKILL.md) untuk uji suara. Minta persetujuan hanya untuk keputusan yang benar-benar belum diambil dan memengaruhi arah proyek, biaya atau publikasi.
+
+## Karakter yang kembali
+
+Simpan satu modul pembuat rig dan satu profil per tokoh. Kunci revisi, proporsi, rambut, warna, aksesori, tinggi mata dan posisi pivot. Buat lembar tampak depan, tiga perempat, samping, dan belakang. Bedakan pemeran melalui siluet serta ritme gerak sejak bentuk dasar. Simpan ekspresi, kostum sementara, dan kerusakan di lapisan terpisah. Periksa ulang setelah mengganti material dan tata cahaya.
+
+Untuk dialog di kamar kos, petakan pintu, garis antartokoh dan posisi kamera. Mulai dengan dua tokoh dan benda yang diperebutkan. Potong ke bahu pembicara untuk melihat reaksi pendengar. Arahkan mata dulu, lanjut kepala, lalu badan. Sisipkan pandangan singkat ke benda, perpindahan berat badan dan jeda dengar. Tokoh tidak perlu terus menghadap kamera. Untuk gestur meraih, ikat properti ke tangan setelah kontak dan pertahankan transformasi dunianya ketika dilepas.
+
+## Set dan efek
+
+Buat denah lantai, lebar lorong dan jarak antarbangunan. Isi tiga lapis perspektif. Periksa tepi set dari semua lintasan kamera, termasuk saat pintu terbuka. Pakai ulang prop kecil dengan variasi terukur. Pastikan tokoh dan grafis tetap terbaca di atas set yang kaya detail.
+
+Bila diminta sinematik, gunakan bayangan lembut, material dengan kekasaran bervariasi, dan tone mapping yang cocok. Beri bloom pada sumber cahaya, bukan seluruh wajah. Guncangan dan pemisahan warna memuncak pada benturan lalu reda. Untuk hit-stop empat frame, bekukan waktu pose pada empat indeks dan tentukan secara terpisah apakah suara atau kilatan tetap berjalan. Posisikan HUD dan teks setelah efek optik.
+
+## Waktu dan suara
+
+Buat semua pose, kamera, simulasi, partikel, teks dan kedipan sebagai fungsi waktu. Gunakan seed stabil dan cache fisika yang diperlukan. Hitung frame ke-i pada i/fps dengan indeks pertama 0. Uji urutan maju, mundur dan kembali ke waktu yang sama. Jangan mengandalkan jam komputer. Halaman lokal harus menyediakan `window.setAnimationTime(seconds)` dan `window.isReady = true` sesudah aset siap. Gunakan `window.animationInfo = {width,height,fps,frames}` untuk validasi tambahan.
+
+Pilih satu master audio tanpa memotong ujung kata. Sinkronkan subtitle dan gerak mulut memakai klip terpilih sesudah penyesuaian jeda. Untuk dialog yang direvisi, perbarui juga teks tertanam, SRT, bentuk mulut dan pemicu aksi. Hitung sampel secara absolut dari waktu global. Jangan mengulang musik atau penghitung partikel saat berganti segmen.
+
+## Ekspor
+
+Lihat [perintah render](../../docs/render.md). Gunakan [pemeriksaan animasi](../periksa-animasi/SKILL.md) untuk mengambil sampel setiap adegan dan memeriksa file akhir. Bedakan hasil uji cepat, hasil penuh dan tahap yang belum diuji. Sebutkan berkas hasil, ukuran, durasi dan keputusan kreatif yang perlu ditinjau. Publikasikan hanya ke tujuan yang diminta.

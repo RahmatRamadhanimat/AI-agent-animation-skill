@@ -1,0 +1,32 @@
+{
+  "animasi": {
+    "repo": "artemnovitckii/claude-animation-skills",
+    "commit": "e225238a715e5533c0c8f1579eb159a2b849760a",
+    "license": "MIT"
+  },
+  "bang-story": {
+    "repo": "bangtutorial/bang-story",
+    "commit": "c71651adacc724d74ef26a59c4a2183d93b29784",
+    "license": "MIT"
+  },
+  "bang-animation-roblox": {
+    "repo": "bangtutorial/bang-animation-roblox",
+    "commit": "e5e42a2751c0621ae4592924cb94235378935814",
+    "license": "MIT"
+  },
+  "bang-animation-flatink": {
+    "repo": "bangtutorial/bang-animation-flatink",
+    "commit": "5a9a1b34c81afee5796bce37d94e7633271f3a6c",
+    "license": "MIT"
+  },
+  "blender-roblox": {
+    "repo": "Cautioned/Blender-Animations-Plugin",
+    "commit": "48a1ea03e3d737068c6a53abb83bb8dd638f3ac7",
+    "license": "GPL-3.0"
+  },
+  "voicestudio": {
+    "repo": "debpalash/VoiceStudio",
+    "commit": "7c1559f5e0490b077677e19dde9fa9d33a705d8f",
+    "license": "AGPL-3.0"
+  }
+}

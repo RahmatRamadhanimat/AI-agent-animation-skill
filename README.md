@@ -1,1 +1,79 @@
-# AI-agent-animation-skill
+# AI Agent Animation Skill
+
+Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **23 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
+
+![Contoh warung dengan tokoh 2D, kios dan deretan toko 3D](docs/warung.jpg)
+
+*Cuplikan komposisi [warung](skills/cartoon-world/engine/src/worlds/warung.ts), dirender dengan Remotion dan Three.js.*
+
+[Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
+
+## Coba dalam satu menit
+
+Buka folder proyek di agen yang dapat membaca Markdown. Arahkan agen ke [AGENTS.md](AGENTS.md) atau langsung ke file `SKILL.md` yang diperlukan. Untuk mencoba alat perencanaan, cukup gunakan Python 3.10+.
+
+```bash
+git clone https://github.com/RahmatRamadhanimat/AI-agent-animation-skill.git
+cd AI-agent-animation-skill
+python tools/skills.py list
+python skills/bang-story/scripts/rencana.py examples/warung.json --out output/rencana
+```
+
+Buka `output/rencana/shot.csv`, `dialog.srt` dan `sampel.json`. Contoh ini membagi komedi **Kipas Angin Warung** menjadi tiga pengambilan gambar sepanjang delapan detik. Gambar di atas berasal dari demo terpisah berdurasi lima detik.
+
+### Contoh instruksi untuk agen
+
+> Baca AGENTS.md. Buat komedi vertikal 20 detik, 30 fps. Pembeli minta kipas dinyalakan. Semua benda di warung ikut terbang, kecuali satu bungkus kerupuk. Penjual tetap tenang. Pakai bang-story dan bang-animation-roblox. Arahkan mata tokoh ke lawan bicara. Tunjukkan reaksi penjual sebelum kalimat terakhir. Render contoh tiap adegan, periksa kontak tangan serta batas subtitle, lalu ekspor MP4 dan lembar kontak.
+
+Agen yang bisa menjalankan perintah dapat mengerjakan render bila dependensi tersedia. Untuk agen yang hanya bisa membaca teks, lampirkan panduan skill dan minta naskah, kode, atau daftar perintah yang dapat dijalankan di komputer sendiri.
+
+### Pemasangan opsional
+
+Jika agen mendukung folder skill, pilih lokasi yang dikenali agen tersebut. Contoh berikut menggunakan `.agents/skills` di proyek saat ini. Jalankan baris kedua setelah memeriksa rencana pada baris pertama.
+
+```bash
+python tools/skills.py link produksi-animasi bang-story bang-animation-roblox periksa-animasi --dest .agents/skills --dry-run
+python tools/skills.py link produksi-animasi bang-story bang-animation-roblox periksa-animasi --dest .agents/skills
+```
+
+Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan simbolis, melewati lokasi yang sudah terisi, dan mempertahankan referensi ke `kit/`. Simpan folder sumber di tempatnya. Jika sistem membatasi tautan, langsung gunakan file Markdown. Pada Bash, `./install.sh` menampilkan katalog. Folder `.claude-plugin` hanya diperlukan untuk integrasi opsional dengan Claude Code.
+
+## Pilih alur kerja
+
+| Kebutuhan | Skill | Hasil |
+|---|---|---|
+| Produksi satu video atau seri | [produksi-animasi](skills/produksi-animasi/SKILL.md) | Alur dari ide hingga ekspor, kontinuitas karakter dan kamera |
+| Cerita, dialog, dan ritme | [bang-story](skills/bang-story/SKILL.md) | Pembagian adegan, daftar shot, subtitle SRT dan frame uji |
+| Film pendek bergaya blok | [roblox](skills/roblox/SKILL.md) | Template animasi pendek dengan HyperFrames |
+| Adegan blok dengan kontrol kamera dan waktu | [bang-animation-roblox](skills/bang-animation-roblox/SKILL.md) | Starter Three.js, rig, cahaya, aksi dan efek |
+| Kartun tinta datar | [bang-animation-flatink](skills/bang-animation-flatink/SKILL.md) | Storyboard dan simulasi gerak kamera 3D |
+| Kartun horizontal | [cartoon-world](skills/cartoon-world/SKILL.md) | Karakter 2D di set 3D dengan Remotion |
+| Rig dan pertukaran animasi | [blender-roblox](skills/blender-roblox/SKILL.md) | Pemeriksaan rig di Blender dan koneksi lokal RBXMonkey |
+| Dialog Indonesia | [voicestudio](skills/voicestudio/SKILL.md) | Profil pemeran, uji ucapan dan arahan ekspresi |
+| Pemeriksaan akhir | [periksa-animasi](skills/periksa-animasi/SKILL.md) | Jumlah frame, durasi audio, lembar kontak dan audit batas dari data adegan |
+
+![Urutan frame dari contoh animasi blok dan pratinjau kamera Flatink](docs/adegan.jpg)
+
+*Di kiri, contoh gerak dari starter blok. Di kanan, simulasi posisi kamera Flatink sebelum ilustrasi akhir.*
+
+### Gaya lain
+
+- **Dunia 3D** · [low-poly](skills/low-poly/SKILL.md) · [minecraft](skills/minecraft/SKILL.md) · [ps2](skills/ps2/SKILL.md) · [sims](skills/sims/SKILL.md) · [map-route](skills/map-route/SKILL.md)
+- **Penjelasan visual** · [breakdown](skills/breakdown/SKILL.md) · [kurzgesagt](skills/kurzgesagt/SKILL.md) · [vox](skills/vox/SKILL.md) · [stick-figure](skills/stick-figure/SKILL.md) · [zach-d-films](skills/zach-d-films/SKILL.md) dengan alias [zach-3d-films](skills/zach-3d-films/SKILL.md)
+- **Grafik dan animasi minimal** · [graph](skills/graph/SKILL.md) · [dan-koe](skills/dan-koe/SKILL.md) · [anthropic](skills/anthropic/SKILL.md) · [minimalistic-graphics](skills/minimalistic-graphics/SKILL.md)
+
+## Pelajaran dari produksi episode
+
+- **Akting** — tandai posisi pintu, lawan bicara dan benda utama. Gerakkan mata sebelum kepala. Saat seseorang bicara, tunjukkan reaksi pendengar.
+- **Karakter berulang** — simpan versi rig, palet, patokan tinggi, profil suara serta contoh tiga emosi. Dengarkan dialog berpasangan supaya aksen dan energi tetap sesuai.
+- **Set dan tabrakan** — cek ruangan dari lintasan kamera, termasuk lewat jendela atau pintu terbuka. Tandai persentuhan yang disengaja, lalu periksa benda yang menembus dan kaki yang melayang.
+- **Render panjang** — gunakan nomor frame global, waktu absolut dan satu master audio. Periksa sambungan bagian, margin antarmuka ponsel dan perubahan subtitle. Lembar kontak membantu meninjau sampel. Pemeriksaan setiap frame membutuhkan data posisi dari adegan.
+
+## Dependensi sesuai kebutuhan
+
+- **Perencanaan dan katalog** menggunakan pustaka standar Python. Jalankan `python -m unittest discover -s tests -v` untuk menguji alat dasar.
+- **Render HTML** menggunakan Playwright, Chromium, FFmpeg dan FFprobe. Ikuti [contoh perintah lengkap](docs/render.md). Gaya berbasis HyperFrames memiliki langkah penyiapan di masing-masing skill.
+- **Cartoon World** memerlukan Node.js, npm dan Chromium. Mulai dengan komposisi `warung` yang memakai bentuk lokal. Dunia lain bisa memerlukan model tambahan.
+- **Blender dan suara** memakai aplikasi atau mesin lokal pilihan. Pasang Blender, add-on, Roblox Studio, VoiceStudio atau model suara hanya saat jalurnya dipakai. Lihat [sumber terkunci](SUMBER.md) untuk mengambil kode proyek asal.
+
+Periksa izin penggunaan model, suara dan aset sebelum menerbitkan video. Simpan materi produksi pribadi di `local/` serta hasil ekspor di `output/`. Kedua folder diabaikan Git.

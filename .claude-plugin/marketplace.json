@@ -1,0 +1,14 @@
+{
+  "name": "ai-agent-animation-skill",
+  "owner": {
+    "name": "RahmatRamadhanimat"
+  },
+  "description": "Skill animasi lintas agen untuk cerita, adegan, suara, render, dan pemeriksaan hasil.",
+  "plugins": [
+    {
+      "name": "ai-agent-animation-skill",
+      "source": "./",
+      "description": "Skill animasi lintas agen untuk cerita, adegan, suara, render, dan pemeriksaan hasil."
+    }
+  ]
+}

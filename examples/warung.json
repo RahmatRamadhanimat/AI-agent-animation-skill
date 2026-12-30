@@ -1,0 +1,14 @@
+{
+  "judul":"Kipas Angin Warung",
+  "fps":30, "lebar":1080, "tinggi":1920, "frame":240,
+  "tokoh":["Pembeli","Penjual"],
+  "shot":[
+    {"awal":0,"akhir":75,"kamera":"Dua tokoh, pembeli di kiri","aksi":"Penjual menaruh mangkuk panas. Pembeli meraih sakelar kipas.","fokus":["Pembeli","Penjual","mangkuk"]},
+    {"awal":75,"akhir":150,"kamera":"Dari bahu penjual ke sakelar","aksi":"Jari menekan angka satu. Semua sendok dan daun beterbangan ke kanan.","fokus":["jari","sakelar"]},
+    {"awal":150,"akhir":240,"kamera":"Kembali ke sumbu awal","aksi":"Pembeli memegang mangkuk. Atap warung melintas di belakang penjual yang tetap tenang.","fokus":["Pembeli","Penjual","mangkuk"]}
+  ],
+  "dialog":[
+    {"awal":7,"akhir":61,"tokoh":"Pembeli","teks":"Kipasnya nyala, Bu?"},
+    {"awal":157,"akhir":216,"tokoh":"Penjual","teks":"Itu baru angka satu."}
+  ]
+}

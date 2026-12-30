@@ -1,0 +1,12 @@
+# Petunjuk kerja untuk agen
+
+Gunakan jalur relatif terhadap akar repositori. Ikuti permintaan pengguna, periksa proyek yang ada dan baca hanya panduan yang relevan. Agen dapat membuka file Markdown langsung. Bila direktori skill berupa tautan, cari lokasi sumber aslinya sebelum mencari file pendamping.
+
+1. **Pilih tahap.** Untuk pekerjaan lengkap mulai dari [produksi-animasi](skills/produksi-animasi/SKILL.md). Untuk naskah atau revisi alur pilih [bang-story](skills/bang-story/SKILL.md). Jika hanya diminta mengaudit, langsung gunakan [periksa-animasi](skills/periksa-animasi/SKILL.md).
+2. **Pilih mesin sesuai proyek.** Gunakan [roblox](skills/roblox/SKILL.md) untuk template pendek atau [bang-animation-roblox](skills/bang-animation-roblox/SKILL.md) untuk kontrol set dan kamera. Gunakan [bang-animation-flatink](skills/bang-animation-flatink/SKILL.md) untuk tinta datar, [cartoon-world](skills/cartoon-world/SKILL.md) untuk set 3D dengan karakter 2D atau [blender-roblox](skills/blender-roblox/SKILL.md) untuk rig. Gaya lain tercantum di [katalog](README.md). Pertahankan jalur berbasis kode bila diminta. Lewati tahap generator eksternal yang tidak sesuai.
+3. **Tentukan kontrak waktu.** Simpan ukuran, FPS, jumlah frame, dan batas shot dengan awal inklusif serta akhir eksklusif. Gunakan satuan yang sama untuk audio dan gambar. Jangan menukar render HyperFrames, HTML dan Remotion tanpa mengadaptasi kontrol waktunya.
+4. **Jaga identitas tokoh.** Gunakan rig dan rekaman yang disetujui. Untuk dialog lihat [voicestudio](skills/voicestudio/SKILL.md). Cari klip yang bisa dipakai ulang sebelum sintesis. Catat perubahan suara, arah pandang, serta properti yang berpindah tangan.
+5. **Kerjakan di salinan.** Tempatkan aset dan profil pribadi di `local/`, ekspor di `output/`. Pertahankan template dan lisensi sumber. Gunakan dependensi yang memang dibutuhkan. Pastikan izin bila penggunaan layanan berbiaya atau penerbitan belum diotorisasi.
+6. **Uji lalu laporkan.** Ambil sampel tiap shot dan sekitar benturan atau potongan. Periksa latar, kontak kaki dan tangan, ekspresi, subtitle dan suara. Jalankan [render lokal](docs/render.md) untuk halaman HTML yang kompatibel. Laporkan hasil yang benar-benar diuji dan batas pengujiannya. Bedakan pratinjau dan video penuh.
+
+Jika perintah tidak didukung, berikan berkas atau langkah yang masih dapat dijalankan di lingkungan pengguna. Jangan memasukkan kredensial, acuan suara pribadi, atau materi produksi mentah ke Git.
