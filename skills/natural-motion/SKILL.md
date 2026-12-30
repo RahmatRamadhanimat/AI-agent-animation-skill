@@ -4,6 +4,8 @@ description: Animasikan gerak tokoh yang luwes dan dapat diputar ulang dari fram
 ---
 # Gerak dan kontak tokoh
 
+Untuk siku dan lutut, pijakan di dua ketinggian dan gerak jatuh dari samping, gunakan [fisika karakter](../character-physics/SKILL.md).
+
 Mulai dengan tiga pose kunci setiap aksi, yaitu antisipasi, kontak dan pemulihan. Tentukan titik tumpu serta sasaran tokoh. Bila tokoh berbicara, gunakan jeda rekaman untuk memberi ruang bagi reaksi pendengar. Bedakan tempo tiap tokoh. Jangan membuat semua orang bergerak serempak.
 
 ## Modul gerak

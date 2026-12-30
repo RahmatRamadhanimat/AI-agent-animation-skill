@@ -1,12 +1,30 @@
 # AI Agent Animation Skill
 
-Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **43 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
+Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **44 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
 
 ![Contoh warung dengan tokoh 2D, kios dan deretan toko 3D](docs/warung.jpg)
 
 *Cuplikan komposisi [warung](skills/cartoon-world/engine/src/worlds/warung.ts), dirender dengan Remotion dan Three.js.*
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
+
+## V2.8 · Fisika karakter
+
+![Jalu mengambil bola, melompat dan terkena bola pantul di Gang Melati](docs/bola-v28.jpg)
+
+**[Tonton Bola Balik dengan suara](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v2.8.0/docs/bola-v28.mp4)** · [Panduan](docs/v28.md) · [Skill character-physics](skills/character-physics/SKILL.md) · [Kode adegan](examples/v28)
+
+Jalu mengambil bola, melompati palang lalu melempar ke papan. Saat bola berbalik, tubuhnya terpental. Modul ini menambahkan siku dan lutut pada salinan rig, menjaga titik pijak dan menghitung respons jatuh dari samping. Skrip palang memperlihatkan bagaimana posisi penghalang menentukan apakah Jalu tersandung.
+
+Dengan Python 3.10+ dan Node.js 18+, jalankan dari akar repositori.
+
+```bash
+python tools/demo_v28.py
+node local/demo-v28/palang.mjs
+python -m http.server 8765 --bind 127.0.0.1 --directory local/demo-v28
+```
+
+Buka [demo WebGL2](http://127.0.0.1:8765/) lalu pilih **Putar dengan efek suara**.
 
 ## V2.7 · Pustaka aset Gang Melati
 
@@ -216,7 +234,7 @@ Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan s
 ## Dependensi sesuai kebutuhan
 
 - **Perencanaan dan katalog** menggunakan pustaka standar Python. Jalankan `python -m unittest discover -s tests -v` untuk menguji alat dasar.
-- **V2.1 sampai V2.4, V2.6 dan V2.7** menggunakan Node.js 18+ untuk pemeriksaan profil karakter dan uji modul melalui `node --test tests/v21.test.mjs tests/v22.test.mjs tests/v23.test.mjs tests/v24.test.mjs tests/v26.test.mjs tests/v27.test.mjs`. Uji WAV dan demo dialog memerlukan NumPy. Pustaka Three.js yang diperlukan demo sudah disertakan.
+- **V2.1 sampai V2.4 dan V2.6 sampai V2.8** menggunakan Node.js 18+ untuk pemeriksaan profil karakter dan uji modul melalui `node --test tests/v21.test.mjs tests/v22.test.mjs tests/v23.test.mjs tests/v24.test.mjs tests/v26.test.mjs tests/v27.test.mjs tests/v28.test.mjs`. Uji WAV dan demo dialog memerlukan NumPy. Pustaka Three.js yang diperlukan demo sudah disertakan.
 - **Render HTML** menggunakan Playwright, Chromium, FFmpeg dan FFprobe. Ikuti [contoh perintah lengkap](docs/render.md). Gaya berbasis HyperFrames memiliki langkah penyiapan di masing-masing skill.
 - **Cartoon World** memerlukan Node.js, npm dan Chromium. Mulai dengan komposisi `warung` yang memakai bentuk lokal. Dunia lain bisa memerlukan model tambahan.
 - **Blender dan suara** memakai aplikasi atau mesin lokal pilihan. Pasang Blender, add-on, Roblox Studio, VoiceStudio atau model suara hanya saat jalurnya dipakai. Lihat [sumber terkunci](SUMBER.md) untuk mengambil kode proyek asal.
