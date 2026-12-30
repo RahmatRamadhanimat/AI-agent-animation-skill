@@ -44,3 +44,7 @@ Klip dalam [contoh V2.2](examples/v22/clips) ialah dialog sintetis orisinal Jalu
 ## Materi V2.6
 
 [Kopi Bikin Melek V2.6](docs/v26.md) menggunakan kembali profil dan set V2.1 serta empat rekaman sintetis, penanda bentuk mulut dan dialog V2.2. Arahan kamera, animasi papan harga, respons tubuh dan pengaturan warna dibuat untuk versi ini. Alat perbandingan menggabungkan video V2.2 dan V2.6 dengan satu jalur audio.
+
+## Materi V2.7
+
+[Gang Melati](docs/v27.md) memakai profil Jalu dan Nara dari V2.1 serta rig, tekstur prosedural dan Three.js dari starter Bang Tutorial. Bentuk kendaraan, bangunan, perabot, lingkungan dan properti dibuat dengan kode untuk koleksi ini. Galeri HTML menyertakan lisensi Bang Tutorial dan Three.js di elemen `template#lisensi`. Tidak ada unduhan model, rekaman suara atau musik untuk tur ini.

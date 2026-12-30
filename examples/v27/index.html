@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gang Melati · Pustaka aset 3D</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f2430;color:#fff9e8;font:16px system-ui;height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4vw;flex-wrap:wrap}
+b{font-size:21px}small{letter-spacing:.14em;color:#ffce69;font-weight:700}
+select,button{font:inherit;background:#234555;color:inherit;border:1px solid #4d707e;padding:.5em .75em;border-radius:8px}
+button{cursor:pointer;background:#ffce69;color:#142f40;font-weight:700}
+main{display:grid;place-items:center;min-height:0;container-type:size}
+canvas{display:block;width:min(100cqw,177.777778cqh);aspect-ratio:16/9}
+.clean header,.clean footer{display:none}.clean{display:block}.clean main{height:100%}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
+<header><div><small>V2.7 &nbsp; / &nbsp; ASET 3D</small><br><b>Gang Melati</b></div>
+<select aria-label="Model"><option value="">Tur satu gang</option></select></header>
+<main></main>
+<footer><span id="info">Memuat model…</span><button>Jeda</button></footer>
+<script type="module" src="adegan.mjs"></script>
+</html>

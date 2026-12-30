@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "items": [
+    {"id":"sari","asset":"warung","at":[-2.34,0,0]},
+    {"id":"melati","asset":"kos","at":[2.43,0,0]},
+    {"id":"et-1","asset":"kerupuk","on":"sari","slot":"etalase"},
+    {"id":"persediaan","asset":"rak","at":[-3.92,-0.58,0]},
+    {"id":"sarapan","asset":"meja","at":[0,-1.49,0]},
+    {"id":"minum","asset":"kopi","on":"sarapan","slot":"kiri"},
+    {"id":"air","asset":"termos","on":"sarapan","slot":"kanan"},
+    {"id":"camilan","asset":"kerupuk","on":"sarapan","slot":"tengah"},
+    {"id":"kursi","asset":"dingklik","at":[0,-0.67,0]},
+    {"id":"tunggu","asset":"bangku","at":[-2.61,-1.37,0],"yaw":0.2},
+    {"id":"taman","asset":"pot","at":[2.426,-0.63,0]},
+    {"id":"penerang","asset":"lampu","at":[-4.36,-1.35,0]},
+    {"id":"pohon-a","asset":"pohon","at":[-6.24,0,0]},
+    {"id":"pohon-b","asset":"pohon","at":[6.24,0,0]},
+    {"id":"motor","asset":"skuter","at":[3.88,-1.31,0],"yaw":-1.04},
+    {"id":"jalan-c","asset":"jalan","at":[-12,-4.4,-0.092]},
+    {"id":"jalan-a","asset":"jalan","at":[0,-4.4,-0.092]},
+    {"id":"jalan-b","asset":"jalan","at":[12,-4.4,-0.092]},
+    {"id":"pasar","asset":"angkot","at":[-2.83,-3.62,-0.092],"yaw":1.5707963267948966},
+    {"id":"pembeli","asset":"jalu","at":[-1.31,-1.38,0],"yaw":0.86,"outfit":"nila"},
+    {"id":"pemilik","asset":"nara","at":[1.32,-1.38,0],"yaw":-0.86}
+  ]
+}

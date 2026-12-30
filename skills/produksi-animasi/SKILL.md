@@ -6,7 +6,7 @@ description: Koordinasikan produksi dari ide sampai MP4, konsistensi karakter li
 
 Mulai dari tahap yang diminta. Baca [peta pilihan](../../AGENTS.md) bila proyek belum memiliki mesin. Jika sudah ada proyek, periksa versi terakhir, naskah, aset dan file hasil sebelum mengubah apa pun.
 
-Untuk adegan fisik, susun [dunia](../world-builder/SKILL.md), hitung [kontak](../collision-guard/SKILL.md), lalu pakai waktu kontak untuk [efek visual dan suara](../advanced-vfx/SKILL.md).
+Untuk set Indonesia, pilih [aset yang tersedia](../asset-library/SKILL.md) dan cocokkan dengan inventaris episode sebelumnya. Untuk adegan fisik, susun [dunia](../world-builder/SKILL.md), hitung [kontak](../collision-guard/SKILL.md), lalu pakai waktu kontak untuk [efek visual dan suara](../advanced-vfx/SKILL.md).
 
 Untuk seri, susun [bekal episode](../series-memory/SKILL.md) sebelum naskah. Jalankan [audit cerita](../continuity-guard/SKILL.md) sebelum mengunci daftar rekaman. Baca [contoh V2.5](../../docs/v25.md).
 
