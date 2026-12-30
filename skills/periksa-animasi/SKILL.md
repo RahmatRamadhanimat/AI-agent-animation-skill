@@ -6,6 +6,8 @@ description: Periksa hasil render, durasi suara, batas aman, objek yang menembus
 
 Pisahkan hasil ukur dari penilaian mata. Catat frame, objek, sebab, dan perubahan yang diperlukan. Simpan laporan bersama render.
 
+Untuk set Three.js, periksa [isi zona](../world-builder/SKILL.md) dan [kotak batas setiap pose](../collision-guard/SKILL.md). Bandingkan frame yang sama setelah lompat waktu dengan [audit V2.3](../../docs/v23.md).
+
 ## 1. Uji sebelum render
 
 Pilih frame pertama, tengah dan terakhir tiap shot ditambah kontak tangan, turn-around, ekstrem gerak kamera, cut, puncak cahaya, dan satu frame di kedua sisi benturan. Gunakan [alat rencana](../bang-story/SKILL.md) untuk daftar dasar. Putar juga cuplikan pendek pada kecepatan normal dan 0,25×.

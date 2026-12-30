@@ -6,6 +6,8 @@ description: Koordinasikan produksi dari ide sampai MP4, konsistensi karakter li
 
 Mulai dari tahap yang diminta. Baca [peta pilihan](../../AGENTS.md) bila proyek belum memiliki mesin. Jika sudah ada proyek, periksa versi terakhir, naskah, aset dan file hasil sebelum mengubah apa pun.
 
+Untuk adegan fisik, susun [dunia](../world-builder/SKILL.md), hitung [kontak](../collision-guard/SKILL.md), lalu pakai waktu kontak untuk [efek visual dan suara](../advanced-vfx/SKILL.md).
+
 ## Menentukan ritme
 
 - Untuk komedi pendek, tunjukkan tindakan sehari-hari, satu aturan mustahil, akibat berantai, lalu respons yang justru biasa saja. Misalnya pembeli menyalakan kipas warung, atap ikut terbang, penjual berkomentar soal angka pada sakelar. Biarkan gambar membuktikan keanehan. Gunakan pembuka khas seri hanya bila sesuai.

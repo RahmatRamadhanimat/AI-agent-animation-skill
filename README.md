@@ -1,12 +1,33 @@
 # AI Agent Animation Skill
 
-Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **30 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
+Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **33 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
 
 ![Contoh warung dengan tokoh 2D, kios dan deretan toko 3D](docs/warung.jpg)
 
 *Cuplikan komposisi [warung](skills/cartoon-world/engine/src/worlds/warung.ts), dirender dengan Remotion dan Three.js.*
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
+
+## V2.3 · Dunia 3D, benturan dan efek visual
+
+![Jalu meminta satu es batu dan sebuah portal menjatuhkannya di meja](docs/es-v23.jpg)
+
+**[Tonton Es Batu Satu Aja](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v2.3.0/docs/es-v23.mp4)** · [Cara menjalankan dan menguji](docs/v23.md) · [Sumber demo](examples/v23)
+
+| Skill | Kapan dipakai |
+|---|---|
+| [world-builder](skills/world-builder/SKILL.md) | Saat toko terlihat kosong, letak properti bertabrakan atau jalur tokoh terhalang. |
+| [collision-guard](skills/collision-guard/SKILL.md) | Saat properti jatuh, memantul, menembus dinding tipis atau mengenai tepi meja. |
+| [advanced-vfx](skills/advanced-vfx/SKILL.md) | Saat portal, serpihan, getaran kamera dan suara perlu mengikuti waktu kontak yang sama. |
+
+Demo 8,5 detik ini memakai Jalu dan Nara dari versi sebelumnya. Jalankan dari akar repo dengan Python 3.10+, NumPy dan Node.js 18+.
+
+```bash
+python tools/demo_v23.py
+python -m http.server 8765 --bind 127.0.0.1 --directory local/demo-v23
+```
+
+Buka [demo lokal](http://127.0.0.1:8765/) dan pilih **Putar dengan suara**. [Audit browser](tools/cek_v23.py) memeriksa kotak batas setiap pose dan menguji pemutaran ulang frame benturan.
 
 ## V2.2 · Suara dan ekspresi
 
@@ -73,8 +94,8 @@ Agen yang bisa menjalankan perintah dapat mengerjakan render bila dependensi ter
 Jika agen mendukung folder skill, pilih lokasi yang dikenali agen tersebut. Contoh berikut menggunakan `.agents/skills` di proyek saat ini. Jalankan baris kedua setelah memeriksa rencana pada baris pertama.
 
 ```bash
-python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera voice-dna indonesian-voice-director auto-lipsync facial-expression periksa-animasi --dest .agents/skills --dry-run
-python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera voice-dna indonesian-voice-director auto-lipsync facial-expression periksa-animasi --dest .agents/skills
+python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera voice-dna indonesian-voice-director auto-lipsync facial-expression world-builder collision-guard advanced-vfx periksa-animasi --dest .agents/skills --dry-run
+python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera voice-dna indonesian-voice-director auto-lipsync facial-expression world-builder collision-guard advanced-vfx periksa-animasi --dest .agents/skills
 ```
 
 Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan simbolis, melewati lokasi yang sudah terisi, dan mempertahankan referensi ke `kit/`. Simpan folder sumber di tempatnya. Jika sistem membatasi tautan, langsung gunakan file Markdown. Pada Bash, `./install.sh` menampilkan katalog. Folder `.claude-plugin` hanya diperlukan untuk integrasi opsional dengan Claude Code.
@@ -113,7 +134,7 @@ Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan s
 ## Dependensi sesuai kebutuhan
 
 - **Perencanaan dan katalog** menggunakan pustaka standar Python. Jalankan `python -m unittest discover -s tests -v` untuk menguji alat dasar.
-- **V2.1 dan V2.2** menggunakan Node.js 18+ untuk pemeriksaan profil karakter dan uji modul melalui `node --test tests/v21.test.mjs tests/v22.test.mjs`. Uji WAV dan demo dialog memerlukan NumPy. Pustaka Three.js yang diperlukan demo sudah disertakan.
+- **V2.1 sampai V2.3** menggunakan Node.js 18+ untuk pemeriksaan profil karakter dan uji modul melalui `node --test tests/v21.test.mjs tests/v22.test.mjs tests/v23.test.mjs`. Uji WAV dan demo dialog memerlukan NumPy. Pustaka Three.js yang diperlukan demo sudah disertakan.
 - **Render HTML** menggunakan Playwright, Chromium, FFmpeg dan FFprobe. Ikuti [contoh perintah lengkap](docs/render.md). Gaya berbasis HyperFrames memiliki langkah penyiapan di masing-masing skill.
 - **Cartoon World** memerlukan Node.js, npm dan Chromium. Mulai dengan komposisi `warung` yang memakai bentuk lokal. Dunia lain bisa memerlukan model tambahan.
 - **Blender dan suara** memakai aplikasi atau mesin lokal pilihan. Pasang Blender, add-on, Roblox Studio, VoiceStudio atau model suara hanya saat jalurnya dipakai. Lihat [sumber terkunci](SUMBER.md) untuk mengambil kode proyek asal.

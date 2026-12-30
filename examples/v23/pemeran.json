@@ -1,0 +1,34 @@
+{
+  "jalu": {
+    "revision": 2,
+    "language": "id-ID",
+    "engine": "omnivoice.cpp",
+    "model": "OmniVoice GGUF Q8_0",
+    "voice": "Acuan sintetis V2.2 01-jalu",
+    "style": "Pesanan ringan di kedai.",
+    "settings": {
+      "seed": 744,
+      "lang": "id",
+      "steps": 12,
+      "duration": 2.22,
+      "referenceSHA256": "10eee21e3b8c9630b877e82b47e4ca5e10fdec8f27eda56e0fe3284553b76be3",
+      "referenceText": "Nar, kopi yang bikin melek, dong!"
+    }
+  },
+  "nara": {
+    "revision": 2,
+    "language": "id-ID",
+    "engine": "omnivoice.cpp",
+    "model": "OmniVoice GGUF Q8_0",
+    "voice": "Acuan sintetis V2.2 02-nara",
+    "style": "Jawaban santai dengan jeda singkat.",
+    "settings": {
+      "seed": 3551,
+      "lang": "id",
+      "steps": 12,
+      "duration": 1.87,
+      "referenceSHA256": "1a8080ebbb896b1a31a76e07303d7f32036b392647e3607749cee07e284e5137",
+      "referenceText": "Tujuh puluh ribu."
+    }
+  }
+}

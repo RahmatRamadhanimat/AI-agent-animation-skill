@@ -21,6 +21,8 @@ bed and can phase through anything): its first shot is in `assets/starter/scene.
 
 Ikuti bahasa dan latar yang diminta untuk dialog, teks layar, papan nama dan narasi. Jika belum ditentukan, ikuti bahasa pengguna.
 
+Untuk set berisi perabot, benda bergerak cepat dan efek benturan, ikuti [alur Kedai Sore V2.3](../../docs/v23.md).
+
 ## The flow with the user (default, no connectors)
 
 | # | who | what | stop for |

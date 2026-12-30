@@ -1,0 +1,8 @@
+{
+  "fps": 24,
+  "frames": 204,
+  "lines": [
+    {"id":"01-jalu","role":"jalu","start":6,"end":63,"text":"Nar, es batunya satu aja, ya!","emotion":"ramah","direction":"Panggil Nara, beri tekanan pada satu, lalu akhiri dengan ringan."},
+    {"id":"02-nara","role":"nara","start":144,"end":191,"text":"Itu... ukuran kecil.","emotion":"jahil","direction":"Tanggapi ukuran es dengan santai. Beri jeda setelah kata pertama."}
+  ]
+}

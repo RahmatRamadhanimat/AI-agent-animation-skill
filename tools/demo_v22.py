@@ -16,7 +16,7 @@ from arahan import prepare
 from identitas import load
 
 
-def build(out, source=EXAMPLE, automatic=False):
+def build(out, source=EXAMPLE, automatic=False, *, quiet=False):
     if out.exists() or out.is_symlink():
         raise FileExistsError('Tujuan sudah terisi. Pilih nama baru.')
     plan=prepare(source/'dialog.json',source/'pemeran.json',source/'suara.lock.json')
@@ -32,7 +32,8 @@ def build(out, source=EXAMPLE, automatic=False):
             shutil.copy2(EXAMPLE/filename,page)
         shutil.copy2(SKILLS/'facial-expression/scripts/wajah.mjs',page)
         page.rename(out)
-    print('Siap',out/'index.html',plan['frames'],'frame')
+    if not quiet:
+        print('Siap',out/'index.html',plan['frames'],'frame')
 
 
 if __name__=='__main__':

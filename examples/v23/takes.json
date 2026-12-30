@@ -1,0 +1,18 @@
+{
+  "01-jalu": {
+    "key": "b7ee50f643b5eb8f8d126bc93f0c8cc7aef72bcf6bf9f92a422a53fc2d0c9c59",
+    "wav": "af4fb2b644d74791cbc456df64301a481bdd89a29a9427140fbcfa06ea800345",
+    "spoken": "Nar, es batunya satu aja, ya!",
+    "role": "jalu",
+    "emotion": "ramah",
+    "direction": "Panggil Nara, beri tekanan pada satu, lalu akhiri dengan ringan."
+  },
+  "02-nara": {
+    "key": "543b89ed49bcc23ea8ac5ef17770d566dcad52373c436f915a58da3000723f5c",
+    "wav": "a0ec29d103028b796842ae8ed11d911a3f43a5f88fde8cc464cb8c7c7885d1b0",
+    "spoken": "Itu... ukuran kecil.",
+    "role": "nara",
+    "emotion": "jahil",
+    "direction": "Tanggapi ukuran es dengan santai. Beri jeda setelah kata pertama."
+  }
+}

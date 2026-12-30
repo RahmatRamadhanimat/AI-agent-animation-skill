@@ -1,0 +1,28 @@
+{
+  "room":{"width":7.6,"depth":6.4,"height":3.5,"back":2.3},
+  "furniture":[
+    {"id":"meja","kind":"table","center":[0,0,0.35],"size":[1.26,0.86,0.70]},
+    {"id":"rak-kopi","kind":"rack","center":[-2.47,1.81,1.18],"size":[1.18,0.58,2.36]},
+    {"id":"rak-teh","kind":"rack","center":[2.47,1.81,1.18],"size":[1.18,0.58,2.36]},
+    {"id":"kasir","kind":"counter","center":[-3.35,0.26,0.63],"size":[0.66,1.82,1.26]},
+    {"id":"monstera","kind":"plant","center":[-2.20,1.07,0.58],"size":[0.75,0.75,1.16]},
+    {"id":"palem","kind":"plant","center":[2.24,1.07,0.66],"size":[0.76,0.76,1.32]},
+    {"id":"meja-samping","kind":"table","center":[3.27,0,0.34],"size":[0.92,0.74,0.68]},
+    {"id":"kursi-kiri","kind":"stool","center":[-2.77,-1.02,0.21],"size":[0.49,0.49,0.42]},
+    {"id":"kursi-kanan","kind":"stool","center":[3.24,-0.86,0.21],"size":[0.49,0.49,0.42]}
+  ],
+  "zones":[
+    {"id":"panggung","bounds":[-1.85,-0.9,1.85,1.4],"required":["table"]},
+    {"id":"sayap-kiri","bounds":[-3.8,-1.6,-1.85,2.3],"required":["rack","plant","counter","stool"]},
+    {"id":"sayap-kanan","bounds":[1.85,-1.6,3.8,2.3],"required":["rack","plant","table","stool"]}
+  ],
+  "clear":[{"id":"lorong","center":[0,1.32,0.9],"size":[3.4,0.85,1.8]}],
+  "shops":[
+    {"x":-6,"color":"#f0a055","name":"KUE"},
+    {"x":-3,"color":"#349a9d","name":"BUKU"},
+    {"x":0,"color":"#ba5745","name":"ROTI"},
+    {"x":3,"color":"#f4aa40","name":"BUNGA"},
+    {"x":6,"color":"#4e9291","name":"TEH"}
+  ],
+  "seed":438
+}

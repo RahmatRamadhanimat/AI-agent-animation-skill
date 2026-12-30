@@ -28,3 +28,7 @@ Perintah pertama menampilkan enam nama. Perintah kedua mengambil satu revisi Git
 ## Materi V2.2
 
 Klip dalam [contoh V2.2](examples/v22/clips) ialah dialog sintetis orisinal Jalu dan Nara. Proses menggunakan [OmniVoice](https://github.com/k2-fsa/OmniVoice), [bobot GGUF](https://huggingface.co/Serveurperso/OmniVoice-GGUF) dan [jalur mesin VoiceStudio](https://github.com/debpalash/VoiceStudio/blob/7c1559f5e0490b077677e19dde9fa9d33a705d8f/docs/engines/omnivoice-gguf.md). Lihat [proses dan batas penggunaan](docs/v22.md). Bobot model, mesin sintesis dan materi suara pribadi tidak disertakan.
+
+## Materi V2.3
+
+[Es Batu Satu Aja](docs/v23.md) memakai karakter demo V2.1 dan dua [dialog sintetis baru](examples/v23/clips). Acuan suara berasal dari klip sintetis V2.2 di atas. [Profil pemeran](examples/v23/pemeran.json) mencatat mesin, parameter dan sidik berkas acuan. Efek suara portal, es dan meja dibuat dengan [sintesis lokal](skills/advanced-vfx/scripts/dentum.py). Set dan simulasi dibuat untuk koleksi ini dengan pustaka Three.js dari starter blok.
