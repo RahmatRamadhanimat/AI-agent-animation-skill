@@ -6,6 +6,8 @@ description: Susun denah set Three.js bergaya blok, isi toko dan ruangan, jaga j
 
 Untuk set Indonesia yang bisa dipakai ulang, periksa [katalog Gang Melati](../asset-library/SKILL.md). Gunakan kotak hasil audit sebagai acuan dimensi. Format inventarisnya berbeda dari denah di bawah.
 
+Untuk ruangan yang bisa dimasuki, uji [interaksi dunia](../world-interaction/SKILL.md) ketika pintu tertutup dan setelah terbuka.
+
 Mulai dari kebutuhan tokoh. Tandai benda yang ia sentuh, jalur masuk, posisi lawan bicara dan bagian latar yang terlihat pada sudut sebaliknya. Sisakan bidang tenang di belakang wajah dan teks.
 
 1. Salin [denah Kedai Sore](../../examples/v23/denah.json) ke proyek. Gunakan meter, urutan koordinat `[x,y,z]` dan Z ke atas. Ruangan membentang dari `-width/2` sampai `width/2`, dari `back-depth` sampai `back`, dengan lantai di nol.

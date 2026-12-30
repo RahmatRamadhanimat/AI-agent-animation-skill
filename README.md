@@ -1,12 +1,26 @@
 # AI Agent Animation Skill
 
-Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **44 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
+Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **45 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
 
 ![Contoh warung dengan tokoh 2D, kios dan deretan toko 3D](docs/warung.jpg)
 
 *Cuplikan komposisi [warung](skills/cartoon-world/engine/src/worlds/warung.ts), dirender dengan Remotion dan Three.js.*
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
+
+## V2.9 · Interaksi dunia 3D
+
+![Jalu bangun, meninggalkan kos, naik tangga dan mengemudi ke Warung Sari](docs/telat-v29.jpg)
+
+**[Tonton Telat Lagi!](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v2.9.0/docs/telat-v29.mp4)** · [Panduan interaktif](docs/v29.md) · [Skill world-interaction](skills/world-interaction/SKILL.md) · [Kode](examples/v29)
+
+Jalu bangun pukul 07.30 dan buru-buru ke warung. Coba tiga mode dalam satu HTML. **Film** memutar adegan 11 detik. Di **Kamar**, buka pintu, jendela dan laci, atau nyalakan lampu. Pilih **Kemudikan** untuk menyetir mobil dengan tombol panah atau kontrol sentuh.
+
+Gunakan Python 3.10+ dari akar repositori. Buka hasilnya di browser dengan WebGL2 dan dukungan import map.
+
+```bash
+python tools/demo_v29.py --html local/Telat-Lagi.html
+```
 
 ## V2.8 · Fisika karakter
 
@@ -234,7 +248,7 @@ Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan s
 ## Dependensi sesuai kebutuhan
 
 - **Perencanaan dan katalog** menggunakan pustaka standar Python. Jalankan `python -m unittest discover -s tests -v` untuk menguji alat dasar.
-- **V2.1 sampai V2.4 dan V2.6 sampai V2.8** menggunakan Node.js 18+ untuk pemeriksaan profil karakter dan uji modul melalui `node --test tests/v21.test.mjs tests/v22.test.mjs tests/v23.test.mjs tests/v24.test.mjs tests/v26.test.mjs tests/v27.test.mjs tests/v28.test.mjs`. Uji WAV dan demo dialog memerlukan NumPy. Pustaka Three.js yang diperlukan demo sudah disertakan.
+- **V2.1 sampai V2.4 dan V2.6 sampai V2.9** menggunakan Node.js 18+ untuk pemeriksaan profil karakter dan uji modul melalui `node --test tests/v21.test.mjs tests/v22.test.mjs tests/v23.test.mjs tests/v24.test.mjs tests/v26.test.mjs tests/v27.test.mjs tests/v28.test.mjs tests/v29.test.mjs`. Uji WAV dan demo dialog memerlukan NumPy. Pustaka Three.js yang diperlukan demo sudah disertakan.
 - **Render HTML** menggunakan Playwright, Chromium, FFmpeg dan FFprobe. Ikuti [contoh perintah lengkap](docs/render.md). Gaya berbasis HyperFrames memiliki langkah penyiapan di masing-masing skill.
 - **Cartoon World** memerlukan Node.js, npm dan Chromium. Mulai dengan komposisi `warung` yang memakai bentuk lokal. Dunia lain bisa memerlukan model tambahan.
 - **Blender dan suara** memakai aplikasi atau mesin lokal pilihan. Pasang Blender, add-on, Roblox Studio, VoiceStudio atau model suara hanya saat jalurnya dipakai. Lihat [sumber terkunci](SUMBER.md) untuk mengambil kode proyek asal.

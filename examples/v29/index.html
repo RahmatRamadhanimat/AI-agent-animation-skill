@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telat Lagi! · Gang Melati</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102932;color:#fffaeb;font:16px system-ui;height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+header,footer,nav,section{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:12px 4vw}
+b{font-size:22px}small{color:#ffcc5b;letter-spacing:.14em;font-weight:800}
+button{border:1px solid #40616a;border-radius:9px;background:#1d414b;color:inherit;font:600 15px system-ui;padding:.65em .95em;cursor:pointer;touch-action:none;user-select:none}
+button:hover,button:focus-visible{border-color:#ffcf70}
+button.selected,button:active{color:#112d3c;background:#ffcc5b}
+main{display:grid;place-items:center;min-height:0;container-type:size}
+canvas{display:block;width:min(100cqw,177.777778cqh);aspect-ratio:16/9}
+input{accent-color:#ffbd47;width:min(40vw,460px)}
+[hidden],.clean header,.clean footer{display:none}.clean{display:block}.clean main{height:100%}
+#status{color:#ffda83;font-size:14px}
+@media(max-width:600px){header,footer{padding:8px 3vw}nav,section{gap:5px}button{padding:.62em .76em}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/":"./lib/three/addons/"}}</script>
+<header><div><small>GANG MELATI &nbsp; / &nbsp; V2.9</small><br><b>Telat Lagi!</b></div>
+<nav><button id="film" class="selected">Film</button><button id="room">Kamar</button><button id="drive">Kemudikan</button></nav></header>
+<main></main>
+<footer>
+<section id="playback"><button id="toggle">Jeda</button><input aria-label="Frame" type="range" min="0" max="263" value="0"><button id="sound">Putar dengan suara</button></section>
+<section id="house" hidden><button id="all">Semua</button><button data-part="doorOpen">Pintu</button><button data-part="windowOpen">Jendela</button><button data-part="drawerOpen">Laci</button><button data-part="light">Lampu</button></section>
+<section id="car" hidden><button data-key="ArrowLeft">◀ Kiri</button><button data-key="ArrowRight">Kanan ▶</button><button data-key="ArrowDown">Mundur</button><button data-key="ArrowUp">Gas</button><button id="reset">Ulang</button></section>
+<span id="status" role="status">Memuat Gang Melati…</span>
+</footer>
+<script type="module" src="adegan.mjs"></script></html>

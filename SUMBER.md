@@ -52,3 +52,7 @@ Klip dalam [contoh V2.2](examples/v22/clips) ialah dialog sintetis orisinal Jalu
 ## Materi V2.8
 
 [Bola Balik](docs/v28.md) menggunakan profil Jalu, rig dan tekstur dari starter Bang Tutorial, Three.js lokal, serta model Gang Melati V2.7. Adaptor ruas bekerja pada salinan rig saat dijalankan. Simulasi karakter, papan pantul, palang, animasi dan [efek suara sintetis](tools/efek_v28.py) dibuat untuk contoh ini.
+
+## Materi V2.9
+
+[Telat Lagi!](docs/v29.md) memakai Jalu, rig Bang Tutorial, Three.js lokal, aset Gang Melati dan adaptor fisika karakter V2.8. Interior kos, tangga, kendaraan, kontrol, navigasi serta animasi disusun untuk contoh ini. [Suara](tools/efek_v29.py) disintesis lokal. HTML membawa lisensi Three.js dan Bang Tutorial di elemen `template#lisensi`. Galeri V2.7 dan demo V2.9 memakai [pengemas modul yang sama](tools/kemas.py).
