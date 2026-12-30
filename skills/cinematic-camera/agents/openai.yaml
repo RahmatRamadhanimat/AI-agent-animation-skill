@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kamera Sinematik"
+  short_description: "Susun percakapan dengan sudut kamera dan fokus yang tepat"
+  default_prompt: "Gunakan $cinematic-camera untuk menata dialog lewat bahu dan reaksi tanpa melintasi sumbu adegan."

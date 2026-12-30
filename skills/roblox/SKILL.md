@@ -5,6 +5,8 @@ description: Buat animasi karakter blok 3D orisinal dengan ekspresi, aksi fisik,
 
 # Komedi karakter blok
 
+Untuk contoh gerakan, profil lintas episode dan kamera percakapan di Three.js, lihat [Kedai Sore](../../docs/v21.md). Gunakan adaptor yang sesuai bila mempertahankan rig HyperFrames.
+
 Untuk episode berdialog, baca juga [animasi blok panjang](../bang-animation-roblox/SKILL.md) dan [kontinuitas produksi](../produksi-animasi/SKILL.md). Contoh kelas di bawah berdurasi pendek. Buat adegan baru untuk cerita panjang. Arahkan wajah ke lawan bicara, kunci kaki saat bertumpu, dan cek jarak tangan terhadap properti setiap kali berpindah pose.
 
 

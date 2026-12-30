@@ -1,0 +1,4 @@
+interface:
+  display_name: "Identitas Karakter"
+  short_description: "Kunci desain dan periksa perubahan rig antarepisode"
+  default_prompt: "Gunakan $character-dna untuk memastikan desain tokoh sama dengan episode sebelumnya."

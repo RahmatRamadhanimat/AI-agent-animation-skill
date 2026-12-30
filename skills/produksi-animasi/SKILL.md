@@ -15,6 +15,12 @@ Mulai dari tahap yang diminta. Baca [peta pilihan](../../AGENTS.md) bila proyek 
 
 ## Karakter yang kembali
 
+Gunakan alur [V2.1](../../docs/v21.md) sesuai kebutuhan proyek.
+
+1. Bandingkan pemeran dengan episode acuan memakai [character-dna](../character-dna/SKILL.md). Catat variasi kostum yang disengaja.
+2. Blok gerak jalan, arah kepala dan kontak tangan lewat [natural-motion](../natural-motion/SKILL.md). Atur posisi di ruang adegan sebelum memasang kamera.
+3. Tentukan siapa yang harus terlihat bereaksi lewat [cinematic-camera](../cinematic-camera/SKILL.md). Uji arah tatapan sebelum dan sesudah potongan.
+
 Simpan satu modul pembuat rig dan satu profil per tokoh. Kunci revisi, proporsi, rambut, warna, aksesori, tinggi mata dan posisi pivot. Buat lembar tampak depan, tiga perempat, samping, dan belakang. Bedakan pemeran melalui siluet serta ritme gerak sejak bentuk dasar. Simpan ekspresi, kostum sementara, dan kerusakan di lapisan terpisah. Periksa ulang setelah mengganti material dan tata cahaya.
 
 Untuk dialog di kamar kos, petakan pintu, garis antartokoh dan posisi kamera. Mulai dengan dua tokoh dan benda yang diperebutkan. Potong ke bahu pembicara untuk melihat reaksi pendengar. Arahkan mata dulu, lanjut kepala, lalu badan. Sisipkan pandangan singkat ke benda, perpindahan berat badan dan jeda dengar. Tokoh tidak perlu terus menghadap kamera. Untuk gestur meraih, ikat properti ke tangan setelah kontak dan pertahankan transformasi dunianya ketika dilepas.

@@ -11,6 +11,8 @@ metadata:
 
 Gunakan folder SKILL.md ini sebagai `<skill>`. Simpan hasil kerja di folder proyek terpisah. Baca [panduan produksi](../produksi-animasi/SKILL.md) untuk kontinuitas dan [pemeriksaan](../periksa-animasi/SKILL.md) sebelum ekspor. Sesuaikan durasi, gerakan mata, dan jeda dialog dengan suara final. Jika audio sudah ada, pakai penanda waktunya.
 
+Untuk pemeran berulang dan percakapan, lihat [contoh integrasi V2.1](../../docs/v21.md). Jalur ini memakai rig dan pustaka lokal di starter ini. Konversi frame pertama dari 1 ke indeks 0 saat memakai modul kamera baru.
+
 # Bang Animation Roblox: blocky-avatar kids' shorts in three.js
 
 Short vertical (9:16, 1080x1920, 30 fps) narrated cartoons with blocky avatar characters in small toy-like 3D sets,

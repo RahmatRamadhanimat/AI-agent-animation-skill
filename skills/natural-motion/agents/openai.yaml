@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gerakan Natural"
+  short_description: "Atur langkah, gestur dan kontak tangan dengan benda"
+  default_prompt: "Gunakan $natural-motion untuk mengatur langkah, tatapan dan gerak menyapa dalam adegan ini."

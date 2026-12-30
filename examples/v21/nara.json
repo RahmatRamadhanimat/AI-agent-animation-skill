@@ -1,0 +1,11 @@
+{
+  "id": "nara",
+  "revision": 1,
+  "rig": "bang-block-v1",
+  "seed": 66,
+  "scale": 0.96,
+  "skin": "#F0B07B",
+  "hair": {"color":"#472438", "top":"bun", "fringe":"side", "tie":"ponytail"},
+  "face": {"brows":"normal", "freckles":false, "glasses":"round"},
+  "outfit": {"top":"#009C93", "pants":"#2D2850", "shoes":"#FCE8B0", "badge":"none"}
+}

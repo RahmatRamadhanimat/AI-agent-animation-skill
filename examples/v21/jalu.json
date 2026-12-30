@@ -1,0 +1,11 @@
+{
+  "id": "jalu",
+  "revision": 1,
+  "rig": "bang-block-v1",
+  "seed": 21,
+  "scale": 1.04,
+  "skin": "#DA9262",
+  "hair": {"color":"#36212A", "top":"messy", "fringe":"spiky", "tie":"none"},
+  "face": {"brows":"thick", "freckles":true, "glasses":"none"},
+  "outfit": {"top":"#EF5627", "pants":"#293452", "shoes":"#FBF3D8", "badge":"bolt"}
+}

@@ -1,12 +1,26 @@
 # AI Agent Animation Skill
 
-Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **23 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
+Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **26 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
 
 ![Contoh warung dengan tokoh 2D, kios dan deretan toko 3D](docs/warung.jpg)
 
 *Cuplikan komposisi [warung](skills/cartoon-world/engine/src/worlds/warung.ts), dirender dengan Remotion dan Three.js.*
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
+
+## V2.1 · Karakter, gerakan, dan kamera
+
+![Jalu dan Nara bertemu di Kedai Sore](docs/kedai-v21.jpg)
+
+**[Unduh demo Kedai Sore](docs/kedai-v21.mp4)** · [Jalankan dari kode](docs/v21.md) · [Lihat sumber adegan](examples/v21/adegan.mjs)
+
+Jalu masuk kedai dan menyapa. Nara menoleh, terkejut, lalu membalas sapaan. Lima pengambilan gambar dalam enam detik memperlihatkan tiga skill baru bekerja bersama.
+
+| Skill | Pakai ketika | Alat yang disertakan |
+|---|---|---|
+| [character-dna](skills/character-dna/SKILL.md) | Tokoh kembali untuk episode berikutnya | Profil JSON, pembuat avatar, dan pembanding identitas serta berkas rig |
+| [natural-motion](skills/natural-motion/SKILL.md) | Kaki meluncur, gestur terasa kaku, atau properti berpindah tangan | Langkah jalan dan lari, napas, menoleh, pose duduk, lambaian dan pengikat benda |
+| [cinematic-camera](skills/cinematic-camera/SKILL.md) | Tokoh terus menghadap lensa atau arah pandangan membingungkan | Kamera berdua, sudut lewat bahu, reaksi, gerak kamera, fokus dan pemeriksaan sisi sumbu |
 
 ## Coba dalam satu menit
 
@@ -27,13 +41,15 @@ Buka `output/rencana/shot.csv`, `dialog.srt` dan `sampel.json`. Contoh ini memba
 
 Agen yang bisa menjalankan perintah dapat mengerjakan render bila dependensi tersedia. Untuk agen yang hanya bisa membaca teks, lampirkan panduan skill dan minta naskah, kode, atau daftar perintah yang dapat dijalankan di komputer sendiri.
 
+> Untuk revisi episode, baca character-dna, natural-motion dan cinematic-camera. Periksa profil tokoh dari episode sebelumnya, pertahankan rig, lalu susun adegan percakapan yang memperlihatkan pendengar bereaksi. Uji frame sebelum dan sesudah kontak tangan ke gelas serta kedua sisi pergantian kamera.
+
 ### Pemasangan opsional
 
 Jika agen mendukung folder skill, pilih lokasi yang dikenali agen tersebut. Contoh berikut menggunakan `.agents/skills` di proyek saat ini. Jalankan baris kedua setelah memeriksa rencana pada baris pertama.
 
 ```bash
-python tools/skills.py link produksi-animasi bang-story bang-animation-roblox periksa-animasi --dest .agents/skills --dry-run
-python tools/skills.py link produksi-animasi bang-story bang-animation-roblox periksa-animasi --dest .agents/skills
+python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera periksa-animasi --dest .agents/skills --dry-run
+python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera periksa-animasi --dest .agents/skills
 ```
 
 Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan simbolis, melewati lokasi yang sudah terisi, dan mempertahankan referensi ke `kit/`. Simpan folder sumber di tempatnya. Jika sistem membatasi tautan, langsung gunakan file Markdown. Pada Bash, `./install.sh` menampilkan katalog. Folder `.claude-plugin` hanya diperlukan untuk integrasi opsional dengan Claude Code.
@@ -72,6 +88,7 @@ Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan s
 ## Dependensi sesuai kebutuhan
 
 - **Perencanaan dan katalog** menggunakan pustaka standar Python. Jalankan `python -m unittest discover -s tests -v` untuk menguji alat dasar.
+- **V2.1** menggunakan Node.js 18+ untuk pemeriksaan profil dan uji modul melalui `node --test tests/v21.test.mjs`. Pustaka Three.js yang diperlukan demo sudah disertakan.
 - **Render HTML** menggunakan Playwright, Chromium, FFmpeg dan FFprobe. Ikuti [contoh perintah lengkap](docs/render.md). Gaya berbasis HyperFrames memiliki langkah penyiapan di masing-masing skill.
 - **Cartoon World** memerlukan Node.js, npm dan Chromium. Mulai dengan komposisi `warung` yang memakai bentuk lokal. Dunia lain bisa memerlukan model tambahan.
 - **Blender dan suara** memakai aplikasi atau mesin lokal pilihan. Pasang Blender, add-on, Roblox Studio, VoiceStudio atau model suara hanya saat jalurnya dipakai. Lihat [sumber terkunci](SUMBER.md) untuk mengambil kode proyek asal.

@@ -32,7 +32,7 @@ class Koleksi(unittest.TestCase):
 
     def test_katalog(self):
         rows = list(runpy.run_path(str(TOOLS))['catalog']())
-        self.assertEqual(len(rows),24)
+        self.assertEqual(len(rows),27)
         doc = (ROOT/'README.md').read_text(encoding='utf8')
         for name,desc,path in rows:
             self.assertIn('skills/'+name+'/SKILL.md',doc)

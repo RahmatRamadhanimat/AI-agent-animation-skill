@@ -1,0 +1,4 @@
+# Sidik berkas rig memakai konten LF yang sama pada seluruh sistem.
+skills/bang-animation-roblox/assets/starter/lib/*.js text eol=lf
+skills/bang-animation-roblox/assets/starter/lib/three/**/*.js text eol=lf
+skills/character-dna/scripts/*.mjs text eol=lf
