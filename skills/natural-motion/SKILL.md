@@ -30,3 +30,5 @@ function keyPose(t) {
 - **Mengangkat benda.** Letakkan properti pada induk yang stabil. Atur jalur tangan sampai menyentuh properti dan letakkan kembali di permukaan yang dituju. Panggil `const place = carry(cup, actor.arm_R, 1.2, 2.8, keyPose)` satu kali saat persiapan. Pada setiap frame panggil `keyPose(t)` lalu `place(t)`. Pengikat menghitung ruang lokal tangan saat kontak dan menyimpan pose lepas. Ia mengendalikan matriks properti, tanpa simulasi gravitasi. Untuk benda yang dilempar, lanjutkan dengan lintasan sesudah waktu lepas.
 
 Periksa frame sebelum, saat, dan sesudah pijakan atau sentuhan dari samping. Putar maju, lompat ke shot lain, lalu kembali. Bandingkan posisi ujung kaki, tangan dan properti. Gunakan [kamera](../cinematic-camera/SKILL.md) untuk uji arah gerak dan [pemeriksaan akhir](../periksa-animasi/SKILL.md) untuk hasil ekspor.
+
+Untuk gerakan bahu, anggukan pendengar dan properti yang terus dipegang, baca [emotional-acting](../emotional-acting/SKILL.md).

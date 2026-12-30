@@ -32,7 +32,7 @@ class Koleksi(unittest.TestCase):
 
     def test_katalog(self):
         rows = list(runpy.run_path(str(TOOLS))['catalog']())
-        self.assertEqual(len(rows),40)
+        self.assertEqual(len(rows),43)
         doc = (ROOT/'README.md').read_text(encoding='utf8')
         for name,desc,path in rows:
             self.assertIn('skills/'+name+'/SKILL.md',doc)
@@ -48,7 +48,7 @@ class Koleksi(unittest.TestCase):
             self.assertIn(row['repo']+'/tree/'+row['commit'],doc)
 
     def test_tautan(self):
-        files = [ROOT/n for n in ('README.md','AGENTS.md','SUMBER.md','docs/render.md','docs/v23.md','docs/v24.md','docs/v25.md')]
+        files = [ROOT/n for n in ('README.md','AGENTS.md','SUMBER.md','docs/render.md','docs/v23.md','docs/v24.md','docs/v25.md','docs/v26.md')]
         for path in files + list(SKILLS.glob('*/SKILL.md')):
             for href in re.findall(r'\]\(([^)\s]+)\)',path.read_text(encoding='utf8')):
                 if not re.match(r'https?:|mailto:|#',href):

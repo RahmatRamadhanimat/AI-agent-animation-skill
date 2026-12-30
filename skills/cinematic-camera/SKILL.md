@@ -37,3 +37,5 @@ function aim(frame, eyeA, eyeB) {
 - Uji kedua sisi potongan. Bahu latar depan boleh terpotong secara sengaja. Pastikan wajah utama, tangan yang beraksi dan teks terhindar dari tepi serta halangan. Penempatan berbasis dua titik mata hanya perkiraan komposisi. Cek proyeksi seluruh subjek di rasio akhir dengan [periksa-animasi](../periksa-animasi/SKILL.md).
 
 Lihat [adegan Kedai Sore](../../examples/v21/adegan.mjs) untuk dua kamera lewat bahu dan perubahan fokus dengan [gerakan tokoh](../natural-motion/SKILL.md).
+
+Gunakan [cinematic-director](../cinematic-director/SKILL.md) untuk menghasilkan daftar potongan dari dialog yang sudah diberi waktu.

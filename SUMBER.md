@@ -40,3 +40,7 @@ Klip dalam [contoh V2.2](examples/v22/clips) ialah dialog sintetis orisinal Jalu
 ## Materi V2.5
 
 [Contoh serial Kedai Sore](examples/v25/kedai) memakai dialog dan karakter sintetis demo V2.3 untuk episode pembuka. Tujuan tokoh, aturan harga, episode lanjutan, draf dan contoh konflik ditulis untuk demonstrasi V2.5. Papan penulis menggunakan HTML, CSS, SVG dan JavaScript lokal. Episode kedua dan draf ketiga tersedia sebagai naskah dan rencana produksi.
+
+## Materi V2.6
+
+[Kopi Bikin Melek V2.6](docs/v26.md) menggunakan kembali profil dan set V2.1 serta empat rekaman sintetis, penanda bentuk mulut dan dialog V2.2. Arahan kamera, animasi papan harga, respons tubuh dan pengaturan warna dibuat untuk versi ini. Alat perbandingan menggabungkan video V2.2 dan V2.6 dengan satu jalur audio.

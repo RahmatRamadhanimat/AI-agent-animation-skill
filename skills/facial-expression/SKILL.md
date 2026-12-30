@@ -26,3 +26,5 @@ function setFace(frame) {
 - `blinks` berisi frame puncak kedipan. Beri tiap tokoh jadwal berbeda. Pertahankan mata terbuka saat penonton perlu menangkap ekspresi terkejut.
 - `mood` opsional mengganti ekspresi, misalnya `'kaget'` sesaat sebelum dialog. Tanpa opsi ini, ekspresi mengikuti dialog aktif atau kembali netral. Perubahan suasana hati tidak membuka mulut tokoh yang sedang mendengarkan.
 - Gerakkan kamera untuk menunjukkan perubahan alis dan mata secara jelas. Bandingkan awal, tengah dan akhir suku kata dengan layar ponsel. Uji lompat waktu untuk memastikan satu frame tetap sama setelah diputar mundur.
+
+Untuk mencampur ekspresi dan menunda respons pendengar, gunakan [emotional-acting](../emotional-acting/SKILL.md). Penggambar wajah mendukung tambahan opsional `lookY`, `browBias` dan `smirk`. Lihat [demo penyutradaraan](../../docs/v26.md).

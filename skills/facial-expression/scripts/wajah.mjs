@@ -60,11 +60,11 @@ export function attachFace(actor) {
     ctx.lineCap='round';
     const {eyes,brow,angle,smile,blink,shape,width,gap,look,mood}=face;
     for (const sign of [-1,1]) {
-      const x=.5+sign*.19, y=.623;
+      const x=.5+sign*.19, y=.623+(face.lookY??0)*.035;
       const bx=x+.037*look;
       const h=.094*eyes*(1-blink);
       if (style.brows!=='none') {
-        const up=.368+brow+(mood==='jahil'?sign*.058:0);
+        const up=.368+brow+sign*(face.browBias??(mood==='jahil'?.058:0));
         const a=sign*angle*.17;
         const thick={thin:.027,normal:.041,thick:.056,flat:.04}[style.brows];
         curve(x-.107,up+a,x,up-(style.brows==='flat'?0:.07),x+.107,up-a,thick);
@@ -88,7 +88,7 @@ export function attachFace(actor) {
     const y=.891;
     if(gap<.009) {
       const s=shape==='MBP'?0:smile;
-      curve(.5-width,y,.50,y+s*.105,.5+width,y-(mood==='jahil'?.046:0),.032);
+      curve(.5-width,y,.50,y+s*.105,.5+width,y-(face.smirk??(mood==='jahil'?.046:0)),.032);
     } else {
       ellipse(.5,y,width+.008,gap+.014,ink);
       ellipse(.5,y,width,gap,'#581b31');
