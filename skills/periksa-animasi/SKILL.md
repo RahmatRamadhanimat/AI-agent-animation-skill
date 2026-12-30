@@ -38,3 +38,5 @@ Urutan koordinat adalah kiri, atas, kanan, bawah, dari titik kiri atas layar. Tu
 ## 3. Pemeriksaan manusia
 
 Dengarkan awal, tengah, akhir dan sambungan antarbagian. Cek suara yang berganti karakter, kata akhir terpotong, bunyi ganda, waktu diam dan sinkron bibir. Lihat subtitle pada layar kecil. Simpan hasil versi sebelumnya. Bersihkan frame sementara milik proses sendiri setelah output lolos. Catat apa yang belum diuji.
+
+Gunakan [auto-qc](../auto-qc/SKILL.md) untuk mencatat semua masalah per frame atau mencari rentang video hitam dan diam. Gunakan [auto-fix](../auto-fix/SKILL.md) bila diminta mengoreksi temuan.

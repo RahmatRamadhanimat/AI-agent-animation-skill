@@ -1,0 +1,11 @@
+{
+  "fps":24, "frames":204, "margin":[0.05,0.06,0.05,0.10],
+  "shots":[
+    {"id":"pesan","start":0,"end":22,"focus":["Jalu","Nara"]},
+    {"id":"jalu","start":22,"end":63,"focus":["wajahJalu"]},
+    {"id":"portal","start":63,"end":106,"focus":["Jalu","Nara"],"zoom":1.18},
+    {"id":"pantul","start":106,"end":137,"focus":["es"]},
+    {"id":"nara","start":137,"end":190,"focus":["wajahNara"]},
+    {"id":"akhir","start":190,"end":204,"focus":["Jalu","Nara","es"]}
+  ]
+}

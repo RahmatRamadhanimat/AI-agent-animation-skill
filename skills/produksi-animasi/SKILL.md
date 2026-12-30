@@ -44,3 +44,5 @@ Pilih satu master audio tanpa memotong ujung kata. Sinkronkan subtitle dan gerak
 ## Ekspor
 
 Lihat [perintah render](../../docs/render.md). Gunakan [pemeriksaan animasi](../periksa-animasi/SKILL.md) untuk mengambil sampel setiap adegan dan memeriksa file akhir. Bedakan hasil uji cepat, hasil penuh dan tahap yang belum diuji. Sebutkan berkas hasil, ukuran, durasi dan keputusan kreatif yang perlu ditinjau. Publikasikan hanya ke tujuan yang diminta.
+
+Untuk revisi satu shot, baca [panduan V2.4](../../docs/v24.md). Gunakan [render-optimizer](../render-optimizer/SKILL.md) jika adegan punya fungsi audit dan waktu absolut.

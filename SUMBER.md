@@ -32,3 +32,7 @@ Klip dalam [contoh V2.2](examples/v22/clips) ialah dialog sintetis orisinal Jalu
 ## Materi V2.3
 
 [Es Batu Satu Aja](docs/v23.md) memakai karakter demo V2.1 dan dua [dialog sintetis baru](examples/v23/clips). Acuan suara berasal dari klip sintetis V2.2 di atas. [Profil pemeran](examples/v23/pemeran.json) mencatat mesin, parameter dan sidik berkas acuan. Efek suara portal, es dan meja dibuat dengan [sintesis lokal](skills/advanced-vfx/scripts/dentum.py). Set dan simulasi dibuat untuk koleksi ini dengan pustaka Three.js dari starter blok.
+
+## Materi V2.4
+
+[Demo koreksi](docs/v24.md) memakai ulang karakter, set, dialog sintetis dan efek dari Es Batu Satu Aja V2.3. Perbandingan diambil dari [rencana shot pengujian](examples/v24/shot.json) dan hasil koreksi di Chromium. Kode pemeriksa kamera, perbaikan dan cache ditambahkan untuk koleksi ini.

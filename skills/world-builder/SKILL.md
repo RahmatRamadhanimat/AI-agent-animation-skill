@@ -13,3 +13,5 @@ Mulai dari kebutuhan tokoh. Tandai benda yang ia sentuh, jalur masuk, posisi law
 5. Di browser, panggil `buildWorld(THREE, SET, plan)` sekali. Gunakan grup set Z-up. Periksa `propCount` untuk menemukan barang yang gagal dibuat. Tinjau rak, etalase seberang, sudut kamera balik, dan siluet tokoh di awal, tengah dan akhir setiap shot.
 
 Jika tokoh menabrak pot, pindahkan pot atau ubah jalur. Jalankan [pemeriksaan kontak](../collision-guard/SKILL.md) lagi untuk setiap pose. Daftar isi zona tidak dapat menilai apakah rak tertutup kepala tokoh atau di luar kamera. Simpan pratinjau bersama denah seperti pada [demo V2.3](../../docs/v23.md).
+
+Untuk menggeser satu perabot dalam batas jarak tertentu, coba [koreksi denah](../auto-fix/SKILL.md) dan audit ulang lintasan karakter.

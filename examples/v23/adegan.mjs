@@ -99,7 +99,7 @@ function shotAt(f){
   if(f<190)return [[.08,-1.8,1.48],[1.24,.03,.98],31-ease(f,137,189)*2];
   return [[0,-3.91,1.57],[0,0,.85],36];
 }
-function setFrame(frame){
+function setFrame(frame,paint=true,settings={}){
   const t=frame/FPS;
   acting(frame);
   drawA(sampleFace(timeline,'jalu',frame,{mood:frame<63?'ramah':frame<83?'penasaran':'kaget',
@@ -112,11 +112,13 @@ function setFrame(frame){
   lamp.position.set(0,-.39,Math.min(2.1,ice.position.z+.22));
   lamp.intensity=power*2.7+fx.energy*8;
   const [position,target,fov]=shotAt(frame);
+  camera.zoom=settings.zoom??1;
   applyCamera(camera,{position:position.map((v,i)=>v+fx.offset[i]),target,fov:fov+fx.energy*4});
   const line=timeline.lines.find(c=>frame>=c.start&&frame<c.end);
   text.textContent=line?.text??'';
   text.dataset.role=line?.role??'';
-  renderer.render(scene,camera);
+  text.style.bottom=settings.bottom==null?'':settings.bottom*100+'%';
+  if(paint)renderer.render(scene,camera);
   return frame;
 }
 // Audit semua pose tanpa membayar biaya render WebGL untuk setiap frame.

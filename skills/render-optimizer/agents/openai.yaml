@@ -1,0 +1,3 @@
+interface:
+  display_name: "Render ulang per shot"
+  short_description: "Gunakan kembali frame yang masih sesuai"

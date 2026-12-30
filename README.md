@@ -1,12 +1,35 @@
 # AI Agent Animation Skill
 
-Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **33 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
+Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **36 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
 
 ![Contoh warung dengan tokoh 2D, kios dan deretan toko 3D](docs/warung.jpg)
 
 *Cuplikan komposisi [warung](skills/cartoon-world/engine/src/worlds/warung.ts), dirender dengan Remotion dan Three.js.*
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
+
+## V2.4 · Audit otomatis, koreksi dan render ulang per shot
+
+![Perbandingan kamera portal dan posisi subtitle sebelum dan sesudah koreksi](docs/qc-v24.jpg)
+
+**[Tonton hasil koreksi](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v2.4.0/docs/es-v24.mp4)** · [Panduan dan hasil uji](docs/v24.md) · [Rencana enam shot](examples/v24/shot.json)
+
+Dalam uji ini, kamera sengaja didekatkan saat portal muncul. Kaki tokoh keluar dari gambar dan subtitle terlalu rendah untuk margin yang dipilih. Setelah koreksi, seluruh 204 frame memenuhi batas untuk subjek yang ditandai. Ketika zoom shot terakhir direvisi, alat menggambar ulang 14 frame dan memakai kembali 190 frame lainnya.
+
+| Skill | Fungsi |
+|---|---|
+| [auto-qc](skills/auto-qc/SKILL.md) | Periksa batas subjek, subtitle, benturan dan objek hilang. Tandai rentang video hitam atau hampir diam. |
+| [auto-fix](skills/auto-fix/SKILL.md) | Sesuaikan zoom dan tinggi subtitle per shot. Cari posisi aman untuk perabot yang dipilih di salinan denah. |
+| [render-optimizer](skills/render-optimizer/SKILL.md) | Simpan PNG yang sudah dibuat, pulihkan frame rusak dan susun ulang MP4 tanpa menimpa ekspor lama. |
+
+Setelah [menyiapkan dependensi](docs/v24.md), jalankan dari akar repositori.
+
+```bash
+python tools/demo_v24.py
+python tools/qc_v24.py local/demo-v24 --fix --render --preview 39 82 --out output/es-24
+```
+
+Untuk memeriksa MP4 yang sudah jadi, jalankan `python skills/auto-qc/scripts/gambar.py film.mp4`. Koreksi kamera memerlukan akses ke sumber adegan dan data objek.
 
 ## V2.3 · Dunia 3D, benturan dan efek visual
 
@@ -94,8 +117,8 @@ Agen yang bisa menjalankan perintah dapat mengerjakan render bila dependensi ter
 Jika agen mendukung folder skill, pilih lokasi yang dikenali agen tersebut. Contoh berikut menggunakan `.agents/skills` di proyek saat ini. Jalankan baris kedua setelah memeriksa rencana pada baris pertama.
 
 ```bash
-python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera voice-dna indonesian-voice-director auto-lipsync facial-expression world-builder collision-guard advanced-vfx periksa-animasi --dest .agents/skills --dry-run
-python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera voice-dna indonesian-voice-director auto-lipsync facial-expression world-builder collision-guard advanced-vfx periksa-animasi --dest .agents/skills
+python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera voice-dna indonesian-voice-director auto-lipsync facial-expression world-builder collision-guard advanced-vfx auto-qc auto-fix render-optimizer periksa-animasi --dest .agents/skills --dry-run
+python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera voice-dna indonesian-voice-director auto-lipsync facial-expression world-builder collision-guard advanced-vfx auto-qc auto-fix render-optimizer periksa-animasi --dest .agents/skills
 ```
 
 Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan simbolis, melewati lokasi yang sudah terisi, dan mempertahankan referensi ke `kit/`. Simpan folder sumber di tempatnya. Jika sistem membatasi tautan, langsung gunakan file Markdown. Pada Bash, `./install.sh` menampilkan katalog. Folder `.claude-plugin` hanya diperlukan untuk integrasi opsional dengan Claude Code.
@@ -134,7 +157,7 @@ Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan s
 ## Dependensi sesuai kebutuhan
 
 - **Perencanaan dan katalog** menggunakan pustaka standar Python. Jalankan `python -m unittest discover -s tests -v` untuk menguji alat dasar.
-- **V2.1 sampai V2.3** menggunakan Node.js 18+ untuk pemeriksaan profil karakter dan uji modul melalui `node --test tests/v21.test.mjs tests/v22.test.mjs tests/v23.test.mjs`. Uji WAV dan demo dialog memerlukan NumPy. Pustaka Three.js yang diperlukan demo sudah disertakan.
+- **V2.1 sampai V2.4** menggunakan Node.js 18+ untuk pemeriksaan profil karakter dan uji modul melalui `node --test tests/v21.test.mjs tests/v22.test.mjs tests/v23.test.mjs tests/v24.test.mjs`. Uji WAV dan demo dialog memerlukan NumPy. Pustaka Three.js yang diperlukan demo sudah disertakan.
 - **Render HTML** menggunakan Playwright, Chromium, FFmpeg dan FFprobe. Ikuti [contoh perintah lengkap](docs/render.md). Gaya berbasis HyperFrames memiliki langkah penyiapan di masing-masing skill.
 - **Cartoon World** memerlukan Node.js, npm dan Chromium. Mulai dengan komposisi `warung` yang memakai bentuk lokal. Dunia lain bisa memerlukan model tambahan.
 - **Blender dan suara** memakai aplikasi atau mesin lokal pilihan. Pasang Blender, add-on, Roblox Studio, VoiceStudio atau model suara hanya saat jalurnya dipakai. Lihat [sumber terkunci](SUMBER.md) untuk mengambil kode proyek asal.
