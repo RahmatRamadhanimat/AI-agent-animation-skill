@@ -1,0 +1,29 @@
+{
+  "series":"kedai-sore","number":2,"title":"Jangan Dipotek",
+  "goal":"Jalu mau mengambil pecahan kecil untuk tehnya.",
+  "obstacle":"Mesin kasir menghitung bongkah, bukan berat es.",
+  "fps":24,"frames":384,"width":960,"height":540,
+  "shots":[
+    {"id":"gelas","start":0,"end":84,"cast":["jalu","nara"],"camera":"Dari bahu Nara. Gelas di samping es, layar kasir membelakangi Jalu.","action":"Jalu mengambil gelas teh dari meja samping, meletakkannya di dekat es, lalu mengukur sudut es dengan ibu jari. Kasir mencatat satu bongkah.","focus":["Jalu","gelas","es"],"cause":[],"result":"Jalu memilih mematahkan ujung es.",
+      "events":[{"at":0,"type":"expect","key":"es","value":"satu bongkah di meja"},
+                {"at":12,"type":"set","key":"gelas","old":"di meja samping","new":"di meja","evidence":"Jalu memindahkan gelas dari meja samping ke sebelah es."},
+                {"at":18,"type":"set","key":"tagihan","old":"belum tercatat","new":"satu porsi","evidence":"Mesin berbunyi sekali."},
+                {"at":70,"type":"choice","who":"jalu","trait":"spontan","decision":"Memilih ujung terkecil tanpa membaca aturan kasir.","needs":["ukuran"]}]},
+    {"id":"krek","start":84,"end":144,"cast":["jalu","nara"],"camera":"Dari samping meja, tangan Nara terlambat masuk gambar.","action":"Nara mengulurkan tangan. Krek! Sudut kecil patah. Mesin mencetak struk kedua.","focus":["es","struk"],"cause":["gelas"],"result":"Dua struk keluar untuk satu pesanan.",
+      "events":[{"at":112,"type":"set","key":"es","old":"satu bongkah di meja","new":"dua potong di meja","evidence":"Ujung es terpisah dari badan es."},
+                {"at":117,"type":"set","key":"tagihan","old":"satu porsi","new":"dua porsi","evidence":"Layar menampilkan dua porsi."}]},
+    {"id":"struk","start":144,"end":264,"cast":["jalu","nara"],"camera":"Balik ke Nara tanpa melintasi sumbu percakapan.","action":"Nara memutar layar kasir ke arah Jalu. Ia menunjuk satu per satu potongan es.","focus":["Nara","layar"],"cause":["krek"],"result":"Jalu tahu mengapa harganya naik.",
+      "events":[{"at":165,"type":"choice","who":"nara","trait":"teliti","decision":"Memperlihatkan dua entri di kasir sebelum meminta bayaran.","needs":["tarif"]},
+                {"at":250,"type":"learn","who":"jalu","fact":"tarif","source":"nara","evidence":"Nara menjelaskan aturan sambil menunjukkan kedua entri."}]},
+    {"id":"dompet","start":264,"end":384,"cast":["jalu","nara"],"camera":"Dekat pada koin di telapak tangan. Tarik ke dua wajah.","action":"Jalu menghitung koin ongkosnya, lalu mendekatkan potongan es. Nara ikut menahan sisi satunya.","focus":["Jalu","Nara"],"cause":["struk"],"result":"Mereka mencoba menyatukan es sebelum Jalu harus jalan kaki pulang.",
+      "events":[{"at":283,"type":"open","thread":"ongkos","question":"Bisakah dua porsi ditagih menjadi satu lagi?","due":3},
+                {"at":360,"type":"set","key":"jalu-nara","old":"pelanggan tetap dan kasir","new":"sekutu untuk menyelamatkan ongkos Jalu","evidence":"Nara ikut memegangi es."}]}
+  ],
+  "lines":[
+    {"id":"ujung","role":"jalu","start":9,"end":74,"text":"Gue potek ujungnya dikit, ya?","emotion":"ramah","direction":"Tanya sambil tangan sudah bergerak."},
+    {"id":"cegah","role":"nara","start":86,"end":109,"text":"Eh, jangan!","emotion":"kaget","direction":"Peringatan pendek sebelum bunyi retak."},
+    {"id":"dua","role":"jalu","start":146,"end":181,"text":"Kok jadi dua?","emotion":"kaget","direction":"Hitung kedua struk dengan mata."},
+    {"id":"aturan","role":"nara","start":185,"end":248,"text":"Per bongkah, Lu. Lu patahin, ya nambah.","emotion":"netral","direction":"Tekankan per bongkah, lalu tunjuk struk kedua.","needs":["tarif"]},
+    {"id":"jalan","role":"jalu","start":272,"end":357,"text":"Nar, kalau gue bayar dua... gue jalan kaki.","emotion":"sedih","direction":"Jeda sambil menghitung koin.","needs":["tarif"]}
+  ]
+}

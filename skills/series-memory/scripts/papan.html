@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Papan cerita</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.55 'Segoe UI',Arial,sans-serif;color:#182c39;background:#f6f4ed;--teal:#0e675d;--line:#d5d9d0;--ink:#142f38}
+body{margin:0}main{max-width:1180px;margin:auto;padding:24px 4% 48px}
+header,.row,.mark,nav,.who{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}header{padding:4px 0 20px}
+.mark{font-size:21px;letter-spacing:-.8px;font-weight:900}
+.logo{background:var(--teal);color:#fff;border-radius:8px;width:34px;height:34px;display:grid;place-items:center}
+small,label,.tag{font:700 11px/1.6 ui-monospace,monospace;letter-spacing:1.1px;text-transform:uppercase}
+small,label{color:#50646a}
+nav{gap:6px}
+button,select{color:inherit;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;background:none;border:1px solid var(--line);border-radius:8px;padding:11px 15px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+button:hover,select:hover{border-color:var(--teal)}
+.hero{background:#113c41;color:#fffdf7;border-radius:18px;display:grid;grid-template-columns:1fr 230px;align-items:center;padding:30px 36px;position:relative;overflow:hidden}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,48px);letter-spacing:-1.8px;line-height:1.08;margin:14px 0}
+.hero p{max-width:620px;color:#e0f6ed;line-height:1.5}
+.tag{color:#ffda83}.art{width:206px;justify-self:end}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:20px;align-items:start;margin-top:20px}
+.panel{border:1px solid var(--line);border-radius:16px;background:#fffefa;padding:24px}
+h2{font-size:21px;letter-spacing:-.6px;line-height:1.2}
+.step{padding:19px 0;border-bottom:1px solid #e0e5dd;display:grid;grid-template-columns:38px 1fr;gap:8px}
+.step:last-child{padding-bottom:0;border:0}
+.num{border-radius:50%;text-align:center;line-height:29px;width:29px;height:29px;background:#e0f0e8;color:#006452;font-weight:700;font-size:13px}
+h3{margin:0 0 5px;font-size:16px}.step p,.detail{font-size:15px}
+blockquote{padding:8px 12px;margin:10px 0 0;border-left:3px solid #eea658;background:#faf3e5;font-size:15px}
+label{display:block;margin:20px 0 8px}
+.item{margin-bottom:10px}
+.detail{color:#425461}.origin{font:12px/1.5 ui-monospace,monospace;color:#496668;display:block;margin-top:4px}
+select{max-width:100%;background:#f5f5ef}
+footer{padding-top:18px;font-size:13px;color:#50646a}
+@media(max-width:790px){.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr;padding:24px}.art{display:none}.panel{padding:18px}header{gap:16px}.grid{gap:12px}nav{width:100%}button{padding:10px 12px;flex-grow:1}}
+</style>
+<main>
+<header><div class="mark"><span class="logo">✦</span><span id="title"></span></div><nav aria-label="Pilih episode"></nav></header>
+<section class="hero"><div><div id="info" class="tag"></div><h1></h1><p id="premise"></p></div>
+<svg class="art" viewBox="0 0 210 156" aria-hidden="true">
+<g fill="none" stroke="#57988d" stroke-width="1.3" transform="rotate(-14 105 78)"><ellipse cx="105" cy="78" rx="100" ry="35"/><ellipse cx="105" cy="78" rx="96" ry="25"/></g>
+<g stroke="#b8f5ff" stroke-width="3.5" stroke-linejoin="round">
+<path fill="#99e4eb" d="M51 48 107 20 162 48 106 77Z"/><path fill="#4ba9c2" d="M51 48 106 77 106 139 51 109Z"/><path fill="#1f7796" d="M106 77 162 48 162 109 106 139Z"/></g>
+<path stroke="#e8ffff" stroke-width="4" stroke-linecap="round" fill="none" d="M69 57 106 38 124 47 M63 71 63 93 M139 77 139 102 M128 95 150 84 M129 82 149 97"/>
+<path fill="#ffcf64" d="M174 10 179 28 195 33 179 38 174 55 169 38 152 33 169 28Z M32 90 36 102 47 106 36 110 32 123 28 110 16 106 28 102Z"/>
+<circle fill="#b8f5ff" cx="35" cy="35" r="4"/><circle fill="#e8ffff" cx="178" cy="111" r="3"/></svg></section>
+<div class="grid"><section class="panel"><div class="row"><h2>Urutan adegan</h2><small id="count"></small></div><div id="shots"></div></section>
+<section class="panel"><div class="row"><h2>Ingatan setelah episode</h2><select aria-label="Pilih sudut pandang"></select></div><div id="memory" aria-live="polite"></div></section></div>
+<footer>Papan penulis • Tampilan tokoh hanya menyaring panel ingatan. Untuk pemeran, bagikan kartu tokoh terpisah.</footer>
+</main>
+<script type="application/json" id="data">__EPISODES__</script>
+<script>
+const data=JSON.parse(document.querySelector('#data').textContent);
+const q=s=>document.querySelector(s);
+const add=(node,tag,text,cls='')=>{const x=document.createElement(tag);x.textContent=text;x.className=cls;node.append(x);return x};
+document.title=q('#title').textContent=data.title;
+const select=q('select'),nav=q('nav');
+add(select,'option','Penulis').value='';
+for(const [id,p] of Object.entries(data.cast))add(select,'option',p.name).value=id;
+let index=0;
+const no=i=>String(i).padStart(2,'0');
+function panel(){
+  const m=q('#memory'),id=select.value,{state,known,choices,threads}=data.pages[index];
+  m.replaceChildren();
+  function item(title,detail,origin){
+    const box=add(m,'div','','item');
+    if(title)add(box,'b',title);
+    if(detail)add(box,'p',detail,'detail');
+    if(origin)add(box,'span',origin,'origin');
+  }
+  if(id){
+    const p=data.cast[id];
+    add(m,'label','Tujuan dan cara bicara');
+    item(p.traits.join(' · '),p.goal+' '+p.speech);
+    add(m,'label','Sudah diketahui');
+    for(const [fact,v] of Object.entries(known[id]))item('',data.facts[fact],v.origin);
+    if(!Object.keys(known[id]).length)item('','Belum ada fakta khusus.');
+    add(m,'label','Keputusan terbaru');
+    for(const v of choices[id])item(v.trait,v.decision+(v.why?' '+v.why:''),v.origin);
+  }else{
+    add(m,'label','Keadaan terakhir');
+    for(const [k,v] of Object.entries(state))item(k.replaceAll('-',' '),v.value,v.origin);
+    add(m,'label','Persoalan cerita');
+    for(const v of Object.values(threads))item(v.question,v.resolution||'Terbuka hingga E'+no(v.due),v.closed||v.origin);
+  }
+}
+function show(i){
+  index=i;
+  const {ep,draft}=data.pages[i];
+  Array.from(nav.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+  q('h1').textContent=ep.title;
+  q('#info').textContent=(draft?'Draf · ':'')+'Episode '+no(ep.number)+'  /  '+(ep.frames/ep.fps).toLocaleString('id-ID')+' detik';
+  q('#premise').textContent=ep.goal+' '+ep.obstacle;
+  q('#count').textContent=ep.shots.length+' shot';
+  const holder=q('#shots');holder.replaceChildren();
+  ep.shots.forEach((s,j)=>{
+    const row=add(holder,'div','','step');
+    add(row,'div',no(j+1),'num');
+    const body=add(row,'div','');
+    add(body,'small',(s.start/ep.fps).toFixed(1)+' – '+(s.end/ep.fps).toFixed(1)+' dtk');
+    add(body,'p',s.action);
+    for(const d of ep.lines)if(d.start>=s.start&&d.start<s.end)add(body,'blockquote',data.cast[d.role].name+' — “'+d.text+'”');
+    add(body,'span',s.result,'detail origin');
+  });
+  panel();
+}
+data.pages.forEach(({ep,draft},i)=>add(nav,'button',(draft?'Draf ':'')+'E'+no(ep.number)).onclick=()=>show(i));
+select.onchange=panel;show(0);
+</script>
+</html>

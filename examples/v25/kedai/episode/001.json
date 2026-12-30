@@ -1,0 +1,23 @@
+{
+  "series":"kedai-sore", "number":1, "title":"Es Batu Satu Aja",
+  "goal":"Jalu ingin mendinginkan teh dengan satu es batu.",
+  "obstacle":"Ukuran es terkecil di kedai jauh lebih besar daripada gelas.",
+  "fps":24, "frames":204, "width":960, "height":540,
+  "shots":[
+    {"id":"pesan","start":0,"end":22,"cast":["jalu","nara"],"camera":"Dua tokoh mengapit meja kosong.","action":"Jalu menoleh ke Nara dan mulai memesan.","focus":["Jalu","Nara"],"cause":[],"result":"Nara menunggu jumlah pesanan."},
+    {"id":"satu","start":22,"end":63,"cast":["jalu","nara"],"camera":"Dekat ke wajah Jalu.","action":"Jalu mengangkat tangan dan menekankan kata satu.","focus":["wajahJalu"],"cause":["pesan"],"result":"Jalu meminta persis satu es batu.",
+      "events":[{"at":58,"type":"choice","who":"jalu","trait":"hemat","decision":"Memesan satu es agar ongkos pulangnya tetap aman."}]},
+    {"id":"portal","start":63,"end":106,"cast":["jalu","nara"],"camera":"Lebar, beri ruang di atas meja.","action":"Portal ungu terbuka. Es raksasa menghantam meja. Jalu tersentak.","focus":["Jalu","Nara"],"cause":["satu"],"result":"Meja tertutup es sebesar koper.",
+      "events":[{"at":98,"type":"set","key":"es","old":"belum dipesan","new":"satu bongkah di meja","evidence":"Es mendarat di meja."}]},
+    {"id":"pantul","start":106,"end":137,"cast":["jalu","nara"],"camera":"Dekat pada permukaan meja.","action":"Es memantul, melambat, lalu berhenti. Jalu mencari tatapan Nara.","focus":["es"],"cause":["portal"],"result":"Jalu menunggu penjelasan soal ukurannya."},
+    {"id":"jawab","start":137,"end":190,"cast":["jalu","nara"],"camera":"Dekat ke Nara dari sisi Jalu.","action":"Nara mengangkat bahu, seolah pesanan ini biasa saja.","focus":["wajahNara"],"cause":["pantul"],"result":"Nara menyebut bongkah itu ukuran kecil.",
+      "events":[{"at":150,"type":"choice","who":"nara","trait":"tenang","decision":"Menyebut ukuran sesuai daftar menu tanpa ikut panik."}]},
+    {"id":"tatap","start":190,"end":204,"cast":["jalu","nara"],"camera":"Kembali ke dua tokoh.","action":"Jalu memandang bongkah yang memenuhi meja.","focus":["Jalu","Nara","es"],"cause":["jawab"],"result":"Jalu harus mencari cara agar es itu muat dalam gelas.",
+      "events":[{"at":191,"type":"learn","who":"jalu","fact":"ukuran","source":"nara","evidence":"Nara selesai menyebutnya ukuran kecil."},
+                {"at":195,"type":"open","thread":"muat","question":"Bagaimana Jalu mendinginkan tehnya dengan es sebesar koper?","due":3}]}
+  ],
+  "lines":[
+    {"id":"01-jalu","role":"jalu","start":6,"end":63,"text":"Nar, es batunya satu aja, ya!","emotion":"ramah","direction":"Panggil Nara, beri tekanan pada satu, lalu akhiri dengan ringan."},
+    {"id":"02-nara","role":"nara","start":144,"end":191,"text":"Itu... ukuran kecil.","emotion":"jahil","direction":"Tanggapi ukuran es dengan santai. Beri jeda setelah kata pertama.","needs":["ukuran"]}
+  ]
+}

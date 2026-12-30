@@ -1,0 +1,7 @@
+{
+  "series":"kedai-sore","number":2,"title":"Contoh yang sengaja salah",
+  "goal":"Jalu mau menghemat uang.","obstacle":"Ia belum pernah melihat cara kerja kasir.",
+  "fps":24,"frames":72,"width":960,"height":540,
+  "shots":[{"id":"tebak","start":0,"end":72,"cast":["jalu","nara"],"camera":"Wajah Jalu.","action":"Jalu menunjuk mesin.","focus":["Jalu"],"cause":[],"result":"Jalu menjelaskan tarif sebelum pernah melihatnya."}],
+  "lines":[{"id":"rahasia","role":"jalu","start":4,"end":68,"text":"Gue tahu, Nar. Dihitung per bongkah.","emotion":"netral","direction":"Tekankan kata per.","needs":["tarif"]}]
+}

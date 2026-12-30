@@ -1,12 +1,32 @@
 # AI Agent Animation Skill
 
-Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **36 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
+Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **39 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
 
 ![Contoh warung dengan tokoh 2D, kios dan deretan toko 3D](docs/warung.jpg)
 
 *Cuplikan komposisi [warung](skills/cartoon-world/engine/src/worlds/warung.ts), dirender dengan Remotion dan Three.js.*
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
+
+## V2.5 · Alur dan ingatan antarepisode
+
+![Papan episode Kedai Sore dan ingatan Jalu setelah episode kedua](docs/seri-v25.jpg)
+
+Jalu mematahkan ujung es supaya muat dalam gelas. Mesin kasir langsung mencetak struk kedua. Nara sudah tahu aturannya. Kapan Jalu boleh tahu?
+
+| Skill | Kapan dipakai |
+|---|---|
+| [story-intelligence](skills/story-intelligence/SKILL.md) | Hubungkan tujuan, keputusan dan akibat. Temukan cabang cerita yang terputus sebelum penutup. |
+| [series-memory](skills/series-memory/SKILL.md) | Bawa riwayat tokoh, hubungan, properti dan pertanyaan terbuka ke episode berikutnya atau agen lain. |
+| [continuity-guard](skills/continuity-guard/SKILL.md) | Uji draf terhadap informasi yang diketahui tokoh, motivasi dan kondisi terakhir yang sudah tercatat. |
+
+Coba dua episode contoh dan satu draf dengan Python 3.10+. Buka `output/serial/papan.html`, lalu pilih episode dan sudut pandang. Data berasal dari anotasi naskah yang disimpan di proyek.
+
+```bash
+python tools/seri.py examples/v25/kedai --draf examples/v25/lanjutan.json --out output/serial
+```
+
+[Panduan V2.5 dan contoh konflik](docs/v25.md) · [Sumber cerita](examples/v25/kedai) · [Draf berikutnya](examples/v25/lanjutan.json)
 
 ## V2.4 · Audit otomatis, koreksi dan render ulang per shot
 
@@ -117,8 +137,8 @@ Agen yang bisa menjalankan perintah dapat mengerjakan render bila dependensi ter
 Jika agen mendukung folder skill, pilih lokasi yang dikenali agen tersebut. Contoh berikut menggunakan `.agents/skills` di proyek saat ini. Jalankan baris kedua setelah memeriksa rencana pada baris pertama.
 
 ```bash
-python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera voice-dna indonesian-voice-director auto-lipsync facial-expression world-builder collision-guard advanced-vfx auto-qc auto-fix render-optimizer periksa-animasi --dest .agents/skills --dry-run
-python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera voice-dna indonesian-voice-director auto-lipsync facial-expression world-builder collision-guard advanced-vfx auto-qc auto-fix render-optimizer periksa-animasi --dest .agents/skills
+python tools/skills.py link produksi-animasi bang-story story-intelligence series-memory continuity-guard bang-animation-roblox character-dna natural-motion cinematic-camera voice-dna indonesian-voice-director auto-lipsync facial-expression world-builder collision-guard advanced-vfx auto-qc auto-fix render-optimizer periksa-animasi --dest .agents/skills --dry-run
+python tools/skills.py link produksi-animasi bang-story story-intelligence series-memory continuity-guard bang-animation-roblox character-dna natural-motion cinematic-camera voice-dna indonesian-voice-director auto-lipsync facial-expression world-builder collision-guard advanced-vfx auto-qc auto-fix render-optimizer periksa-animasi --dest .agents/skills
 ```
 
 Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan simbolis, melewati lokasi yang sudah terisi, dan mempertahankan referensi ke `kit/`. Simpan folder sumber di tempatnya. Jika sistem membatasi tautan, langsung gunakan file Markdown. Pada Bash, `./install.sh` menampilkan katalog. Folder `.claude-plugin` hanya diperlukan untuk integrasi opsional dengan Claude Code.

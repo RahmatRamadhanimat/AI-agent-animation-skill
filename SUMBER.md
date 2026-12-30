@@ -36,3 +36,7 @@ Klip dalam [contoh V2.2](examples/v22/clips) ialah dialog sintetis orisinal Jalu
 ## Materi V2.4
 
 [Demo koreksi](docs/v24.md) memakai ulang karakter, set, dialog sintetis dan efek dari Es Batu Satu Aja V2.3. Perbandingan diambil dari [rencana shot pengujian](examples/v24/shot.json) dan hasil koreksi di Chromium. Kode pemeriksa kamera, perbaikan dan cache ditambahkan untuk koleksi ini.
+
+## Materi V2.5
+
+[Contoh serial Kedai Sore](examples/v25/kedai) memakai dialog dan karakter sintetis demo V2.3 untuk episode pembuka. Tujuan tokoh, aturan harga, episode lanjutan, draf dan contoh konflik ditulis untuk demonstrasi V2.5. Papan penulis menggunakan HTML, CSS, SVG dan JavaScript lokal. Episode kedua dan draf ketiga tersedia sebagai naskah dan rencana produksi.

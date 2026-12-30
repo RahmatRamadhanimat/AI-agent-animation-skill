@@ -1,0 +1,31 @@
+{
+  "id": "kedai-sore",
+  "title": "Kedai Sore",
+  "cast": {
+    "jalu": {
+      "name": "Jalu",
+      "goal": "Menikmati es teh tanpa menghabiskan uang ongkos pulang.",
+      "traits": ["hemat", "spontan", "akal-akalan"],
+      "speech": "Panggil Nara dengan Nar. Saat panik, pecah kalimat jadi dua.",
+      "knows": []
+    },
+    "nara": {
+      "name": "Nara",
+      "goal": "Menutup kas tanpa selisih sambil menolong pelanggan tetapnya.",
+      "traits": ["teliti", "tenang", "jahil"],
+      "speech": "Jawab singkat. Beri jeda sebelum kata yang mengubah arti jawaban.",
+      "knows": ["ukuran", "tarif"]
+    }
+  },
+  "facts": {
+    "ukuran": "Es kecil di kedai ini sebesar koper.",
+    "tarif": "Kasir menagih es per bongkah yang terpisah, meski berasal dari es yang sama.",
+    "rekat": "Setetes teh di sela dua bongkah membuat es menyatu lagi."
+  },
+  "state": {
+    "es": "belum dipesan",
+    "gelas": "di meja samping",
+    "tagihan": "belum tercatat",
+    "jalu-nara": "pelanggan tetap dan kasir"
+  }
+}

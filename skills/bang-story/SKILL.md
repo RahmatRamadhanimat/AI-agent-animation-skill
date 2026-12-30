@@ -12,6 +12,8 @@ Tentukan siapa menginginkan apa, siapa atau apa yang menghalangi, lalu tindakan 
 3. Perkirakan durasi awal berdasarkan laju bicara, lalu ukur rekaman asli. Sisakan ruang untuk napas, gestur dan respons. Pindahkan batas shot sebelum mempercepat ucapan. Gunakan rentang frame awal inklusif dan akhir eksklusif.
 4. Cek kesinambungan dengan [produksi animasi](../produksi-animasi/SKILL.md). Ekspor rencana lewat `python skills/bang-story/scripts/rencana.py examples/warung.json --out output/rencana` dari akar repo. Lihat CSV dan SRT. Format contoh adalah format kerja portabel, bukan berkas proyek Electron.
 
+Untuk episode berulang, susun [alur sebab dan akibat](../story-intelligence/SKILL.md), buka [ingatan seri](../series-memory/SKILL.md) dan [periksa draf](../continuity-guard/SKILL.md) sebelum menyiapkan shot.
+
 ## Jika menggunakan aplikasi Bang Story
 
 Baca hanya bagian yang diperlukan. [Alur produksi](references/alur-produksi.md) membahas langkah ide sampai editor, [model data](references/data-model.md) menjelaskan klip dan revisi, [editor](references/editor-dan-ekspor.md) membahas trim dan ekspor, dan [layanan](references/layanan-ai.md) menjelaskan integrasi opsional. Gunakan [aplikasi asal](https://github.com/bangtutorial/bang-story) bila butuh editor desktop. Jangan kirim naskah ke layanan luar tanpa mengikuti pilihan pengguna.

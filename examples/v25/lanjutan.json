@@ -1,0 +1,35 @@
+{
+  "series":"kedai-sore","number":3,"title":"Satu Tetes Aja",
+  "goal":"Jalu ingin membayar satu porsi dan tetap minum es teh.",
+  "obstacle":"Kedua potongan es terus bergeser begitu dilepas.",
+  "fps":24,"frames":480,"width":960,"height":540,
+  "shots":[
+    {"id":"tekan","start":0,"end":88,"cast":["jalu","nara"],"camera":"Setinggi meja, pertahankan posisi tangan dari akhir episode lalu.","action":"Nara dan Jalu menekan dua potong es. Begitu tangan terangkat, celahnya terbuka lagi. Kasir berbunyi dua kali.","focus":["es","tangan"],"cause":[],"result":"Saat meraih es yang meluncur, siku Jalu menyenggol gelas.",
+      "events":[{"at":0,"type":"expect","key":"es","value":"dua potong di meja"},
+                {"at":1,"type":"expect","key":"jalu-nara","value":"sekutu untuk menyelamatkan ongkos Jalu"},
+                {"at":2,"type":"expect","key":"tagihan","value":"dua porsi"},
+                {"at":3,"type":"expect","key":"gelas","value":"di meja"}]},
+    {"id":"tetes","start":88,"end":192,"cast":["jalu","nara"],"camera":"Makro pada celah es lalu pindah fokus ke mata Jalu.","action":"Setetes teh jatuh ke sela dua potong. Garis cokelat membeku seperti ritsleting. Kedua tokoh melepaskan tangan. Es tetap menyatu.","focus":["tetes","es"],"cause":["tekan"],"result":"Es kembali utuh. Layar kasir turun ke satu porsi.",
+      "events":[{"at":131,"type":"set","key":"es","old":"dua potong di meja","new":"satu bongkah berjahit teh","evidence":"Garis beku menutup celah."},
+                {"at":139,"type":"learn","who":"jalu","fact":"rekat","evidence":"Melihat teh membeku di sambungan."},
+                {"at":140,"type":"learn","who":"nara","fact":"rekat","evidence":"Melepas pegangan dan melihat kedua potong tetap menyatu."},
+                {"at":158,"type":"set","key":"tagihan","old":"dua porsi","new":"satu porsi","evidence":"Satu struk tersedot kembali ke mesin."},
+                {"at":164,"type":"close","thread":"ongkos","evidence":"Tagihan kembali satu porsi. Jalu mengantongi uang ongkosnya."}]},
+    {"id":"balik","start":192,"end":317,"cast":["jalu","nara"],"camera":"Dari belakang bahu Nara. Tahan sesaat sebelum Jalu menaruh gelas.","action":"Jalu mendapat ide. Kalau es tak muat dalam gelas, gelasnya saja yang ditaruh di atas es. Uap teh berubah jadi embun.","focus":["Jalu","gelas","es"],"cause":["tetes"],"result":"Teh sudah dingin, tetapi alas gelas membeku di atas bongkah.",
+      "events":[{"at":204,"type":"choice","who":"jalu","trait":"akal-akalan","decision":"Mendinginkan teh dengan menaruh gelas di atas es.","needs":["rekat","tarif"]},
+                {"at":272,"type":"set","key":"gelas","old":"di meja","new":"membeku di atas bongkah","evidence":"Lapisan embun di alas gelas membeku."},
+                {"at":304,"type":"close","thread":"muat","evidence":"Teh menjadi dingin lewat alas gelas tanpa memecah es lagi."}]},
+    {"id":"angkat","start":317,"end":398,"cast":["jalu","nara"],"camera":"Lebar, sisakan ruang untuk seluruh bongkah.","action":"Jalu menarik gelas dengan dua tangan. Seluruh bongkah ikut naik dua sentimeter lalu jatuh kembali. Ia melirik Nara.","focus":["Jalu","es","gelas"],"cause":["balik"],"result":"Gelas tak bisa diangkat sendiri. Jalu memilih minum di tempat.",
+      "events":[{"at":325,"type":"expect","key":"gelas","value":"membeku di atas bongkah"}]},
+    {"id":"sedotan","start":398,"end":480,"cast":["jalu","nara"],"camera":"Geser dari tangan Nara ke mata Jalu, lalu tahan.","action":"Nara meraih sedotan. Jalu buru-buru mengangkat satu jari. Nara menyelipkan sedotan kedua kembali ke laci.","focus":["Jalu","Nara","sedotan"],"cause":["angkat"],"result":"Jalu menyeruput teh dengan satu sedotan. Sejak hari itu ia selalu menanyakan satuan harga dulu.",
+      "events":[{"at":402,"type":"choice","who":"nara","trait":"jahil","decision":"Mengangkat dua sedotan sambil menunggu reaksi Jalu."},
+                {"at":470,"type":"set","key":"jalu-nara","old":"sekutu untuk menyelamatkan ongkos Jalu","new":"teman yang saling meledek soal satuan harga","evidence":"Nara menyimpan sedotan kedua. Keduanya tertawa."}]}
+  ],
+  "lines":[
+    {"id":"lepas","role":"jalu","start":8,"end":68,"text":"Oke, Nar. Lepas... pelan-pelan.","emotion":"penasaran","direction":"Bicara pelan sambil menahan es."},
+    {"id":"struk","role":"nara","start":165,"end":207,"text":"Nah. Tinggal satu.","emotion":"ramah","direction":"Lirik angka di layar lalu tersenyum.","needs":["tarif"]},
+    {"id":"balik","role":"jalu","start":211,"end":283,"text":"Ya udah. Gelasnya yang naik.","emotion":"jahil","direction":"Tekankan gelasnya seperti baru dapat ide besar.","needs":["rekat"]},
+    {"id":"lekat","role":"nara","start":338,"end":391,"text":"Mau gue ambilin sedotan?","emotion":"jahil","direction":"Tahan tawa melihat gelas tidak bergerak."},
+    {"id":"satu","role":"jalu","start":410,"end":453,"text":"Satu. Jangan dipotek.","emotion":"netral","direction":"Tatap dua sedotan. Ucapkan datar dan tegas.","needs":["tarif"]}
+  ]
+}
