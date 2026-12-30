@@ -1,0 +1,4 @@
+interface:
+  display_name: "Identitas Suara"
+  short_description: "Periksa profil, nada dan level suara tokoh antarepisode"
+  default_prompt: "Gunakan $voice-dna untuk membandingkan pemeran dan take dengan episode acuan."

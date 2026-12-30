@@ -1,0 +1,4 @@
+interface:
+  display_name: "Penyutradaraan Dialog Indonesia"
+  short_description: "Arahkan ekspresi, tempo dan pelafalan dialog Indonesia"
+  default_prompt: "Gunakan $indonesian-voice-director untuk membuat arahan dialog yang sesuai dengan adegan."

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "profiles": {
+    "jalu": {
+      "engine": "7216c22f4c6cdedfa4391328df01fd44dd6a5c43474286b99d904e1f8a2f0a51",
+      "language": "a63113c4187e991885673c2f63d1bd53f8154e761f0e817f66d8913bf646113a",
+      "model": "ea938c94ec83fd2a819a4aa248ec304db52ff377035bbf0915de4053825dce51",
+      "revision": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "settings": "73825a872632638d73e2d7c904f7fadbfd8ac39b519c0f7d3cec1134980ccf4f",
+      "style": "2899ba3a975f4c693ef477e5c1d7a08d908d8f1a8b1cca60c7c9017807a2c3dc",
+      "voice": "15954286b4a46c771c76541b2713121a6596b19f00b422a6d5c11a32e242e139"
+    },
+    "nara": {
+      "engine": "7216c22f4c6cdedfa4391328df01fd44dd6a5c43474286b99d904e1f8a2f0a51",
+      "language": "a63113c4187e991885673c2f63d1bd53f8154e761f0e817f66d8913bf646113a",
+      "model": "ea938c94ec83fd2a819a4aa248ec304db52ff377035bbf0915de4053825dce51",
+      "revision": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+      "settings": "da18d60c771bdaae8cfbcbbb2f43b5dcc5b3eb43ec9099896178c406721a9bdc",
+      "style": "d3796aeea514714ad7569299fe4e93a6b8ea1342d3a5dcf53c82a06927534c1b",
+      "voice": "aff977053b68fe5204ac5b08449fbb456fd49366f768aa61199cbc9190f27ca6"
+    }
+  }
+}

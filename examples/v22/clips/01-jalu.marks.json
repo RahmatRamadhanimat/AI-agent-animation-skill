@@ -1,0 +1,19 @@
+[
+  {"start":2,"end":4,"shape":"MID"},
+  {"start":4,"end":9,"shape":"A"},
+  {"start":10,"end":12,"shape":"MID"},
+  {"start":13,"end":16,"shape":"OU"},
+  {"start":16,"end":18,"shape":"MBP"},
+  {"start":18,"end":20,"shape":"IE"},
+  {"start":20,"end":23,"shape":"A"},
+  {"start":23,"end":24,"shape":"MBP"},
+  {"start":24,"end":27,"shape":"IE"},
+  {"start":27,"end":28,"shape":"MID"},
+  {"start":28,"end":30,"shape":"IE"},
+  {"start":30,"end":31,"shape":"MBP"},
+  {"start":31,"end":34,"shape":"IE"},
+  {"start":34,"end":35,"shape":"MID"},
+  {"start":35,"end":38,"shape":"IE"},
+  {"start":40,"end":47,"shape":"OU"},
+  {"start":47,"end":50,"shape":"MID"}
+]

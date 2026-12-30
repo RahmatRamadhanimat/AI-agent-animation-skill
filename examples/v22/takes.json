@@ -1,0 +1,34 @@
+{
+  "01-jalu": {
+    "key": "d58ff36156e2b07584a8dc6b4f6c6f9f7ce8aad8de3fd0b9bf81e94b7a85590a",
+    "wav": "10eee21e3b8c9630b877e82b47e4ca5e10fdec8f27eda56e0fe3284553b76be3",
+    "spoken": "Nar, kopi yang bikin melek, dong!",
+    "role": "jalu",
+    "emotion": "penasaran",
+    "direction": "Panggil Nara. Tekankan kata melek, lalu ringankan dong."
+  },
+  "02-nara": {
+    "key": "5e6da94afbf8850762c1a9e5a77d60df6bccc1f8006331df8eb6e6d8737d4cbd",
+    "wav": "1a8080ebbb896b1a31a76e07303d7f32036b392647e3607749cee07e284e5137",
+    "spoken": "Tujuh puluh ribu.",
+    "role": "nara",
+    "emotion": "netral",
+    "direction": "Sebutkan harganya dengan santai. Tahan senyum."
+  },
+  "03-jalu": {
+    "key": "d6de67ef85dcba5f7a0908facf19ac9e77d64ae3755a5e9c0df130f620cb4a83",
+    "wav": "f27f37e9379641e3a091fc17766979d86bdf7e81e35b397466bb86733f2a2f7e",
+    "spoken": "Hah?!",
+    "role": "jalu",
+    "emotion": "kaget",
+    "direction": "Reaksi pendek saat sadar harganya."
+  },
+  "04-nara": {
+    "key": "d8171362e2668a7dd0f8b0852151136e84a1333fec1416c9114751809e42c73a",
+    "wav": "728f48899412d4d9438c3f5c0003c0dc76bf7f4fe8614645c91c850887f371b3",
+    "spoken": "Tuh, langsung melek!",
+    "role": "nara",
+    "emotion": "jahil",
+    "direction": "Senyum kecil, tekan langsung. Akhiri singkat."
+  }
+}

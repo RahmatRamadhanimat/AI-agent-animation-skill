@@ -1,0 +1,10 @@
+{
+  "fps": 24,
+  "frames": 180,
+  "lines": [
+    {"id":"01-jalu","role":"jalu","start":24,"end":78,"text":"Nar, kopi yang bikin melek, dong!","emotion":"penasaran","direction":"Panggil Nara. Tekankan kata melek, lalu ringankan dong."},
+    {"id":"02-nara","role":"nara","start":84,"end":111,"text":"Tujuh puluh ribu.","emotion":"netral","direction":"Sebutkan harganya dengan santai. Tahan senyum."},
+    {"id":"03-jalu","role":"jalu","start":116,"end":131,"text":"Hah?!","emotion":"kaget","direction":"Reaksi pendek saat sadar harganya."},
+    {"id":"04-nara","role":"nara","start":137,"end":168,"text":"Tuh, langsung melek!","emotion":"jahil","direction":"Senyum kecil, tekan langsung. Akhiri singkat."}
+  ]
+}

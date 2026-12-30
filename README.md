@@ -1,12 +1,37 @@
 # AI Agent Animation Skill
 
-Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **26 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
+Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **30 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
 
 ![Contoh warung dengan tokoh 2D, kios dan deretan toko 3D](docs/warung.jpg)
 
 *Cuplikan komposisi [warung](skills/cartoon-world/engine/src/worlds/warung.ts), dirender dengan Remotion dan Three.js.*
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
+
+## V2.2 · Suara dan ekspresi
+
+![Jalu memesan kopi, mendengar harga dan langsung terbelalak](docs/kopi-v22.jpg)
+
+**[Tonton Kopi Bikin Melek](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v2.2.0/docs/kopi-v22.mp4)** · [Panduan dan perintah](docs/v22.md) · [Dialog dan klip](examples/v22)
+
+Jalu minta kopi supaya matanya melek. Nara cukup menyebut harganya. Demo 7,5 detik ini memakai dua suara sintetis Indonesia, empat baris dialog dan ekspresi yang mengikuti reaksi masing-masing tokoh.
+
+| Skill | Fungsi |
+|---|---|
+| [voice-dna](skills/voice-dna/SKILL.md) | Bandingkan konfigurasi pemeran, acuan, nada dan volume antarepisode |
+| [indonesian-voice-director](skills/indonesian-voice-director/SKILL.md) | Pisahkan teks layar dari pelafalan, atur tempo dan arahan akting |
+| [auto-lipsync](skills/auto-lipsync/SKILL.md) | Susun WAV, SRT dan bentuk mulut per frame dari audio tokoh |
+| [facial-expression](skills/facial-expression/SKILL.md) | Gerakkan mata, alis dan bibir tanpa membuat pendengar ikut bicara |
+
+Dari akar repo, gunakan Python 3.10+ dan NumPy untuk membuat demo lokal. Semua take sudah tersedia. Tidak ada panggilan layanan suara saat membuat ulang demo.
+
+```bash
+python -m pip install numpy
+python tools/demo_v22.py
+python -m http.server 8765 --bind 127.0.0.1 --directory local/demo-v22
+```
+
+Buka [demo lokal](http://127.0.0.1:8765/) di browser dengan WebGL2 dan pilih **Putar dengan suara**. Lihat [panduan V2.2](docs/v22.md) untuk versi otomatis tanpa koreksi manual dan ekspor MP4.
 
 ## V2.1 · Karakter, gerakan, dan kamera
 
@@ -48,8 +73,8 @@ Agen yang bisa menjalankan perintah dapat mengerjakan render bila dependensi ter
 Jika agen mendukung folder skill, pilih lokasi yang dikenali agen tersebut. Contoh berikut menggunakan `.agents/skills` di proyek saat ini. Jalankan baris kedua setelah memeriksa rencana pada baris pertama.
 
 ```bash
-python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera periksa-animasi --dest .agents/skills --dry-run
-python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera periksa-animasi --dest .agents/skills
+python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera voice-dna indonesian-voice-director auto-lipsync facial-expression periksa-animasi --dest .agents/skills --dry-run
+python tools/skills.py link produksi-animasi bang-story bang-animation-roblox character-dna natural-motion cinematic-camera voice-dna indonesian-voice-director auto-lipsync facial-expression periksa-animasi --dest .agents/skills
 ```
 
 Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan simbolis, melewati lokasi yang sudah terisi, dan mempertahankan referensi ke `kit/`. Simpan folder sumber di tempatnya. Jika sistem membatasi tautan, langsung gunakan file Markdown. Pada Bash, `./install.sh` menampilkan katalog. Folder `.claude-plugin` hanya diperlukan untuk integrasi opsional dengan Claude Code.
@@ -88,7 +113,7 @@ Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan s
 ## Dependensi sesuai kebutuhan
 
 - **Perencanaan dan katalog** menggunakan pustaka standar Python. Jalankan `python -m unittest discover -s tests -v` untuk menguji alat dasar.
-- **V2.1** menggunakan Node.js 18+ untuk pemeriksaan profil dan uji modul melalui `node --test tests/v21.test.mjs`. Pustaka Three.js yang diperlukan demo sudah disertakan.
+- **V2.1 dan V2.2** menggunakan Node.js 18+ untuk pemeriksaan profil karakter dan uji modul melalui `node --test tests/v21.test.mjs tests/v22.test.mjs`. Uji WAV dan demo dialog memerlukan NumPy. Pustaka Three.js yang diperlukan demo sudah disertakan.
 - **Render HTML** menggunakan Playwright, Chromium, FFmpeg dan FFprobe. Ikuti [contoh perintah lengkap](docs/render.md). Gaya berbasis HyperFrames memiliki langkah penyiapan di masing-masing skill.
 - **Cartoon World** memerlukan Node.js, npm dan Chromium. Mulai dengan komposisi `warung` yang memakai bentuk lokal. Dunia lain bisa memerlukan model tambahan.
 - **Blender dan suara** memakai aplikasi atau mesin lokal pilihan. Pasang Blender, add-on, Roblox Studio, VoiceStudio atau model suara hanya saat jalurnya dipakai. Lihat [sumber terkunci](SUMBER.md) untuk mengambil kode proyek asal.

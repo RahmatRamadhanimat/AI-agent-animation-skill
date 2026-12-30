@@ -18,13 +18,13 @@ def prepare(out):
     for name in ('avatar.js','codetex.js','hair.js','kit.js'):
         shutil.copy2(lib / name,out / 'lib')
     shutil.copy2(SKILLS / 'bang-animation-roblox/LICENSE',out / 'lib')
-    print(out/'index.html')
+    return out/'index.html'
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--out',type=Path,default=ROOT/'local/demo-v21')
     try:
-        prepare(p.parse_args().out)
+        print(prepare(p.parse_args().out))
     except FileExistsError:
         p.error('Tujuan sudah terisi. Pakai --out dengan nama folder baru.')

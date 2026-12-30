@@ -1,0 +1,20 @@
+{
+  "jalu": {
+    "revision": 1,
+    "language": "id-ID",
+    "engine": "omnivoice.cpp",
+    "model": "OmniVoice GGUF Q8_0",
+    "voice": "male, young adult, moderate pitch",
+    "style": "Obrolan santai di kedai, permintaan ringan dan reaksi spontan.",
+    "settings": { "seed": 744, "lang": "id", "steps": 16, "duration": 3.54 }
+  },
+  "nara": {
+    "revision": 1,
+    "language": "id-ID",
+    "engine": "omnivoice.cpp",
+    "model": "OmniVoice GGUF Q8_0",
+    "voice": "female, young adult, moderate pitch",
+    "style": "Tenang saat menyebut harga, senyum tipis saat membalas.",
+    "settings": { "seed": 3551, "lang": "id", "steps": 16, "duration": 3.8 }
+  }
+}

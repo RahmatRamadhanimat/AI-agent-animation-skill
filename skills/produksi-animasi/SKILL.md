@@ -33,6 +33,8 @@ Bila diminta sinematik, gunakan bayangan lembut, material dengan kekasaran berva
 
 ## Waktu dan suara
 
+Untuk adegan berdialog, ikuti [contoh V2.2](../../docs/v22.md). Cocokkan [profil pemeran](../voice-dna/SKILL.md), pisahkan [teks ucap dan subtitle](../indonesian-voice-director/SKILL.md), lalu gunakan [gerak bibir](../auto-lipsync/SKILL.md) dan [ekspresi wajah](../facial-expression/SKILL.md). Dengarkan hasil setelah menggabungkan klip. Saat mengganti suara, perbarui kurva bibir dan koreksi manual yang terpengaruh.
+
 Buat semua pose, kamera, simulasi, partikel, teks dan kedipan sebagai fungsi waktu. Gunakan seed stabil dan cache fisika yang diperlukan. Hitung frame ke-i pada i/fps dengan indeks pertama 0. Uji urutan maju, mundur dan kembali ke waktu yang sama. Jangan mengandalkan jam komputer. Halaman lokal harus menyediakan `window.setAnimationTime(seconds)` dan `window.isReady = true` sesudah aset siap. Gunakan `window.animationInfo = {width,height,fps,frames}` untuk validasi tambahan.
 
 Pilih satu master audio tanpa memotong ujung kata. Sinkronkan subtitle dan gerak mulut memakai klip terpilih sesudah penyesuaian jeda. Untuk dialog yang direvisi, perbarui juga teks tertanam, SRT, bentuk mulut dan pemicu aksi. Hitung sampel secara absolut dari waktu global. Jangan mengulang musik atau penghitung partikel saat berganti segmen.

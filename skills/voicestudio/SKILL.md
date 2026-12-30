@@ -4,6 +4,8 @@ description: Buat dialog Indonesia yang ekspresif dan konsisten antarepisode, ke
 ---
 # Studio suara lokal
 
+Untuk dialog serial lihat [V2.2](../../docs/v22.md). Pakai [profil suara](../voice-dna/SKILL.md) dan baca kolom `spoken` dari [antrean dialog](../indonesian-voice-director/SKILL.md). Simpan hasil per ID baris, kemudian jalankan [sinkronisasi](../auto-lipsync/SKILL.md).
+
 Untuk API, MCP, transkripsi, atau dubbing, buka [kontrak dan alur dari VoiceStudio](references/api.md). Periksa `/health`, `/openapi.json` dan `/v1/audio/voices` di backend yang berjalan. Port lokal bawaan 3900. Gunakan profil yang benar-benar terdaftar. Jangan menganggap nama alias API mewakili aktor tertentu.
 
 ## Mengarahkan pemeran

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sinkronisasi Bibir"
+  short_description: "Susun master WAV, subtitle dan bentuk bibir tiap frame"
+  default_prompt: "Gunakan $auto-lipsync untuk menyiapkan gerak bibir dari rekaman dialog."

@@ -24,3 +24,7 @@ python tools/sumber.py blender-roblox
 ```
 
 Perintah pertama menampilkan enam nama. Perintah kedua mengambil satu revisi Git ke `local/sumber/blender-roblox`. Ganti nama terakhir untuk memilih sumber lain. Tujuan yang sudah ada dilindungi. Alat ini memerlukan Git serta koneksi ke GitHub dan hanya mengambil kode. Ikuti petunjuk proyek asal untuk memasang aplikasi atau model. Git LFS dan submodul tambahan mungkin diperlukan oleh proyek tertentu.
+
+## Materi V2.2
+
+Klip dalam [contoh V2.2](examples/v22/clips) ialah dialog sintetis orisinal Jalu dan Nara. Proses menggunakan [OmniVoice](https://github.com/k2-fsa/OmniVoice), [bobot GGUF](https://huggingface.co/Serveurperso/OmniVoice-GGUF) dan [jalur mesin VoiceStudio](https://github.com/debpalash/VoiceStudio/blob/7c1559f5e0490b077677e19dde9fa9d33a705d8f/docs/engines/omnivoice-gguf.md). Lihat [proses dan batas penggunaan](docs/v22.md). Bobot model, mesin sintesis dan materi suara pribadi tidak disertakan.

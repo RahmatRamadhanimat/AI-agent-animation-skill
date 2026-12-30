@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ekspresi Wajah"
+  short_description: "Atur kedipan, arah mata, alis dan emosi tiap tokoh"
+  default_prompt: "Gunakan $facial-expression untuk mengatur reaksi pembicara serta pendengar."

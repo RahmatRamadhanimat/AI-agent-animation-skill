@@ -1,0 +1,11 @@
+[
+  {"start":1,"end":8,"shape":"OU"},
+  {"start":10,"end":11,"shape":"MID"},
+  {"start":11,"end":14,"shape":"A"},
+  {"start":14,"end":16,"shape":"MID"},
+  {"start":16,"end":18,"shape":"OU"},
+  {"start":18,"end":19,"shape":"MBP"},
+  {"start":19,"end":22,"shape":"IE"},
+  {"start":22,"end":23,"shape":"MID"},
+  {"start":23,"end":26,"shape":"IE"}
+]
