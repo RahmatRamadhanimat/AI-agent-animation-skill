@@ -34,6 +34,7 @@ class Koleksi(unittest.TestCase):
         rows = list(runpy.run_path(str(TOOLS))['catalog']())
         self.assertEqual(len(rows),46)
         doc = (ROOT/'README.md').read_text(encoding='utf8')
+        self.assertIn('46 skill dalam katalog, termasuk 1 nama alternatif',doc)
         for name,desc,path in rows:
             self.assertIn('skills/'+name+'/SKILL.md',doc)
             self.assertTrue(desc.strip())
