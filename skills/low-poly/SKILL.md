@@ -36,6 +36,9 @@ Needs ffmpeg and Node.
 5. **Hand over** the mp4 path.
 
 ## Spec
+
+Lihat [contoh Masih Menunggu](../../examples/gaya/peron.json) dan [panduan render ulang](../../examples/gaya/README.md) untuk versi Bahasa Indonesia.
+
 ```json
 {"lines": ["he waited every day", "for almost 10 years"], "sign": "SHIBUYA", "prev": "EBISU", "next": "HARAJUKU", "snow": true}
 ```

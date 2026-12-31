@@ -38,6 +38,9 @@ Needs ffmpeg and Node.
 5. **Hand over** the mp4 path.
 
 ## Spec
+
+Gunakan `"lang": "id"` untuk nama planet dan keterangan jarak dalam Bahasa Indonesia. Atur `"bright": true` agar bagian terang planet terlihat lebih luas. Teks pertanyaan dan jawaban diambil dari `lines` dan `tag`. Lihat [contoh tujuh planet](../../examples/gaya/planet.json).
+
 ```json
 {"lines": ["Could every planet fit", "between Earth and the Moon?", "At its farthest, yes."], "tag": "They all fit"}
 ```
