@@ -1,7 +1,9 @@
 import {fps,key,shot,starter,validate,poseAt,current,issues,types,looks,sets,moods,actions,aspects,aspectKeys,dimensions,easings,easingLabels,easeValue,extractFrame} from './proyek.mjs';
 import {prepare,play,stop,download,encodeBytes,decode,mp4} from './media.mjs';
-import {stage} from './panggung.mjs';
+import {stage,createCharPreview} from './panggung.mjs';
 import {saveAutosave,loadAutosave,clearAutosave,loadPrefs,savePrefs,formatTimeAgo} from './penyimpanan.mjs';
+import {ACCESSORIES,OUTFIT_PRESETS} from './aksesori.mjs';
+import {BUILTIN_CHARACTERS,loadLibrary,saveCharacter,deleteCharacter,exportCharacterJson,parseCharacterJson,randomizeLook,charToObject} from './karakter.mjs';
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],data=window.studioData;
 const icons={
@@ -298,36 +300,71 @@ function layers(){
   click('environment',()=>choose(selected,'mix'));
 }
 
+let charLibrary=BUILTIN_CHARACTERS.map(c=>structuredClone(c));
+async function refreshLibrary(){
+  charLibrary=await loadLibrary();
+  buildAssetPalette();
+}
+
 function buildAssetPalette(){
-  const charCards=data.profiles.map((prof,i)=>{
-    const nm=i?'Nara':'Jalu';
-    return '<button type="button" class="asset-card" draggable="true" data-spawn-actor="'+i+'" title="Seret ke panggung atau klik untuk menambah '+nm+'">'+icon('person')+'<span>'+nm+'</span></button>';
+  const charCards=charLibrary.map((c,i)=>{
+    const accTag=c.accessories?.length?' · '+c.accessories.join(', '):'';
+    return '<div class="char-card" draggable="true" data-spawn-lib="'+i+'">'+
+      '<button type="button" class="char-pick" title="Seret ke panggung atau klik untuk menambah '+esc(c.name)+'">'+
+        avatar({actor:c.actor})+
+        '<span class="meta"><strong>'+esc(c.name)+(c.builtin?'':' ★')+'</strong><small>'+esc(c.tag)+esc(accTag)+'</small></span>'+
+      '</button>'+
+      '<button type="button" class="char-edit" data-edit-lib="'+i+'" title="Buka '+esc(c.name)+' di Character Creator">'+icon('pen')+'</button>'+
+    '</div>';
   }).join('');
   const propCards=types.map(t=>
     '<button type="button" class="asset-card" draggable="true" data-spawn-type="'+t+'" title="Seret ke panggung atau klik untuk menambah '+t+'">'+icon('cube')+'<span>'+t[0].toUpperCase()+t.slice(1)+'</span></button>'
   ).join('');
-  $('#asset-palette').innerHTML='<p class="palette-hint">Seret aset langsung ke panggung 3D atau klik untuk menambahkan di pusat adegan.</p>'+
-    group('Karakter')+'<div class="asset-grid">'+charCards+'</div>'+
+  $('#asset-palette').innerHTML=
+    '<p class="palette-hint">Seret karakter atau properti langsung ke panggung 3D, atau klik untuk menambah di pusat adegan.</p>'+
+    '<button type="button" id="new-char-btn" class="char-new-btn">'+icon('plus')+'Buat Karakter Baru</button>'+
+    group('Perpustakaan Karakter <span>'+charLibrary.length+'</span>')+charCards+
     group('Properti & Set')+'<div class="asset-grid">'+propCards+'</div>';
 
   const spawnAt=(kind,val,x=0,y=0)=>{
     const oid=id();
     tab='object';selected=oid;
-    if(kind==='actor'){
+    if(kind==='lib'){
+      const entry=charLibrary[val];
+      if(!entry)return;
+      const obj=charToObject(entry,oid,x,y,0,0);
+      update(d=>d.objects.push(obj));
+      toast(entry.name+' ditambahkan ke adegan.');
+    }else if(kind==='actor'){
       const prof=structuredClone(data.profiles[val]);prof.id=oid;
       const nm=val?'Nara':'Jalu';
       update(d=>d.objects.push({name:nm,id:oid,type:'tokoh',visible:true,keys:[key(0,+x.toFixed(2),+y.toFixed(2),0,0)],actor:prof}));
+      toast(nm+' ditambahkan di ('+x.toFixed(1)+', '+y.toFixed(1)+').');
     }else{
       const nm=val[0].toUpperCase()+val.slice(1);
       update(d=>d.objects.push({name:nm,id:oid,type:val,visible:true,keys:[key(0,+x.toFixed(2),+y.toFixed(2),0,0)]}));
+      toast(nm+' ditambahkan di ('+x.toFixed(1)+', '+y.toFixed(1)+').');
     }
-    toast('Objek ditambahkan di ('+x.toFixed(1)+', '+y.toFixed(1)+').');
   };
-  all('[data-spawn-actor]').forEach(el=>{
-    el.onclick=()=>spawnAt('actor',+el.dataset.spawnActor,0,0);
+  click('new-char-btn',()=>{
+    const base=structuredClone(BUILTIN_CHARACTERS[2]);
+    base.uid=null;base.builtin=false;base.name='Karakter Baru';base.tag='Kustom';
+    base.history=[{rev:1,at:'baru',note:'Karakter baru'}];
+    openCreator(base,null);
+  });
+  all('[data-spawn-lib]').forEach(el=>{
+    const idx=+el.dataset.spawnLib;
+    el.querySelector('.char-pick').onclick=()=>spawnAt('lib',idx,0,0);
     el.ondragstart=e=>{
-      e.dataTransfer.setData('application/x-rex-asset',JSON.stringify({kind:'actor',val:+el.dataset.spawnActor}));
+      e.dataTransfer.setData('application/x-rex-asset',JSON.stringify({kind:'lib',val:idx}));
       e.dataTransfer.effectAllowed='copy';
+    };
+  });
+  all('[data-edit-lib]').forEach(el=>{
+    el.onclick=e=>{
+      e.stopPropagation();
+      const entry=charLibrary[+el.dataset.editLib];
+      if(entry)openCreator(structuredClone(entry),null);
     };
   });
   all('[data-spawn-type]').forEach(el=>{
@@ -419,11 +456,25 @@ function inspect(){
         '<div class="ease-preview">'+easingSvg(easeType)+'<span>Interpolasi menuju keyframe berikutnya memakai kurva <b>'+esc(easingLabels[easeType])+'</b>.</span></div>'+
       '</div>'+
       (a?'<div class="card"><div class="card-title"><span>Identitas Karakter</span><span>Rev '+a.revision+'</span></div>'+
+        button('open-creator','Buka Character Creator','person','wide key')+
         field('top','Hoodie',a.outfit.top,'color')+field('pants','Celana',a.outfit.pants,'color')+
         field('skin','Kulit',a.skin,'color')+field('hair','Warna rambut',a.hair.color,'color')+
         sel('style','Rambut',a.hair.top,['messy','flat','spiky','curly','quiff','mohawk','bun'])+
         sel('glasses','Kacamata',a.face.glasses,[['none','Tanpa'],['round','Bulat'],['square','Kotak']])+
-        num('scale','Skala dasar',a.scale,.25,4,.05)+'</div>':'')+
+        num('scale','Skala dasar',a.scale,.25,4,.05)+
+        '<div class="card-title" style="margin-top:10px"><span>Aksesori 3D</span></div>'+
+        '<div class="acc-pills">'+ACCESSORIES.map(ac=>{
+          const onAcc=(o.accessories||[]).includes(ac.id);
+          return '<button type="button" class="acc-pill'+(onAcc?' active':'')+'" data-quick-acc="'+ac.id+'" aria-pressed="'+onAcc+'">'+esc(ac.label)+'</button>';
+        }).join('')+'</div>'+
+        (o.characterMeta?.altOutfits?.length
+          ? '<div class="card-title" style="margin-top:8px"><span>Pakaian Alternatif</span></div><div class="outfit-pills">'+
+            o.characterMeta.altOutfits.map((of,oi)=>'<button type="button" class="outfit-pill" data-quick-outfit="'+oi+'"><i style="background:'+esc(of.top)+'"></i>'+esc(of.name)+'</button>').join('')+'</div>'
+          : '')+
+        (o.characterMeta?.voiceProfile?.tone
+          ? note('Suara: '+o.characterMeta.voiceProfile.tone+' ('+o.characterMeta.voiceProfile.style+')'+(o.characterMeta.personality?' · '+o.characterMeta.personality:''))
+          : '')+
+        '</div>':'')+
       button('remove','Hapus objek','trash','wide danger');
 
     for(const fld of ['x','y','z','yaw',...(a?['action','mood']:[])])on(fld,v=>changeKey(kv=>kv[fld]=v));
@@ -431,15 +482,51 @@ function inspect(){
     on('easing',v=>changeKey(kv=>kv.easing=v));
     const item=d=>d.objects.find(v=>v.id===o.id);
     on('name',v=>update(d=>item(d).name=v.trim()));
-    if(a)for(const prop of ['top','pants','hair','skin','style','glasses','scale'])on(prop,v=>update(d=>{
-      const actor=item(d).actor;
-      if(['top','pants'].includes(prop))actor.outfit[prop]=v;
-      else if(prop==='hair')actor.hair.color=v;
-      else if(prop==='style')actor.hair.top=v;
-      else if(prop==='glasses')actor.face.glasses=v;
-      else actor[prop]=v;
-      actor.revision++;
-    }));
+    if(a){
+      for(const prop of ['top','pants','hair','skin','style','glasses','scale'])on(prop,v=>update(d=>{
+        const actor=item(d).actor;
+        if(['top','pants'].includes(prop))actor.outfit[prop]=v;
+        else if(prop==='hair')actor.hair.color=v;
+        else if(prop==='style')actor.hair.top=v;
+        else if(prop==='glasses')actor.face.glasses=v;
+        else actor[prop]=v;
+        actor.revision++;
+      }));
+      click('open-creator',()=>{
+        const entry={
+          uid:o.characterMeta?.libUid||null,
+          name:o.name,
+          tag:o.characterMeta?.tag||'Karakter Adegan',
+          bio:o.characterMeta?.bio||'',
+          personality:o.characterMeta?.personality||'',
+          habitAction:o.characterMeta?.habitAction||'diam',
+          defaultMood:o.characterMeta?.defaultMood||'ramah',
+          voiceProfile:structuredClone(o.characterMeta?.voiceProfile||{tone:'Natural',speed:1,style:'Santai',note:''}),
+          accessories:[...(o.accessories||[])],
+          accColor:o.accColor||'#ef4444',
+          altOutfits:structuredClone(o.characterMeta?.altOutfits||[]),
+          actor:structuredClone(o.actor),
+          history:structuredClone(o.characterMeta?.history||[{rev:o.actor.revision,at:'adegan',note:'Dari adegan aktif'}]),
+          builtin:false,
+        };
+        openCreator(entry,o.id);
+      });
+      all('[data-quick-acc]').forEach(b=>b.onclick=()=>update(d=>{
+        const cur=item(d);
+        const list=new Set(cur.accessories||[]);
+        if(list.has(b.dataset.quickAcc))list.delete(b.dataset.quickAcc);
+        else list.add(b.dataset.quickAcc);
+        cur.accessories=[...list];
+        cur.actor.revision++;
+      }));
+      all('[data-quick-outfit]').forEach(b=>b.onclick=()=>update(d=>{
+        const cur=item(d);
+        const of=cur.characterMeta?.altOutfits?.[+b.dataset.quickOutfit];
+        if(!of)return;
+        cur.actor.outfit={top:of.top,pants:of.pants,shoes:of.shoes,badge:of.badge||'none'};
+        cur.actor.revision++;
+      }));
+    }
     $('#mark').disabled=!frame&&exact;
     click('prevkey',()=>jumpKey(-1));
     click('nextkey',()=>jumpKey(1));
@@ -1135,7 +1222,241 @@ refresh();info.hidden=true;
   });
 })();
 
-// Public API (100% compatible with v3.0 tools & tests)
+// Character Creator Modal (v3.2)
+const creatorModal=$('#creator-modal');
+let creatorPreview=null,creatorDraft=null,creatorTargetId=null,creatorTab='look',creatorYaw=18,creatorMood='ramah',creatorAction='diam';
+
+function closeCreator(){
+  if(creatorPreview){creatorPreview.dispose();creatorPreview=null}
+  if(creatorModal.open)creatorModal.close();
+}
+click('creator-close',closeCreator);
+creatorModal.onclose=()=>{if(creatorPreview){creatorPreview.dispose();creatorPreview=null}};
+
+function renderCreatorPreview(){
+  if(!creatorDraft||!creatorPreview)return;
+  creatorPreview.render(creatorDraft,creatorYaw,creatorMood,creatorAction);
+}
+
+function renderCreator(){
+  if(!creatorDraft)return;
+  const d=creatorDraft,a=d.actor;
+  $('#creator-title').textContent='Character Creator · '+d.name+' (Rev '+a.revision+')';
+  const tabs=[['look','Wajah & Rambut'],['outfit','Pakaian & Aksesori'],['meta','Identitas & Suara']];
+  let panelHtml='';
+  if(creatorTab==='look'){
+    panelHtml='<div class="creator-grid">'+
+      field('cc-skin','Warna kulit',a.skin,'color')+
+      field('cc-hair-color','Warna rambut',a.hair.color,'color')+
+      sel('cc-brows','Alis',a.face.brows,['normal','thick','thin','flat','none'])+
+      sel('cc-glasses','Kacamata',a.face.glasses,[['none','Tanpa'],['round','Bulat'],['square','Kotak']])+
+      sel('cc-hair-top','Model rambut',a.hair.top,['messy','flat','spiky','curly','quiff','mohawk','bun'])+
+      sel('cc-hair-fringe','Poni',a.hair.fringe,['none','straight','side','spiky','curtain','swoop'])+
+      sel('cc-hair-tie','Ikatan rambut',a.hair.tie,['none','ponytail','pigtails','braid'])+
+      field('cc-freckles','Bintik pipi',a.face.freckles,'checkbox')+
+      num('cc-scale','Skala dasar',a.scale,.25,4,.05)+
+      num('cc-seed','Seed acak',a.seed,1,99999,1)+
+    '</div>';
+  }else if(creatorTab==='outfit'){
+    panelHtml='<div class="creator-grid">'+
+      field('cc-top','Baju / Hoodie',a.outfit.top,'color')+
+      field('cc-pants','Celana',a.outfit.pants,'color')+
+      field('cc-shoes','Sepatu',a.outfit.shoes,'color')+
+      sel('cc-badge','Emblem',a.outfit.badge,[['none','Tanpa'],['bolt','Petir']])+
+    '</div>'+
+    '<div class="card-title" style="margin-top:12px"><span>Preset Pakaian Cepat</span></div>'+
+    '<div class="outfit-pills">'+OUTFIT_PRESETS.map(pr=>
+      '<button type="button" class="outfit-pill" data-cc-preset="'+pr.id+'"><i style="background:'+pr.top+'"></i>'+esc(pr.name)+'</button>'
+    ).join('')+'</div>'+
+    '<div class="card-title" style="margin-top:12px"><span>Pakaian Alternatif ('+(d.altOutfits?.length||0)+')</span><button type="button" id="cc-save-outfit" class="sm">+ Simpan saat ini</button></div>'+
+    '<div class="outfit-pills">'+(d.altOutfits||[]).map((of,i)=>
+      '<button type="button" class="outfit-pill" data-cc-alt="'+i+'"><i style="background:'+esc(of.top)+'"></i>'+esc(of.name)+'</button>'
+    ).join('')+'</div>'+
+    '<div class="card-title" style="margin-top:12px"><span>Aksesori 3D</span></div>'+
+    '<div class="acc-pills">'+ACCESSORIES.map(ac=>{
+      const active=(d.accessories||[]).includes(ac.id);
+      return '<button type="button" class="acc-pill'+(active?' active':'')+'" data-cc-acc="'+ac.id+'" aria-pressed="'+active+'" title="'+esc(ac.desc)+'">'+esc(ac.label)+'</button>';
+    }).join('')+'</div>'+
+    field('cc-acc-color','Warna aksesori',d.accColor||'#ef4444','color');
+  }else{
+    panelHtml='<div class="creator-grid">'+
+      field('cc-name','Nama karakter',d.name,'text','maxlength="40"')+
+      field('cc-tag','Peran / Tag',d.tag,'text','maxlength="28"')+
+      sel('cc-habit','Kebiasaan gerak',d.habitAction||'diam',actions)+
+      sel('cc-defmood','Ekspresi bawaan',d.defaultMood||'ramah',moods)+
+      field('cc-vtone','Profil suara',d.voiceProfile?.tone||'Natural','text','maxlength="40"')+
+      field('cc-vstyle','Gaya bicara',d.voiceProfile?.style||'Santai','text','maxlength="40"')+
+      num('cc-vspeed','Kecepatan suara',d.voiceProfile?.speed??1,.5,1.6,.05)+
+      field('cc-pers','Kepribadian',d.personality||'','text','maxlength="120"')+
+    '</div>'+
+    '<label class="split" style="margin-top:8px"><span>Bio singkat</span></label>'+
+    '<textarea id="cc-bio" maxlength="220">'+esc(d.bio||'')+'</textarea>'+
+    '<div class="card-title" style="margin-top:12px"><span>Riwayat Perubahan Desain</span></div>'+
+    '<div class="rev-list">'+(d.history||[]).slice().reverse().map(h=>
+      '<div class="rev-item"><span><b>Rev '+h.rev+'</b> · '+esc(h.note)+'</span><span>'+esc(h.at)+'</span></div>'
+    ).join('')+'</div>';
+  }
+
+  const canDelete=!creatorTargetId&&d.uid&&!d.uid.startsWith('builtin-');
+  const existingCanvas=$('#creator-canvas');
+  if(!existingCanvas){
+    $('#creator-body').innerHTML=
+      '<div class="creator-layout">'+
+        '<div class="creator-stage">'+
+          '<canvas id="creator-canvas" width="248" height="290" aria-label="Pratinjau 3D karakter"></canvas>'+
+          '<div class="muted" style="font-size:10.5px">Seret untuk memutar 360°</div>'+
+          '<div class="creator-moods" id="cc-moods"></div>'+
+          '<button type="button" id="cc-wave" class="sm">Pose Sapa</button>'+
+        '</div>'+
+        '<div class="creator-controls">'+
+          '<div class="creator-tabs" id="cc-tabs"></div>'+
+          '<div class="creator-scroll" id="cc-panel"></div>'+
+          '<div class="creator-footer">'+
+            '<div class="tools"><button type="button" id="cc-random" class="sm">Acak</button>'+(canDelete?'<button type="button" id="cc-del" class="sm danger">Hapus</button>':'')+'</div>'+
+            '<div class="tools"><button type="button" id="cc-save-lib" class="sm">Simpan ke Perpustakaan</button><button type="button" id="cc-apply" class="primary sm">'+(creatorTargetId?'Terapkan ke Adegan':'Tambahkan ke Adegan')+'</button></div>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+    const cv=$('#creator-canvas');
+    creatorPreview=createCharPreview(cv);
+    let spinDrag=null;
+    cv.onpointerdown=e=>{spinDrag={x:e.clientX,yaw:creatorYaw};cv.setPointerCapture(e.pointerId)};
+    cv.onpointermove=e=>{if(!spinDrag)return;creatorYaw=spinDrag.yaw+(e.clientX-spinDrag.x)*0.9;renderCreatorPreview()};
+    cv.onpointerup=()=>{spinDrag=null};
+    click('cc-wave',()=>{creatorAction=creatorAction==='sapa'?'diam':'sapa';$('#cc-wave').textContent=creatorAction==='sapa'?'Pose Diam':'Pose Sapa';renderCreatorPreview()});
+    click('cc-random',()=>{creatorDraft=randomizeLook(creatorDraft);renderCreator();toast('Tampilan karakter diacak.')});
+    click('cc-save-lib',async()=>{
+      const saved=await saveCharacter(creatorDraft,'Disimpan dari Character Creator');
+      creatorDraft=structuredClone(saved);
+      await refreshLibrary();
+      renderCreator();
+      toast(saved.name+' tersimpan di Perpustakaan Karakter (Rev '+saved.actor.revision+').');
+    });
+    if(canDelete)click('cc-del',async()=>{
+      await deleteCharacter(creatorDraft.uid);
+      await refreshLibrary();
+      closeCreator();
+      toast('Karakter dihapus dari perpustakaan.');
+    });
+    click('cc-apply',async()=>{
+      const entry=structuredClone(creatorDraft);
+      if(creatorTargetId){
+        await update(proj=>{
+          const idx=proj.objects.findIndex(v=>v.id===creatorTargetId);
+          if(idx<0)return;
+          const prev=proj.objects[idx];
+          const updated=charToObject(entry,prev.id,0,0,0,0);
+          updated.keys=prev.keys;
+          updated.visible=prev.visible;
+          updated.locked=prev.locked;
+          updated.actor.revision=Math.max(prev.actor.revision+1,entry.actor.revision);
+          proj.objects[idx]=updated;
+        });
+        toast(entry.name+' diperbarui di adegan.');
+      }else{
+        const oid=id();
+        const obj=charToObject(entry,oid,0,0,0,0);
+        selected=oid;tab='object';
+        await update(proj=>proj.objects.push(obj));
+        toast(entry.name+' ditambahkan ke adegan.');
+      }
+      closeCreator();
+    });
+  }
+
+  $('#cc-moods').innerHTML=moods.map(m=>'<button type="button" class="'+(creatorMood===m?'active':'')+'" data-cc-mood="'+m+'">'+m[0].toUpperCase()+m.slice(1)+'</button>').join('');
+  all('[data-cc-mood]').forEach(b=>b.onclick=()=>{creatorMood=b.dataset.ccMood;all('[data-cc-mood]').forEach(x=>x.classList.toggle('active',x===b));renderCreatorPreview()});
+  $('#cc-tabs').innerHTML=tabs.map(([k,lbl])=>'<button type="button" class="'+(creatorTab===k?'active':'')+'" data-cc-tab="'+k+'">'+lbl+'</button>').join('');
+  all('[data-cc-tab]').forEach(b=>b.onclick=()=>{creatorTab=b.dataset.ccTab;renderCreator()});
+  $('#cc-panel').innerHTML=panelHtml;
+
+  // Bind controls by tab
+  if(creatorTab==='look'){
+    on('cc-skin',v=>{a.skin=v;renderCreatorPreview()});
+    on('cc-hair-color',v=>{a.hair.color=v;renderCreatorPreview()});
+    on('cc-brows',v=>{a.face.brows=v;renderCreatorPreview()});
+    on('cc-glasses',v=>{a.face.glasses=v;renderCreatorPreview()});
+    on('cc-hair-top',v=>{a.hair.top=v;renderCreatorPreview()});
+    on('cc-hair-fringe',v=>{a.hair.fringe=v;renderCreatorPreview()});
+    on('cc-hair-tie',v=>{a.hair.tie=v;renderCreatorPreview()});
+    on('cc-freckles',v=>{a.face.freckles=v;renderCreatorPreview()});
+    on('cc-scale',v=>{if(Number.isFinite(v)&&v>=.25&&v<=4){a.scale=v;renderCreatorPreview()}});
+    on('cc-seed',v=>{if(Number.isInteger(v)&&v>=1){a.seed=v;renderCreatorPreview()}});
+  }else if(creatorTab==='outfit'){
+    on('cc-top',v=>{a.outfit.top=v;renderCreatorPreview()});
+    on('cc-pants',v=>{a.outfit.pants=v;renderCreatorPreview()});
+    on('cc-shoes',v=>{a.outfit.shoes=v;renderCreatorPreview()});
+    on('cc-badge',v=>{a.outfit.badge=v;renderCreatorPreview()});
+    on('cc-acc-color',v=>{d.accColor=v;renderCreatorPreview()});
+    all('[data-cc-preset]').forEach(b=>b.onclick=()=>{
+      const pr=OUTFIT_PRESETS.find(x=>x.id===b.dataset.ccPreset);
+      if(!pr)return;
+      a.outfit={top:pr.top,pants:pr.pants,shoes:pr.shoes,badge:pr.badge};
+      renderCreator();
+    });
+    click('cc-save-outfit',()=>{
+      d.altOutfits=Array.isArray(d.altOutfits)?d.altOutfits:[];
+      d.altOutfits.push({name:'Outfit '+(d.altOutfits.length+1),...structuredClone(a.outfit)});
+      renderCreator();toast('Pakaian alternatif ditambahkan.');
+    });
+    all('[data-cc-alt]').forEach(b=>b.onclick=()=>{
+      const of=d.altOutfits?.[+b.dataset.ccAlt];
+      if(!of)return;
+      a.outfit={top:of.top,pants:of.pants,shoes:of.shoes,badge:of.badge||'none'};
+      renderCreator();
+    });
+    all('[data-cc-acc]').forEach(b=>b.onclick=()=>{
+      const setAcc=new Set(d.accessories||[]);
+      if(setAcc.has(b.dataset.ccAcc))setAcc.delete(b.dataset.ccAcc);
+      else setAcc.add(b.dataset.ccAcc);
+      d.accessories=[...setAcc];
+      renderCreator();
+    });
+  }else{
+    on('cc-name',v=>{d.name=v.trim()||'Karakter';$('#creator-title').textContent='Character Creator · '+d.name+' (Rev '+a.revision+')'});
+    on('cc-tag',v=>d.tag=v.trim()||'Kustom');
+    on('cc-habit',v=>d.habitAction=v);
+    on('cc-defmood',v=>{d.defaultMood=v;creatorMood=v;renderCreatorPreview()});
+    on('cc-vtone',v=>{d.voiceProfile={...(d.voiceProfile||{}),tone:v}});
+    on('cc-vstyle',v=>{d.voiceProfile={...(d.voiceProfile||{}),style:v}});
+    on('cc-vspeed',v=>{d.voiceProfile={...(d.voiceProfile||{}),speed:v}});
+    on('cc-pers',v=>d.personality=v);
+    const bioEl=$('#cc-bio');if(bioEl)bioEl.onchange=()=>d.bio=bioEl.value;
+  }
+  renderCreatorPreview();
+}
+
+function openCreator(entry,targetObjId=null){
+  pause();
+  creatorDraft=structuredClone(entry);
+  creatorTargetId=targetObjId;
+  creatorTab='look';
+  creatorYaw=18;
+  creatorMood=creatorDraft.defaultMood||'ramah';
+  creatorAction='diam';
+  if(creatorPreview){creatorPreview.dispose();creatorPreview=null}
+  $('#creator-body').innerHTML='';
+  if(!creatorModal.open)creatorModal.showModal();
+  renderCreator();
+}
+
+click('creator-export',()=>{
+  if(!creatorDraft)return;
+  const fname=(creatorDraft.name.replace(/[^a-zA-Z0-9-]+/g,'-').slice(0,40)||'karakter')+'.rexchar.json';
+  download(new Blob([exportCharacterJson(creatorDraft)],{type:'application/json'}),fname);
+  toast('Berkas karakter diekspor.');
+});
+click('creator-import',()=>file('.json',async f=>{
+  const parsed=parseCharacterJson(await f.text());
+  creatorDraft=parsed;
+  renderCreator();
+  toast('Karakter '+parsed.name+' dimuat. Klik Simpan ke Perpustakaan untuk menyimpan permanen.');
+}));
+
+// Load permanent Character Library on startup
+refreshLibrary();
+
+// Public API (100% compatible with v3.0 & v3.1 tools & tests)
 window.setAnimationTime=s=>seek(s*fps);
 window.studio={
   load,
@@ -1147,5 +1468,7 @@ window.studio={
   setTool,
   setQuality:q=>{view.setQuality(q);prefs.quality=q;savePrefs(prefs);syncAspectUI();draw()},
   autosave:()=>saveAutosave(p),
+  library:()=>structuredClone(charLibrary),
+  openCreator:(idx=2)=>openCreator(charLibrary[idx]||BUILTIN_CHARACTERS[2],null),
 };
 window.isReady=true;
