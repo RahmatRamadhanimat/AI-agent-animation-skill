@@ -8,6 +8,26 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
 
+## V3.0 · Rex Studio opsional
+
+**Mode bawaan tetap AI Agent.** Baca [AGENTS.md](AGENTS.md) atau pilih skill di bawah. Semua perintah lama tetap bisa berjalan tanpa folder `studio/`.
+
+![Rex Studio menampilkan Jalu dan Nara, dialog, linimasa kamera dan bentuk gelombang audio](docs/studio-v30.jpg)
+
+**[Tonton Kopi Bikin Melek](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.0.0/docs/kopi-v30.mp4)** · [Panduan Studio dan format JSON](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/v3.0.0/studio)
+
+- **AI Agent** — minta agen membuat atau merender adegan langsung dari proyekmu.
+- **Studio** — atur karakter, properti, pose, kamera, ekspresi, subtitle dan audio secara visual. Periksa adegan lalu ekspor MP4.
+- **Gabungan** — simpan JSON di Studio, minta agen merevisi salinannya, lalu buka hasilnya di Studio.
+
+Untuk mencoba editor, jalankan satu perintah dari akar repositori dengan Python 3.10+.
+
+```bash
+python studio/install.py
+```
+
+Buka `local/Rex-Studio.html` di browser modern dengan WebGL2. Contoh 3D sudah berisi empat rekaman dialog. Editor bekerja luring dalam format 16:9, 24 fps. Ekspor di browser bergantung pada dukungan WebCodecs. Jalur FFmpeg tersedia terpisah.
+
 ## V2.9 · Interaksi dunia 3D
 
 ![Jalu bangun, meninggalkan kos, naik tangga dan mengemudi ke Warung Sari](docs/telat-v29.jpg)

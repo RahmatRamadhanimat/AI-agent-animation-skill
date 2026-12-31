@@ -1,0 +1,47 @@
+# Rex Studio 3.0
+
+Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
+
+## Coba dalam satu adegan
+
+Dari akar repositori jalankan `python studio/install.py` dengan Python 3.10+. Buka `local/Rex-Studio.html` di Chrome atau Edge terbaru dengan WebGL2, import map dan Web Audio. Pilih `--out local/Editor-baru.html` untuk membuat salinan lain. Pengemasan hanya memakai pustaka standar Python.
+
+![Editor dan linimasa contoh](../docs/studio-v30.jpg)
+
+1. Tekan Spasi untuk memutar **Kopi Bikin Melek**, percakapan 7,5 detik antara Jalu dan Nara. Klik penggaris waktu untuk berpindah. Tombol panah bergerak satu frame.
+2. Pilih Jalu di panggung. Geser waktu, ubah gerakan ke **Sapa**, lalu kembalikan ke **Diam** di frame berikutnya yang diinginkan. Perubahan posisi dan rotasi membuat pose baru. Warna, rambut dan ukuran berlaku untuk seluruh adegan.
+3. Klik **+** untuk menambah tokoh atau properti. Objek baru muncul di pusat set. Geser X ke kanan, Y menjauhi kamera depan, Z ke atas. Gunakan **Efek** untuk mengatur lokasi, cahaya, vinyet, durasi dan audio latar.
+4. Pilih **Potong kamera** pada frame baru dan atur jarak serta sudut kamera. Ikon batas aman hanya tampil di layar kerja.
+5. Klik klip dialog untuk mengatur ekspresi, teks, volume dan rentang frame. **Dialog** menambahkan klip pada posisi saat ini. Impor rekaman WAV atau berkas audio yang didukung browser. Gerak bibir mengikuti amplitudo dan penanda bentuk mulut jika ada. Teks mengubah subtitle saja. Unggah rekaman pengganti untuk mengubah ucapan.
+6. Klik **Periksa** dan putar ulang adegan. Periksa otomatis menandai potensi masalah, antara lain kepala pembicara dekat tepi, jarak antartokoh, dialog tumpang tindih dan audio terpotong. Pemeriksaan belum mencakup semua tabrakan, kontak tangan dan benda yang menutupi kamera.
+7. **Ctrl+S** mengunduh JSON beserta audio. Simpan sebelum menutup halaman. Gunakan ikon folder untuk membukanya lagi. Editor menyimpan riwayat urung di memori selama halaman terbuka.
+
+**Privasi.** Audio tertanam di JSON. Bagikan hanya dengan pihak yang boleh menerimanya. Editor tidak mengirim proyek, memanggil layanan suara, atau memerlukan kunci API. Pustaka skill berisi tautan panduan GitHub yang memerlukan internet. Editor tidak menjalankan semua skill secara otomatis.
+
+## Ekspor
+
+Pilih **Ekspor MP4** dan ukuran 512×288, 768×432, 1280×720 atau 1920×1080. WebCodecs harus mendukung H.264 serta AAC atau Opus. Simpan JSON terlebih dahulu. Saat browser kekurangan memori atau tidak mendukung enkode, gunakan jalur Python berikut dari akar repo.
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python studio/backend/render.py local/adegan.json --width 1280 --out output/adegan.mp4
+```
+
+Siapkan FFmpeg dengan libx264 dan ffprobe di PATH. Gunakan `--browser /lokasi/chromium` bila sudah memasang Chromium sendiri. Hilangkan argumen JSON untuk merender contoh. Ekspor Python memeriksa jumlah frame, resolusi, durasi audio dan video, lalu menyimpan MP4 H.264/AAC ke nama baru. Tidak ada kewajiban memasang Playwright untuk mengedit atau memakai ekspor browser.
+
+## Bertukar proyek dengan agen
+
+Contoh permintaan untuk agen
+
+> Buka salinan kopi.json. Jaga identitas dan suara kedua tokoh. Tambahkan anggukan kecil Nara setelah frame 135 dan kembalikan ke diam di frame 163. Simpan sebagai kopi-revisi.json, buka ulang dan periksa hasilnya.
+
+- Format `rex-1` menggunakan 24 fps tetap, 16:9, 24–7200 frame. Frame pertama bernomor 0. Batas akhir dialog eksklusif. Batas 48 objek termasuk 8 tokoh dan 256 dialog. Rekaman maksimal 18 MB per berkas dan impor JSON maksimal 96 MB.
+- Objek di `objects` memakai ID unik. Objek `tokoh` memuat profil `actor` dengan ID yang sama. Naikkan `revision` saat identitas visual berubah. Posisi dalam meter, rotasi dalam derajat. Setiap daftar `keys` dan `shots` wajib mulai pada frame 0 dengan waktu unik dan terurut.
+- Pada `lines`, pertahankan `role`, `audio` Base64 dan `marks` jika rekaman tetap. Penanda bibir dihitung dari awal klip. Saat mengganti audio, perbarui penanda atau gunakan daftar kosong. Data lengkap dan validasi tersedia di [proyek.mjs](frontend/proyek.mjs).
+- Tunggu `window.isReady`. Gunakan `await studio.load(data)`, `studio.project()`, `studio.qc()` dan `window.setAnimationTime(detik)`. Simpan revisi ke berkas baru. Jangan menaruh rekaman pribadi di Git.
+- Proyek kode V2.x tetap memakai perintah aslinya. Editor mengolah format JSON khususnya dan tidak mengimpor HTML atau skrip bebas.
+
+## Pengujian opsional
+
+Jalankan `python studio/tests/test_studio.py -v` dengan Playwright dan Chromium. Variabel `QC_CHROMIUM` dapat menunjuk ke Chromium lokal. Untuk menguji ekspor FFmpeg jalankan `python studio/backend/render.py --width 768 --out output/kopi.mp4`.

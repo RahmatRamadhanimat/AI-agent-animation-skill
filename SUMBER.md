@@ -56,3 +56,7 @@ Klip dalam [contoh V2.2](examples/v22/clips) ialah dialog sintetis orisinal Jalu
 ## Materi V2.9
 
 [Telat Lagi!](docs/v29.md) memakai Jalu, rig Bang Tutorial, Three.js lokal, aset Gang Melati dan adaptor fisika karakter V2.8. Interior kos, tangga, kendaraan, kontrol, navigasi serta animasi disusun untuk contoh ini. [Suara](tools/efek_v29.py) disintesis lokal. HTML membawa lisensi Three.js dan Bang Tutorial di elemen `template#lisensi`. Galeri V2.7 dan demo V2.9 memakai [pengemas modul yang sama](tools/kemas.py).
+
+## Rex Studio V3.0
+
+Editor mengemas rig dan pustaka Three.js dari starter Bang, contoh kedai V2.1 serta empat rekaman demo V2.2 yang sudah ada di repositori. Komponen tambahan [mp4-muxer 5.2.2](https://www.npmjs.com/package/mp4-muxer/v/5.2.2) karya Vanilagy dipakai untuk membungkus keluaran WebCodecs. Salinan modul dan lisensi MIT berada di `studio/vendor/`. HTML mandiri juga menyertakan lisensi pustaka yang dikemas.

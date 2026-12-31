@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rex Studio · Animation Studio</title>
+<link rel="icon" href="data:,">
+<style>/* CSS */</style>
+<script type="importmap">{}</script>
+<header>
+  <div class="brand"><svg viewBox="0 0 34 34" width="33" height="33"><path fill="#aa98ff" d="M2 9 17 1l15 8-15 8Z"/><path fill="#8465fa" d="M2 13l15 8 15-8v6l-15 8-15-8Z"/><path fill="#614ad1" d="M2 22l15 8 15-8v4l-15 8-15-8Z"/></svg>Rex Studio <small>3.0</small></div>
+  <div class="tools"><button id="new" title="Proyek baru" data-i="file"></button><button id="open" title="Buka JSON" data-i="folder"></button><button id="save" title="Simpan JSON (Ctrl+S)" data-i="save"></button><em></em><button id="undo" title="Urungkan" data-i="undo"></button><button id="redo" title="Ulangi" data-i="redo"></button></div>
+  <label class="project"><input id="title" title="Nama proyek" maxlength="80" aria-label="Nama proyek"><span data-i="pen"></span></label>
+  <div class="tools right"><button id="qc" data-i="check">Periksa</button><button id="export" class="primary" data-i="export">Ekspor MP4</button></div>
+</header>
+<main>
+  <aside id="left"><div class="section"><strong>Adegan</strong><button id="add" class="purple" data-i="plus" title="Tambah objek"></button></div>
+    <div class="scroll" id="layers"></div>
+    <button id="skills" data-i="layers">Pustaka skill <small>45</small></button>
+  </aside>
+  <section class="center">
+    <div class="viewbar"><span data-i="monitor">Pratinjau</span><span class="dot"></span><span id="shotname"></span>
+      <div class="tools right"><button id="guides" title="Batas aman" data-i="frame"></button><button id="expand" title="Perbesar pratinjau" data-i="expand"></button></div>
+    </div>
+    <div id="viewer"><div id="image"><canvas id="stage"></canvas><div id="safe" hidden></div></div></div>
+    <div class="transport"><span id="clock"></span><div class="tools">
+      <button id="prev" data-i="prev" title="Frame sebelumnya"></button><button id="play" class="primary" data-i="play" title="Putar atau jeda (Spasi)"></button><button id="next" data-i="next" title="Frame selanjutnya"></button>
+    </div><span class="rate">16:9 &nbsp; · &nbsp; 24 fps</span></div>
+  </section>
+  <aside id="right"><div id="tabs" class="section"><button data-tab="object" data-i="cube">Objek</button><button data-tab="camera" data-i="camera">Kamera</button><button data-tab="mix" data-i="sun">Efek</button></div>
+    <div class="scroll" id="inspect"></div>
+  </aside>
+</main>
+<section id="editor">
+  <div class="timelineHead"><strong data-i="timeline">Linimasa</strong><span class="muted" id="frame"></span>
+    <div class="tools right"><button id="line" data-i="chat">Dialog</button><button id="cut" data-i="cut">Potong kamera</button><em></em><button id="minus" data-i="minus" title="Perkecil"></button><span id="zoom">100%</span><button id="plus" data-i="plus" title="Perbesar"></button></div>
+  </div>
+  <div id="tracks"><div id="names"></div><div id="scrollTime"><div id="time"></div></div></div>
+</section>
+<dialog id="modal"><div class="section"><strong id="heading"></strong><button id="close" data-i="x" title="Tutup"></button></div><div id="content"></div></dialog>
+<div id="toast" role="status">Menyiapkan panggung 3D…</div>
+<input type="file" hidden id="picker"><template id="muxLicense"><!-- LICENSE --></template>
+<script>
+function startupError(){
+  if(window.isReady)return;
+  const el=document.getElementById('toast');
+  el.hidden=false;
+  el.textContent='Editor gagal dimuat. Buka HTML hasil pengemasan di browser terbaru dengan WebGL2 aktif.';
+}
+window.addEventListener('error',startupError);
+window.addEventListener('unhandledrejection',startupError);
+</script>
+<script type="module" src="adegan.mjs"></script>
+</html>
