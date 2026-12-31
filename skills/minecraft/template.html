@@ -21,6 +21,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#86b3f5}
 <script type="module">
 import * as THREE from "three";
 
+const SPEC = __SPEC__;
 const W = 1080, H = 1920, DUR = 4.0;
 // ------------------------------------------------------------ seeded random (init only)
 let seed = 23;
@@ -212,6 +213,41 @@ const farTex = texGrassTop.clone(); farTex.wrapS = farTex.wrapT = THREE.RepeatWr
 const field = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), lam(farTex));
 field.rotation.x = -Math.PI / 2; field.receiveShadow = true; scene.add(field);
 
+// Optional valley backdrop. Use stateless noise to preserve the original drop times.
+if (SPEC.valley) {
+  scene.fog = new THREE.Fog(SKY_HOR.clone(), 27, 115);
+  const hills = [], rock = [], snow = [];
+  for (let x = -105; x <= 105; x += 3) for (let z = -93; z <= -24; z += 3) {
+    const ridge = Math.max(0, 1 - Math.abs(z + 61 + 12*Math.sin(x*.061)) / 34);
+    const h = Math.floor(ridge * (1 + 5*vnoise(x*.064, z*.04, 34)) + 1.1*vnoise(x*.12,z*.09,77));
+    for (let k = 0; k < h; k++) {
+      const list = k >= 5 ? snow : k >= 3 ? rock : hills;
+      list.push([x, 3*k+1.5, z, 3]);
+    }
+  }
+  for (const [list, tone] of [[hills,0x459268],[rock,0x556585],[snow,0xfafcff]])
+    staticInst(boxGeo, new THREE.MeshLambertMaterial({color:tone}), list, {cast:false,receive:false});
+  // Pines on the edge of the meadow, clear of the cottage and the path.
+  const pines = [], stems = [];
+  for (let x=-37; x<=37; x+=3) {
+    const z=-16-Math.floor(8*hash2(x,0,21));
+    const y=hAt(x,z), h=2+Math.floor(hash2(x,z,57)*3);
+    for (let j=0;j<h;j++) stems.push([x,y+j+.5,z]);
+    for (let j=0;j<3;j++) pines.push([x,y+h+.8+j*1.05,z,2.7-j*.85]);
+  }
+  staticInst(boxGeo,MAT_LOG,stems,{cast:false});
+  staticInst(boxGeo,MAT_LEAF_FAR,pines,{cast:false});
+  // Footpath and a half-step up to the door.
+  for (let z=3; z<=14; z++) {
+    const x = z<6 ? 0 : -Math.round((z-5)*.55);
+    const tile = new THREE.Mesh(boxGeo, z===3 ? MAT_PLANK : MAT_COBBLE);
+    tile.scale.set(z===3 ? 1.24 : 2.0,z===3 ? .5 : .12,1.01);
+    tile.position.set(x,hAt(x,z)+tile.scale.y/2-.01,z);
+    tile.receiveShadow = true;
+    scene.add(tile);
+  }
+}
+
 // ------------------------------------------------------------ trees
 const trunks = [], leaves = [], farTrunks = [], farLeaves = [];
 function oak(x, z, base, h, tl, ll, far = false) {
@@ -259,7 +295,9 @@ for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) {
   if (rnd() > .42) continue;
   const x = i + (rnd() - .5) * .7, z = j + (rnd() - .5) * .7;
   if (inHouse(x, z) || nearTree(x, z) || (x > -1 && x < 1 && z > 2 && z < 6.5)) continue;
-  tufts.push([x, hAt(i, j), z, .75 + rnd() * .45, rnd() * Math.PI]);
+  const tuft = [x, hAt(i, j), z, .75 + rnd() * .45, rnd() * Math.PI];
+  if (SPEC.valley && z >= 2.5 && z <= 14.5 && Math.abs(x+Math.max(0,z-5)*.55)<1.3) continue;
+  tufts.push(tuft);
 }
 for (let n = 0; n < 1400; n++) { const a = rnd() * Math.PI * 2, r = R + rnd() * 30; tufts.push([Math.cos(a) * r, 0, Math.sin(a) * r, .8 + rnd() * .5, rnd() * Math.PI]); }
 const crossG = crossGeo(1);
@@ -337,6 +375,8 @@ const chimMid = add('cobble', CH_X, 7, 0); chimMid.T = 2.50;
 const T_SLAM = 2.70;                                  // frame 81: the last block slams in
 const chimTop = add('cobble', CH_X, 8, 0); Object.assign(chimTop, { T: T_SLAM, D: .23, h0: 5.5, sq: .4, spin: 0 });
 const CHIM_TOP_Y = Y0 + 9;
+// The gallery chart uses the same landing schedule as blockMatrix (seconds).
+renderer.domElement.dataset.landings = JSON.stringify(blocks.map(b => b.T));
 
 const TYPES = { cobble: MAT_COBBLE, plank: MAT_PLANK, log: MAT_LOG, glass: MAT_GLASS, roof: MAT_ROOF };
 const build = {};
@@ -411,7 +451,6 @@ const SMOKE_A = new THREE.Color(0x8e8e8e), SMOKE_B = new THREE.Color(0xeeeeee);
 
 // ------------------------------------------------------------ captions
 const cap1 = document.getElementById('cap1'), cap2 = document.getElementById('cap2');
-const SPEC = __SPEC__;
 const CAP1 = SPEC.lines[0];
 cap2.textContent = SPEC.lines[1] || '';
 const letters = [];

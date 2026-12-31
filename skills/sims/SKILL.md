@@ -7,6 +7,7 @@ description: Buat adegan rumah potong melintang, kamera isometrik dan interaksi 
 
 Uji jalur dari pintu ke kursi terhadap batas furnitur. Biarkan arah pandang menjelaskan benda yang diperhatikan.
 
+Atur empat indikator kebutuhan. Beri cukup waktu agar kedua baris pesan dapat dibaca setelah roti terlontar. Lihat [Sarapan Pertama](../../examples/gaya/roti.json) dan [cara render ulang](../../examples/gaya/README.md).
 
 ```
 ┌──────────────────────┐

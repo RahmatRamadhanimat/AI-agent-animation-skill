@@ -7,6 +7,7 @@ description: Animasikan grafik garis sederhana beserta label dan sorotan titik d
 
 Gunakan nilai, satuan, dan urutan waktu yang benar. Periksa posisi label pada nilai ekstrem.
 
+Gunakan `accent` dengan warna seperti `"#52eac2"` untuk menyorot garis dan area di bawahnya. Gunakan `axisLabel` untuk menamai sumbu horizontal. Contoh ini menghitung blok dari animasi pondok. Lihat [166 Blok](../../examples/gaya/blok.json) dan [cara render ulang](../../examples/gaya/README.md).
 
 ```
 ┌──────────────────────┐

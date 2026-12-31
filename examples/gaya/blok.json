@@ -1,0 +1,8 @@
+{
+  "label": "Blok pondok terpasang",
+  "values": [0, 16, 44, 68, 97, 128, 163, 166],
+  "axisLabel": "Waktu (detik)",
+  "labels": ["0", "0,4", "0,8", "1,2", "1,6", "2,0", "2,4", "2,8"],
+  "dark": true,
+  "accent": "#52eac2"
+}

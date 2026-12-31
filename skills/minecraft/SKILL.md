@@ -7,6 +7,7 @@ description: Bangun adegan orisinal dari blok voxel yang muncul berurutan di dun
 
 Urutkan struktur mulai dari fondasi. Hindari menutupi bagian yang sedang dibangun dengan blok di depan kamera.
 
+Gunakan `"valley": true` untuk menambahkan bukit, pinus, kabut dan jalan menuju pintu. Waktu pendaratan tersedia di `dataset.landings` pada kanvas. Lihat [Bukan Istana](../../examples/gaya/pondok.json) dan [cara render ulang](../../examples/gaya/README.md).
 
 ```
 ┌──────────────────────┐

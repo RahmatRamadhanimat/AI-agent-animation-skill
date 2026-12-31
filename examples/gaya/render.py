@@ -13,6 +13,9 @@ sys.path.insert(0, str(ROOT / 'kit'))
 import anim
 
 SCENES = {
+    'pondok': ('minecraft', 4.0),
+    'roti': ('sims', 4.4),
+    'blok': ('graph', 4.0),
     'peron': ('low-poly', 4.8),
     'planet': ('kurzgesagt', 4.0),
     'nenek': ('ps2', 4.4),
@@ -53,7 +56,7 @@ def prepare(scene, work):
     builder = runpy.run_path(str(skill / 'build.py'))
     spec = anim.load_spec(path, builder['DEFAULTS'])
     builder['check'](spec)
-    three = name in ('low-poly', 'ps2', 'map-route')
+    three = name in ('low-poly', 'ps2', 'map-route', 'minecraft', 'sims')
     anim.check_setup(three)
     duration += spec.get('hold', 0)
     anim.prepare(skill / 'template.html', spec, duration, work, three)

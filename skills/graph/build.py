@@ -3,6 +3,7 @@
 
     python3 build.py <spec.json> [--snap 1.5,3.2]
 """
+import re
 import sys
 from pathlib import Path
 
@@ -10,10 +11,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'kit'))
 import anim  # noqa: E402
 
-DEFAULTS = {'label': '', 'values': None, 'labels': [], 'final': None, 'prefix': '', 'suffix': '', 'decimals': 0, 'dark': False}
+DEFAULTS = {'label': '', 'values': None, 'labels': [], 'final': None, 'prefix': '', 'suffix': '', 'decimals': 0, 'dark': False, 'accent': None, 'axisLabel': ''}
 
 
 def check(spec):
+    if spec.get('accent') is not None and not re.fullmatch(r'#[0-9a-fA-F]{6}', str(spec['accent'])):
+        sys.exit('spec: "accent" harus berupa warna heksadesimal, misalnya "#52eac2"')
     v = spec['values']
     if not isinstance(v, list) or len(v) < 2 or not all(isinstance(x, (int, float)) and x >= 0 for x in v):
         sys.exit('spec: "values" needs 2 or more numbers, all 0 or above')
