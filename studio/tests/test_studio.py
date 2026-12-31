@@ -125,6 +125,100 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors,[])
             b.close()
 
+    def test_v31_fitur(self):
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                   args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p = b.new_page(viewport={'width':1440,'height':900})
+            errors = []
+            p.on('pageerror', lambda e: errors.append(str(e)[:200]))
+            p.on('request', lambda r: errors.append(r.url[:100]) if r.url.startswith('http') else None)
+            p.context.set_offline(True)
+            p.set_content(self.path.read_text(encoding='utf8'), timeout=90000)
+            p.wait_for_function('window.isReady===true', timeout=60000)
+
+            # 1. Kompatibilitas mundur v3.0 (tanpa aspect, easing, scale, locked)
+            self.assertTrue(p.evaluate('''async()=>{
+                const old=studio.project();
+                delete old.aspect;
+                for(const o of old.objects){
+                    delete o.locked;
+                    for(const k of o.keys){delete k.easing;delete k.scale;}
+                }
+                await studio.load(old);
+                return studio.project().objects.length===5;
+            }'''))
+
+            # 2. Rasio aspek 9:16, 1:1, 4:5, 16:9
+            p.select_option('#aspect-quick','9:16')
+            self.assertEqual(p.evaluate('studio.project().aspect'),'9:16')
+            self.assertEqual(p.evaluate('(()=>{const c=document.getElementById("stage");return [c.width,c.height]})()'),[768,1366])
+            p.select_option('#aspect-quick','1:1')
+            self.assertEqual(p.evaluate('(()=>{const c=document.getElementById("stage");return [c.width,c.height]})()'),[768,768])
+            p.select_option('#aspect-quick','4:5')
+            self.assertEqual(p.evaluate('(()=>{const c=document.getElementById("stage");return [c.width,c.height]})()'),[768,960])
+            p.select_option('#aspect-quick','16:9')
+
+            # 3. Mode kualitas kentang / sedang / tinggi
+            p.select_option('#quality-quick','low')
+            self.assertEqual(p.locator('#quality-chip').text_content(),'Kentang')
+            p.select_option('#quality-quick','medium')
+            p.select_option('#quality-quick','high')
+            self.assertEqual(p.locator('#quality-chip').text_content(),'Tinggi')
+
+            # 4. Gizmo tools + Grid toggle
+            for tool in ('select','rotate','scale','move'):
+                p.click(f'[data-tool="{tool}"]')
+                self.assertEqual(p.get_attribute(f'[data-tool="{tool}"]','aria-pressed'),'true')
+            p.click('#grid-toggle')
+            self.assertEqual(p.get_attribute('#grid-toggle','aria-pressed'),'true')
+
+            # 5. Keyframe & Easing + Skala pose + Copy/Paste pose
+            p.evaluate('setAnimationTime(2)')
+            p.click('#addkey')
+            p.select_option('#easing','bounce')
+            self.assertEqual(p.evaluate('studio.project().objects[0].keys[1].easing'),'bounce')
+            p.fill('#kscale','1.25')
+            p.dispatch_event('#kscale','change')
+            self.assertEqual(p.evaluate('studio.project().objects[0].keys[1].scale'),1.25)
+            p.click('#copypose')
+            p.evaluate('setAnimationTime(4)')
+            p.click('#pastepose')
+            self.assertEqual(p.evaluate('studio.project().objects[0].keys[2].scale'),1.25)
+
+            # 6. Panel aset kiri (klik spawn)
+            p.click('[data-left="assets"]')
+            p.click('[data-spawn-type="kerupuk"]')
+            self.assertEqual(p.evaluate('studio.project().objects.length'),6)
+
+            # 7. QC clickable jump-to-frame
+            p.click('#line')
+            p.click('#qc')
+            self.assertGreaterEqual(p.locator('[data-jump]').count(),1)
+            p.locator('[data-jump]').first.click()
+
+            # 8. Autosave & recovery check on real origin (IndexedDB)
+            from qc_v24 import serve
+            p2_ctx = None
+            with serve(self.path.parent) as base:
+                p2 = b.new_page(viewport={'width':1440,'height':900})
+                p2.goto(base+'/'+self.path.name)
+                p2.wait_for_function('window.isReady===true', timeout=60000)
+                p2.fill('#title', 'Autosave Uji')
+                p2.dispatch_event('#title', 'change')
+                saved_ts = p2.evaluate('studio.autosave()')
+                self.assertIsNotNone(saved_ts)
+                p2.reload()
+                p2.wait_for_function('window.isReady===true', timeout=60000)
+                p2.wait_for_selector('#recovery-bar:not([hidden])', timeout=10000)
+                p2.click('#recover-yes')
+                p2.wait_for_function('studio.project().title==="Autosave Uji"', timeout=10000)
+                p2.close()
+
+            self.assertEqual(errors,[])
+            b.close()
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -2,43 +2,161 @@
 <html lang="id">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rex Studio · Animation Studio</title>
+<title>Rex Studio 3.1 · Professional Animation Studio</title>
 <link rel="icon" href="data:,">
 <style>/* CSS */</style>
 <script type="importmap">{}</script>
 <header>
-  <div class="brand"><svg viewBox="0 0 34 34" width="33" height="33"><path fill="#aa98ff" d="M2 9 17 1l15 8-15 8Z"/><path fill="#8465fa" d="M2 13l15 8 15-8v6l-15 8-15-8Z"/><path fill="#614ad1" d="M2 22l15 8 15-8v4l-15 8-15-8Z"/></svg>Rex Studio <small>3.0</small></div>
-  <div class="tools"><button id="new" title="Proyek baru" data-i="file"></button><button id="open" title="Buka JSON" data-i="folder"></button><button id="save" title="Simpan JSON (Ctrl+S)" data-i="save"></button><em></em><button id="undo" title="Urungkan" data-i="undo"></button><button id="redo" title="Ulangi" data-i="redo"></button></div>
-  <label class="project"><input id="title" title="Nama proyek" maxlength="80" aria-label="Nama proyek"><span data-i="pen"></span></label>
-  <div class="tools right"><button id="qc" data-i="check">Periksa</button><button id="export" class="primary" data-i="export">Ekspor MP4</button></div>
+  <div class="brand">
+    <svg viewBox="0 0 34 34" width="30" height="30" aria-hidden="true">
+      <defs>
+        <linearGradient id="rexTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+        <linearGradient id="rexMid" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#6366f1"/></linearGradient>
+      </defs>
+      <path fill="url(#rexTop)" d="M2 9 17 1l15 8-15 8Z"/>
+      <path fill="url(#rexMid)" d="M2 13l15 8 15-8v6l-15 8-15-8Z"/>
+      <path fill="#4c1d95" d="M2 22l15 8 15-8v4l-15 8-15-8Z"/>
+    </svg>
+    <span>Rex Studio</span>
+    <small class="ver">3.1</small>
+  </div>
+  <div class="tools" role="toolbar" aria-label="Berkas dan riwayat">
+    <button id="new" type="button" title="Proyek baru" data-i="file"></button>
+    <button id="open" type="button" title="Buka JSON" data-i="folder"></button>
+    <button id="save" type="button" title="Simpan JSON (Ctrl+S)" data-i="save"></button>
+    <em role="separator" aria-orientation="vertical"></em>
+    <button id="undo" type="button" title="Urungkan (Ctrl+Z)" data-i="undo"></button>
+    <button id="redo" type="button" title="Ulangi (Ctrl+Shift+Z)" data-i="redo"></button>
+  </div>
+  <div class="project-wrap">
+    <label class="project">
+      <input id="title" title="Nama proyek" maxlength="80" aria-label="Nama proyek">
+      <span data-i="pen" aria-hidden="true"></span>
+    </label>
+    <span id="autosave-status" class="status-pill" aria-live="polite" title="Status simpan otomatis lokal">Siap luring</span>
+  </div>
+  <div class="tools right">
+    <select id="aspect-quick" aria-label="Rasio video" title="Rasio aspek video">
+      <option value="16:9">16:9</option>
+      <option value="9:16">9:16</option>
+      <option value="1:1">1:1</option>
+      <option value="4:5">4:5</option>
+    </select>
+    <select id="quality-quick" aria-label="Kualitas pratinjau" title="Kualitas pratinjau viewport">
+      <option value="high">Tinggi</option>
+      <option value="medium">Sedang</option>
+      <option value="low">Kentang</option>
+    </select>
+    <button id="shortcuts" type="button" title="Pintasan keyboard (?)" data-i="help"></button>
+    <button id="qc" type="button" data-i="check"><span>Periksa</span><b id="qc-badge" hidden>0</b></button>
+    <button id="export" type="button" class="primary" data-i="export">Ekspor MP4</button>
+  </div>
 </header>
+<div id="recovery-bar" hidden role="region" aria-label="Pemulihan proyek">
+  <span id="recovery-text">Ditemukan simpanan otomatis sebelumnya.</span>
+  <div class="tools">
+    <button id="recover-yes" type="button" class="primary sm">Pulihkan</button>
+    <button id="recover-no" type="button" class="sm">Abaikan</button>
+  </div>
+</div>
 <main>
-  <aside id="left"><div class="section"><strong>Adegan</strong><button id="add" class="purple" data-i="plus" title="Tambah objek"></button></div>
+  <aside id="left">
+    <div class="section left-head">
+      <div class="seg" role="tablist" aria-label="Panel kiri">
+        <button type="button" role="tab" data-left="scene" class="active">Adegan</button>
+        <button type="button" role="tab" data-left="assets">Aset</button>
+      </div>
+      <button id="add" type="button" class="purple" data-i="plus" title="Tambah objek"></button>
+    </div>
     <div class="scroll" id="layers"></div>
-    <button id="skills" data-i="layers">Pustaka skill <small>45</small></button>
+    <div class="scroll" id="asset-palette" hidden></div>
+    <button id="skills" type="button" data-i="layers">Pustaka skill <small>46</small></button>
   </aside>
   <section class="center">
-    <div class="viewbar"><span data-i="monitor">Pratinjau</span><span class="dot"></span><span id="shotname"></span>
-      <div class="tools right"><button id="guides" title="Batas aman" data-i="frame"></button><button id="expand" title="Perbesar pratinjau" data-i="expand"></button></div>
+    <div class="viewbar">
+      <span class="badge-live" data-i="monitor">Pratinjau</span>
+      <span class="dot"></span>
+      <span id="shotname"></span>
+      <span class="view-chip" id="ratio-chip">16:9</span>
+      <span class="view-chip muted-chip" id="quality-chip">Tinggi</span>
+      <div class="tools right">
+        <button id="grid-toggle" type="button" title="Tampilkan grid lantai (G)" data-i="grid" aria-pressed="false"></button>
+        <button id="guides" type="button" title="Batas aman" data-i="frame" aria-pressed="false"></button>
+        <button id="expand" type="button" title="Perbesar pratinjau" data-i="expand"></button>
+      </div>
     </div>
-    <div id="viewer"><div id="image"><canvas id="stage"></canvas><div id="safe" hidden></div></div></div>
-    <div class="transport"><span id="clock"></span><div class="tools">
-      <button id="prev" data-i="prev" title="Frame sebelumnya"></button><button id="play" class="primary" data-i="play" title="Putar atau jeda (Spasi)"></button><button id="next" data-i="next" title="Frame selanjutnya"></button>
-    </div><span class="rate">16:9 &nbsp; · &nbsp; 24 fps</span></div>
+    <div id="viewer">
+      <div id="toolrail" role="toolbar" aria-orientation="vertical" aria-label="Alat transformasi 3D">
+        <button type="button" data-tool="select" data-i="cursor" title="Pilih & seret (Q)" aria-pressed="false"></button>
+        <button type="button" data-tool="move" data-i="move" title="Gizmo Geser (W)" aria-pressed="true"></button>
+        <button type="button" data-tool="rotate" data-i="rotate" title="Gizmo Putar (E)" aria-pressed="false"></button>
+        <button type="button" data-tool="scale" data-i="scale" title="Gizmo Skala (R)" aria-pressed="false"></button>
+        <em role="separator" aria-orientation="horizontal"></em>
+        <button type="button" id="rail-snap" data-i="magnet" title="Snap posisi & waktu" aria-pressed="true"></button>
+      </div>
+      <div id="image" style="--ratio:16/9">
+        <canvas id="stage"></canvas>
+        <div id="safe" hidden></div>
+        <div id="hud-readout" hidden></div>
+        <div id="dropzone" hidden><span>Lepas untuk menambahkan ke panggung</span></div>
+      </div>
+    </div>
+    <div class="transport">
+      <span id="clock"></span>
+      <div class="tools">
+        <button id="home" type="button" data-i="home" title="Ke awal (Home)"></button>
+        <button id="prev" type="button" data-i="prev" title="Frame sebelumnya (←)"></button>
+        <button id="play" type="button" class="primary" data-i="play" title="Putar atau jeda (Spasi)"></button>
+        <button id="next" type="button" data-i="next" title="Frame selanjutnya (→)"></button>
+        <button id="end" type="button" data-i="end" title="Ke akhir (End)"></button>
+        <button id="loop" type="button" data-i="loop" title="Ulang putar" aria-pressed="false"></button>
+      </div>
+      <span class="rate" id="rate-info">16:9 &nbsp; · &nbsp; 24 fps</span>
+    </div>
   </section>
-  <aside id="right"><div id="tabs" class="section"><button data-tab="object" data-i="cube">Objek</button><button data-tab="camera" data-i="camera">Kamera</button><button data-tab="mix" data-i="sun">Efek</button></div>
+  <aside id="right">
+    <div id="tabs" class="section" role="tablist" aria-label="Inspektor">
+      <button type="button" role="tab" data-tab="object" data-i="cube">Objek</button>
+      <button type="button" role="tab" data-tab="camera" data-i="camera">Kamera</button>
+      <button type="button" role="tab" data-tab="mix" data-i="sun">Efek</button>
+    </div>
     <div class="scroll" id="inspect"></div>
   </aside>
 </main>
 <section id="editor">
-  <div class="timelineHead"><strong data-i="timeline">Linimasa</strong><span class="muted" id="frame"></span>
-    <div class="tools right"><button id="line" data-i="chat">Dialog</button><button id="cut" data-i="cut">Potong kamera</button><em></em><button id="minus" data-i="minus" title="Perkecil"></button><span id="zoom">100%</span><button id="plus" data-i="plus" title="Perbesar"></button></div>
+  <div class="timelineHead">
+    <div class="tl-title">
+      <strong data-i="timeline">Linimasa</strong>
+      <span class="muted" id="frame"></span>
+    </div>
+    <div class="tools">
+      <button id="addkey" type="button" data-i="key" title="Tambah atau hapus keyframe di frame aktif (K)">Keyframe</button>
+      <button id="line" type="button" data-i="chat" title="Tambah klip dialog di frame aktif">Dialog</button>
+      <button id="cut" type="button" data-i="cut" title="Potong kamera di frame aktif">Potong kamera</button>
+      <button id="snap-tl" type="button" data-i="magnet" title="Snap ke frame/detik" aria-pressed="true">Snap</button>
+    </div>
+    <div class="tools right zoom-bar">
+      <button id="minus" type="button" data-i="minus" title="Perkecil linimasa"></button>
+      <input id="zoom-range" type="range" min="1" max="32" step="0.5" value="1" aria-label="Zoom linimasa">
+      <span id="zoom">100%</span>
+      <button id="plus" type="button" data-i="plus" title="Perbesar linimasa"></button>
+      <button id="zoom-fit" type="button" title="Pas ke seluruh durasi">Pas</button>
+    </div>
   </div>
-  <div id="tracks"><div id="names"></div><div id="scrollTime"><div id="time"></div></div></div>
+  <div id="tracks">
+    <div id="names"></div>
+    <div id="scrollTime">
+      <div id="time"></div>
+    </div>
+  </div>
 </section>
-<dialog id="modal"><div class="section"><strong id="heading"></strong><button id="close" data-i="x" title="Tutup"></button></div><div id="content"></div></dialog>
+<dialog id="modal">
+  <div class="section"><strong id="heading"></strong><button id="close" type="button" data-i="x" title="Tutup"></button></div>
+  <div id="content"></div>
+</dialog>
 <div id="toast" role="status">Menyiapkan panggung 3D…</div>
-<input type="file" hidden id="picker"><template id="muxLicense"><!-- LICENSE --></template>
+<input type="file" hidden id="picker">
+<template id="muxLicense"><!-- LICENSE --></template>
 <script>
 function startupError(){
   if(window.isReady)return;

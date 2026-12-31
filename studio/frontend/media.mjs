@@ -65,7 +65,9 @@ export function download(blob,name){
 }
 export async function mp4(canvas,draw,audio,progress,cancel){
   const {width,height}=canvas;
-  const video={codec:width>1280?'avc1.420028':'avc1.42001f',width,height,bitrate:width*height*6,framerate:fps};
+  const pixels=width*height;
+  const codec=pixels>1280*720?'avc1.420028':'avc1.42001f';
+  const video={codec,width,height,bitrate:Math.min(14000000,Math.max(500000,Math.round(pixels*5.5))),framerate:fps};
   const sound={codec:'mp4a.40.2',sampleRate:rate,numberOfChannels:1,bitrate:96000};
   const fallback='Peramban ini tidak mendukung enkode MP4. Simpan JSON lalu gunakan studio/backend/render.py.';
   if(!window.VideoEncoder||!window.AudioEncoder||!(await VideoEncoder.isConfigSupported(video)).supported)throw new Error(fallback);

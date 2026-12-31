@@ -6,12 +6,62 @@ export const actions=['diam','sapa','angguk','jalan','kaget'];
 export const moods=['netral','ramah','penasaran','kaget','kesal','jahil','sedih'];
 export const types=catalog.filter(x=>!['pakaian','tokoh'].includes(x.group)).map(x=>x.id);
 export const looks=['Sore','Cerah','Malam'];
+export const sets=['Kedai Sore','Lapangan','Kosong'];
+export const aspects={
+  '16:9':{label:'16:9 Horizontal',short:'16:9',w:16,h:9,sizes:[512,768,1280,1920]},
+  '9:16':{label:'9:16 Vertikal',short:'9:16',w:9,h:16,sizes:[360,540,720,1080]},
+  '1:1':{label:'1:1 Persegi',short:'1:1',w:1,h:1,sizes:[512,720,1024,1080]},
+  '4:5':{label:'4:5 Potret',short:'4:5',w:4,h:5,sizes:[512,720,960,1080]}
+};
+export const aspectKeys=Object.keys(aspects);
+export function dimensions(width,aspect='16:9'){
+  const cfg=aspects[aspect]||aspects['16:9'];
+  const w=Math.max(64,Math.round(width/2)*2);
+  const h=Math.max(64,Math.round((w*cfg.h/cfg.w)/2)*2);
+  return {width:w,height:h};
+}
+export const easings=['smooth','linear','easeIn','easeOut','easeInOut','hold','bounce','elastic'];
+export const easingLabels={
+  smooth:'Halus (Smooth)',
+  linear:'Linear',
+  easeIn:'Mulai Pelan',
+  easeOut:'Akhir Pelan',
+  easeInOut:'Pelan-Cepat-Pelan',
+  hold:'Tahan (Step)',
+  bounce:'Memantul',
+  elastic:'Elastis'
+};
+export function easeValue(type,r){
+  const t=Math.max(0,Math.min(1,r));
+  switch(type){
+    case 'linear': return t;
+    case 'easeIn': return t*t*t;
+    case 'easeOut': return 1-Math.pow(1-t,3);
+    case 'easeInOut': return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    case 'hold': return t>=1?1:0;
+    case 'bounce':{
+      const n1=7.5625,d1=2.75;
+      if(t<1/d1)return n1*t*t;
+      if(t<2/d1){const u=t-1.5/d1;return n1*u*u+.75}
+      if(t<2.5/d1){const u=t-2.25/d1;return n1*u*u+.9375}
+      const u=t-2.625/d1;return n1*u*u+.984375;
+    }
+    case 'elastic':{
+      if(t===0||t===1)return t;
+      const c=(2*Math.PI)/3;
+      return Math.pow(2,-10*t)*Math.sin((t*10-.75)*c)+1;
+    }
+    case 'smooth':
+    default: return t*t*(3-2*t);
+  }
+}
+
 export const key=(f=0,x=0,y=0,z=0,yaw=0)=>({f,x,y,z,yaw,action:'diam',mood:'ramah'});
 export const shot=(f=0,name='Berdua',x=0,z=.93,d=4.1,angle=0,push=.1)=>({f,name,x,z,d,angle,push});
 export function starter(data,empty=false){
   const obj=(id,name,type,k,actor)=>({id,name,type,visible:true,keys:[k],...(actor?{actor}:{})});
   return {version:'rex-1',title:empty?'Proyek baru':'Kopi Bikin Melek',fps,frames:data.frames,
-    set:'Kedai Sore',look:'Sore',exposure:1.15,vignette:.25,volume:.91,subtitles:true,
+    aspect:'16:9',set:'Kedai Sore',look:'Sore',exposure:1.15,vignette:.25,volume:.91,subtitles:true,
     objects:empty?[]:[
       obj('jalu','Jalu','tokoh',key(0,-1.29,-.12,0,39),data.profiles[0]),
       obj('nara','Nara','tokoh',key(0,1.29,-.12,0,-39),data.profiles[1]),
@@ -35,7 +85,8 @@ function sound(clip){
 }
 export function validate(p){
   check(p?.version==='rex-1'&&p.fps===fps&&frame(p.frames,24*300)&&p.frames>=24,'Perlu proyek rex-1, 24 fps, 1–300 detik');
-  check(str(p.title,80)&&['Kedai Sore','Lapangan','Kosong'].includes(p.set)&&looks.includes(p.look)&&
+  if(p.aspect!==undefined)check(aspectKeys.includes(p.aspect),'Rasio aspek tidak valid');
+  check(str(p.title,80)&&sets.includes(p.set)&&looks.includes(p.look)&&
     num(p.volume,0,2)&&num(p.vignette,0,1)&&num(p.exposure,.2,2.5)&&typeof p.subtitles==='boolean','Pengaturan proyek tidak valid');
   check(Array.isArray(p.objects)&&p.objects.length<=48&&Array.isArray(p.lines)&&p.lines.length<=256,'Maksimum 48 objek dan 256 dialog');
   const ids=new Set(),cast=new Set();
@@ -46,12 +97,17 @@ export function validate(p){
   for(const o of p.objects){
     add(o.id);
     check(str(o.name,40)&&typeof o.visible==='boolean'&&sorted(o.keys,p.frames),'Nama atau urutan pose tidak valid');
+    if(o.locked!==undefined)check(typeof o.locked==='boolean','Status kunci objek tidak valid');
     if(o.type==='tokoh'){
       profile(o.actor);cast.add(o.id);
       check(o.actor.id===o.id&&cast.size<=8,'Maksimum 8 tokoh dengan ID profil yang sesuai');
     }else check(!o.actor&&types.includes(o.type),'Model tidak tersedia');
-    for(const k of o.keys)check([k.x,k.y,k.z].every(n=>num(n,-30,30))&&num(k.yaw,-360,360)&&
-      actions.includes(k.action)&&moods.includes(k.mood),'Pose tidak valid');
+    for(const k of o.keys){
+      check([k.x,k.y,k.z].every(n=>num(n,-30,30))&&num(k.yaw,-360,360)&&
+        actions.includes(k.action)&&moods.includes(k.mood),'Pose tidak valid');
+      if(k.scale!==undefined)check(num(k.scale,.1,8),'Skala keyframe harus 0.1–8');
+      if(k.easing!==undefined)check(easings.includes(k.easing),'Easing keyframe tidak valid');
+    }
   }
   check(sorted(p.shots,p.frames),'Kamera pertama harus pada frame 0 dan urutan harus unik');
   for(const c of p.shots)check(str(c.name,32)&&num(c.x,-30,30)&&num(c.z,-10,30)&&num(c.angle,-180,180)&&
@@ -73,10 +129,15 @@ export function validate(p){
 export function current(list,f){return list.findLast(v=>v.f<=f)}
 export function poseAt(o,f){
   const a=current(o.keys,f),b=o.keys[o.keys.indexOf(a)+1];
-  if(!b)return {...a,f};
-  const r=(f-a.f)/(b.f-a.f),t=r*r*(3-2*r);
-  const out={...a,f};
+  const baseScale=a.scale??1;
+  const baseEasing=a.easing??'smooth';
+  if(!b)return {...a,scale:baseScale,easing:baseEasing,f};
+  const r=(f-a.f)/(b.f-a.f);
+  const t=easeValue(baseEasing,r);
+  const out={...a,scale:baseScale,easing:baseEasing,f};
   for(const k of ['x','y','z','yaw'])out[k]+=t*(b[k]-a[k]);
+  const nextScale=b.scale??1;
+  out.scale=baseScale+t*(nextScale-baseScale);
   return out;
 }
 export function cameraAt(p,f){
@@ -84,14 +145,21 @@ export function cameraAt(p,f){
   const d=c.d-c.push*(f-c.f)/Math.max(1,end-c.f-1),a=c.angle*Math.PI/180;
   return {x:c.x+d*Math.sin(a),y:-d*Math.cos(a),z:c.z+d*.135,tx:c.x,tz:c.z};
 }
+export function extractFrame(msg){
+  const m=String(msg).match(/frame\s+(\d+)/i);
+  return m?Number(m[1]):null;
+}
 export function issues(p){
   validate(p);
   const list=[];
   if(!p.objects.some(o=>o.visible))list.push('Tidak ada objek yang terlihat.');
-  for(const o of p.objects)if(o.visible&&o.keys.some(k=>k.z<-.01&&o.type!=='jalan'))list.push(o.name+' berada di bawah lantai.');
-  const sorted=[...p.lines].sort((a,b)=>a.start-b.start);
+  for(const o of p.objects)if(o.visible){
+    const bad=o.keys.find(k=>k.z<-.01&&o.type!=='jalan');
+    if(bad)list.push(o.name+' berada di bawah lantai di frame '+bad.f+'.');
+  }
+  const sortedLines=[...p.lines].sort((a,b)=>a.start-b.start);
   let end=0;
-  for(const l of sorted){
+  for(const l of sortedLines){
     if(l.start<end)list.push('Dialog bertumpuk di frame '+l.start+'.');
     end=Math.max(end,l.end);
     if(!l.audio)list.push('Dialog tanpa rekaman di frame '+l.start+'.');

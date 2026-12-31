@@ -12,13 +12,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from install import build
 
 
-def verify(video, width, frames):
+ASPECTS = {'16:9': (16, 9), '9:16': (9, 16), '1:1': (1, 1), '4:5': (4, 5)}
+
+
+def dimensions(width, aspect='16:9'):
+    aw, ah = ASPECTS.get(aspect, (16, 9))
+    w = max(64, round(width / 2) * 2)
+    h = max(64, round((w * ah / aw) / 2) * 2)
+    return w, h
+
+
+def verify(video, width, frames, aspect='16:9'):
     info = json.loads(subprocess.check_output([
         'ffprobe', '-v', 'error', '-count_frames', '-show_streams', '-of', 'json', str(video)
     ]))
     streams = {s['codec_type']: s for s in info['streams']}
     v, a = streams['video'], streams['audio']
-    if (int(v['nb_read_frames']) != frames or v['width'] != width or v['height'] != width * 9 // 16
+    exp_w, exp_h = dimensions(width, aspect)
+    if (int(v['nb_read_frames']) != frames or v['width'] != exp_w or v['height'] != exp_h
             or v['codec_name'] != 'h264' or a['codec_name'] != 'aac'
             or any(abs(float(s['duration']) - frames/24) > .045 for s in (v, a))):
         raise ValueError('Video atau audio tidak sesuai proyek.')
@@ -46,8 +57,10 @@ def render(args):
                     page.evaluate('s=>studio.load(JSON.parse(s))', args.project.read_text(encoding='utf8'))
                 for note in page.evaluate('studio.qc()'):
                     print('Periksa', note)
-                count = page.evaluate('studio.project().frames')
-                page.evaluate('w=>studio.size(w)', args.width)
+                meta = page.evaluate('studio.project()')
+                count = meta['frames']
+                aspect = meta.get('aspect', '16:9')
+                page.evaluate('([w, a])=>studio.size(w, a)', [args.width, aspect])
                 audio.write_bytes(base64.b64decode(page.evaluate('studio.sound()'), validate=True))
                 if audio.stat().st_size != count * 8000:
                     raise ValueError('Panjang audio tidak sesuai.')
@@ -67,7 +80,7 @@ def render(args):
                     raise RuntimeError('FFmpeg gagal.')
             finally:
                 browser.close()
-        verify(video, args.width, count)
+        verify(video, args.width, count, aspect)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         with args.out.open('xb') as dest, video.open('rb') as src:
             shutil.copyfileobj(src, dest)
@@ -79,7 +92,7 @@ if __name__ == '__main__':
     cli.add_argument('project', type=Path, nargs='?', help='JSON rex-1. Kosong untuk Kopi Bikin Melek.')
     cli.add_argument('--browser', help='Lokasi Chromium. Kosong untuk Chromium Playwright.')
     cli.add_argument('--out', type=Path, required=True)
-    cli.add_argument('--width', type=int, choices=(512, 768, 1280, 1920), default=1280)
+    cli.add_argument('--width', type=int, choices=(360, 512, 540, 720, 768, 960, 1024, 1080, 1280, 1920), default=1280)
     args = cli.parse_args()
     if args.out.exists() or args.out.suffix.lower() != '.mp4':
         cli.error('Gunakan nama MP4 baru.')
