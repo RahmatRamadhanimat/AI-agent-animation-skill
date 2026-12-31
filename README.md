@@ -256,6 +256,11 @@ Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan s
 
 Ketuk gambar untuk menonton MP4 atau pilih nama gaya untuk membuka panduan skill. Setiap gambar diambil langsung dari video hasil render.
 
+| [Zach 3D Films](skills/zach-d-films/SKILL.md) | [Breakdown](skills/breakdown/SKILL.md) | [Vox](skills/vox/SKILL.md) |
+|:---:|:---:|:---:|
+| [![Bola basket memipih di depan pelindung dada seorang kesatria](docs/gaya/pantul.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/pantul.mp4) | [![Ponsel terurai dengan enam label dari kaca hingga penutup belakang](docs/gaya/ponsel.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/ponsel.mp4) | [![Pesawat kertas mengitari lipatan gunung di atas peta Dataran Tibet](docs/gaya/tibet.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/tibet.mp4) |
+| **Bola vs Zirah** · 4,2 detik | **Enam Komponen** · 4,2 detik | **Setinggi Apa Dataran Tibet?** · 4,4 detik |
+
 | [Minecraft](skills/minecraft/SKILL.md) | [Sims](skills/sims/SKILL.md) | [Graph](skills/graph/SKILL.md) |
 |:---:|:---:|:---:|
 | [![Pondok kayu berjendela terang di lembah berkabut dengan asap dari cerobong](docs/gaya/pondok.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/pondok.mp4) | [![Roti gosong mendarat di kepala penghuni rumah saat dapur terbakar](docs/gaya/roti.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/roti.mp4) | [![Grafik jumlah blok yang telah mendarat saat pondok dibangun](docs/gaya/blok.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/blok.mp4) |
@@ -271,7 +276,7 @@ Ketuk gambar untuk menonton MP4 atau pilih nama gaya untuk membuka panduan skill
 | [![Seekor anjing menunggu di peron Shibuya saat salju turun](docs/gaya/peron.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/peron.mp4) | [![Tujuh planet berjajar di antara Bumi dan Bulan saat Bulan berada di titik terjauh](docs/gaya/planet.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/planet.mp4) |
 | **Masih Menunggu** · 4,8 detik | **Muatkah Tujuh Planet?** · 5 detik |
 
-[Kode dan cara render ulang delapan contoh](examples/gaya) · 1080 × 1920 · 30 fps · Tanpa audio
+[Kode dan cara render ulang 11 contoh](examples/gaya) · 1080 × 1920 · 30 fps · Tanpa audio
 
 - **Dunia 3D** · [low-poly](skills/low-poly/SKILL.md) · [minecraft](skills/minecraft/SKILL.md) · [ps2](skills/ps2/SKILL.md) · [sims](skills/sims/SKILL.md) · [map-route](skills/map-route/SKILL.md)
 - **Penjelasan visual** · [breakdown](skills/breakdown/SKILL.md) · [kurzgesagt](skills/kurzgesagt/SKILL.md) · [vox](skills/vox/SKILL.md) · [stick-figure](skills/stick-figure/SKILL.md) · [zach-d-films](skills/zach-d-films/SKILL.md) dengan alias [zach-3d-films](skills/zach-3d-films/SKILL.md)

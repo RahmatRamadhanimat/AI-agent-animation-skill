@@ -7,6 +7,7 @@ description: Perlihatkan susunan komponen benda tiga dimensi yang terpisah berla
 
 Tentukan urutan lapisan dari objek utuh. Gunakan satu sumbu utama agar komponen tetap terbaca saat bergerak.
 
+Gunakan `"mobile": true` untuk memperbesar teks pada layar kecil. Pilih nama dan fungsi yang singkat. Lihat [Enam Komponen](../../examples/gaya/ponsel.json) dan [cara render ulang](../../examples/gaya/README.md).
 
 ```
 ┌──────────────────────┐

@@ -203,7 +203,10 @@ export function makeHuman(outfit = 'plate', opts = {}) {
     el.add(sph(0.046 + thick, limbMat));
     el.add(cap(0.043 + thick, 0.21, limbMat));
     const wr = new THREE.Group(); wr.position.y = -0.27; el.add(wr);
-    wr.add(fist(M, handMat, s));
+    // Hubungkan ujung lengan bawah dan telapak tanpa menggeser titik putar.
+    const wrist = new THREE.Mesh(new THREE.CylinderGeometry(.032, .029, .09, 20), handMat);
+    wrist.position.y = .005;
+    wr.add(wrist, fist(M, handMat, s));
     j[k + 'Sh'] = sh; j[k + 'El'] = el; j[k + 'Wr'] = wr;
     // legs
     const hip = new THREE.Group(); hip.position.set(s * 0.095, -0.06, 0); pelvis.add(hip);

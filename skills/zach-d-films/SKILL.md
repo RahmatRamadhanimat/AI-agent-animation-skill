@@ -7,6 +7,7 @@ description: Buat film pendek edukasi 3D dengan pertanyaan, demonstrasi visual d
 
 Pisahkan hipotesis dari hasil. Setiap potongan kamera perlu menunjukkan perubahan yang bisa dikenali.
 
+Pada [adegan bola](../../examples/gaya/pantul.js), periksa sambungan pergelangan dan perubahan bentuk bola di titik sentuh. Lihat [Bola vs Zirah](../../examples/gaya/pantul.json) dan [cara render ulang](../../examples/gaya/README.md).
 
 ```
 ┌──────────────────────┐

@@ -17,6 +17,10 @@ svg{position:absolute;left:0;top:0}
 .lb .n{font:500 24px 'JB';color:var(--accent);letter-spacing:.06em}
 .lb .t{margin-top:6px;font:600 31px/1.05 'Inter';color:#f3f1ed;letter-spacing:-.01em}
 .lb .s{margin-top:8px;font:500 20px 'JB';color:#8b9098}
+.mobile #hd{font-size:36px;color:#b2b7be;letter-spacing:.07em}
+.mobile .lb .n{font-size:28px}
+.mobile .lb .t{font-size:38px}
+.mobile .lb .s{font-size:25px;color:#c3cad2}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
@@ -31,6 +35,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const SPEC = __SPEC__;
+document.getElementById('root').classList.toggle('mobile', !!SPEC.mobile);
 document.documentElement.style.setProperty('--accent', SPEC.accent);
 document.getElementById('hdt').textContent = SPEC.title.toUpperCase();
 document.getElementById('hds').textContent = SPEC.subtitle.toUpperCase();
@@ -201,7 +206,10 @@ L.forEach(([n, t, s], i) => {
   const ln = document.createElementNS(NS, 'polyline'); ln.setAttribute('fill', 'none'); ln.setAttribute('stroke', '#c9ccd1'); ln.setAttribute('stroke-width', '2'); ln.setAttribute('opacity', 0);
   const dt = document.createElementNS(NS, 'circle'); dt.setAttribute('r', 6); dt.setAttribute('fill', SPEC.accent); dt.setAttribute('opacity', 0);
   leads.appendChild(ln); leads.appendChild(dt); lineEls.push(ln); dotEls.push(dt);
-  const d = document.createElement('div'); d.className = 'lb'; d.innerHTML = `<div class="n">${n}</div><div class="t">${t}</div><div class="s">${s}</div>`;
+  const d = document.createElement('div'); d.className = 'lb'; for (const [key,text] of [['n',n],['t',t],['s',s]]) {
+    const row = document.createElement('div');
+    row.className = key; row.textContent = text; d.appendChild(row);
+  }
   d.style.transform = `translate(${LX + 22}px,${LY[i] - 34}px)`; lab.appendChild(d); labEls.push(d);
 });
 const v = new THREE.Vector3();
@@ -220,6 +228,7 @@ function renderAt(t) {
   phone.rotation.x = THREE.MathUtils.degToRad(2 * Math.sin(t * 1.3));
   phone.position.y = .05 * Math.sin(t * 1.7);
   const ex = smooth(T_EX, T_EX + T_EXD + .3, t);
+  if (SPEC.mobile) camera.setViewOffset(W, H, 150 * smooth(.3, 1.45, t), 0, W, H);
   const look = new THREE.Vector3(0, .4 + 2.5 * ex, 0);
   const dist = 46 + 9 * ex, el = THREE.MathUtils.degToRad(34 - 8 * ex);
   camera.position.set(look.x + dist * Math.cos(el) * .22, look.y + dist * Math.sin(el), look.z + dist * Math.cos(el));
@@ -252,7 +261,7 @@ renderAt(3.4);
   const order = ys.map((y, i) => [y, i]).sort((a, b) => a[0] - b[0]);
   let prev = -1e9; const GAP = 150; const out = [];
   order.forEach(([y, i]) => { const yy = Math.max(y, prev + GAP); out[i] = yy; prev = yy; });
-  const over = Math.max(0, prev - 1440); LY = out.map(y => Math.max(400, y - over));
+  const over = Math.max(0, prev - (SPEC.mobile ? 1410 : 1440)); LY = out.map(y => Math.max(400, y - over));
   order.forEach(([y, i], k) => { labEls[i].querySelector('.n').textContent = String(k + 1).padStart(2, '0'); });
 }
 window.addEventListener('hf-seek', (e) => renderAt(e.detail.time));

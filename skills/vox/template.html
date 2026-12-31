@@ -15,6 +15,7 @@ let __rr = false; window.__built = false; Object.defineProperty(window, '__rende
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="__DURATION__" data-fps="30" data-width="1080" data-height="1920">
 <canvas id="c" width="1080" height="1920"></canvas>
+<script>window.galleryReady = new Promise(resolve => { window.voxReady = resolve; });</script>
 <script type="module">
 import * as THREE from "three";
 const SPEC = __SPEC__;
@@ -67,12 +68,16 @@ const DEPTH = 24;                                                // every light 
   }`);
   s = s.replace('float shadow = 1.0;', 'float shadow = 1.0; vec3 sdx = dFdx( shadowCoord.xyz ), sdy = dFdy( shadowCoord.xyz ); float sdt = sdx.x * sdy.y - sdx.y * sdy.x; vec2 sG = abs( sdt ) < 1e-14 ? vec2( 0. ) : clamp( vec2( sdy.y * sdx.z - sdx.y * sdy.z, sdx.x * sdy.z - sdy.x * sdx.z ) / sdt, -2.5, 2.5 );');
   s = s.replace('#if defined( SHADOWMAP_TYPE_PCF )', 'shadow = vPcss( shadowMap, shadowCoord, shadowRadius, sG );\n#elif defined( SHADOWMAP_TYPE_PCF )').replace('#elif defined( SHADOWMAP_TYPE_PCF )', '#if 1\n#elif 0');
+  if (SPEC.compact) {
+    s = s.replace('i<24;i++', 'i<8;i++').replace('vVog(i,24.', 'vVog(i,8.')
+         .replace('i<36;i++', 'i<12;i++').replace('vVog(i,36.', 'vVog(i,12.').replace('lit/36.', 'lit/12.');
+  }
   THREE.ShaderChunk.shadowmap_pars_fragment = s;
 }
 /** lamp(scene, {dir, color, intensity, size, span, at}): a lamp that casts paper shadows. size = how soft (0.1 crisp, 0.8 cloudy) */
 function lamp(scene, { dir, color = 0xffffff, intensity = 2, size = .2, span = 8, at = [0, 0, 0], map = 4096, bias = -.0006 }) {
   const l = new THREE.DirectionalLight(color, intensity), d = new V3(...dir).normalize();
-  l.target.position.set(...at); l.position.set(...at).addScaledVector(d, DEPTH / 2); l.castShadow = true; l.shadow.mapSize.set(map, map);
+  l.target.position.set(...at); l.position.set(...at).addScaledVector(d, DEPTH / 2); l.castShadow = true; if (SPEC.compact) map = Math.min(1536, map); l.shadow.mapSize.set(map, map);
   const c = l.shadow.camera; c.left = c.bottom = -span; c.right = c.top = span; c.near = 0; c.far = DEPTH; c.updateProjectionMatrix();
   l.shadow.radius = size / (2 * span); l.shadow.bias = bias; l.shadow.normalBias = .004; l.userData.dir = d; scene.add(l, l.target); return l;
 }
@@ -350,7 +355,7 @@ function desk(color = '#c3b294', size = 60) { const d = new THREE.Mesh(new THREE
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, W / H, .5, 80);
 /** aim({x, y, z, dist, el, az, fov}): camera on an arm. el = degrees above the desk, az = degrees around */
 function aim({ x, y = 0, z, dist, el, az = 0, fov = 38 }) { const e = el * RAD, a = az * RAD; camera.fov = fov; camera.position.set(x + dist * Math.cos(e) * Math.sin(a), y + dist * Math.sin(e), z + dist * Math.cos(e) * Math.cos(a)); camera.up.set(0, 1, 0); camera.lookAt(x, y, z); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); }
-const SS = 2, shot = new THREE.WebGLRenderTarget(W * SS, H * SS, { samples: 4, type: THREE.HalfFloatType }); shot.depthTexture = new THREE.DepthTexture(W * SS, H * SS); shot.depthTexture.type = THREE.UnsignedIntType;
+const SS = SPEC.compact ? 1 : 2, shot = new THREE.WebGLRenderTarget(W * SS, H * SS, { samples: SPEC.compact ? 0 : 4, type: THREE.HalfFloatType }); shot.depthTexture = new THREE.DepthTexture(W * SS, H * SS); shot.depthTexture.type = THREE.UnsignedIntType;
 const printU = { uC: { value: shot.texture }, uD: { value: shot.depthTexture }, uN: { value: new THREE.Vector2() }, uFocus: { value: 10 }, uBlur: { value: 1 }, uS: { value: 0 }, uFl: { value: 1 } };
 const printer = new THREE.Scene(); printer.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: printU, depthTest: false, vertexShader: `varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.,1.); }`,
   fragmentShader: `varying vec2 vU; uniform sampler2D uC,uD; uniform vec2 uN; uniform float uFocus,uBlur,uS,uFl;
@@ -359,7 +364,7 @@ const printer = new THREE.Scene(); printer.add(new THREE.Mesh(new THREE.PlaneGeo
     float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
     void main(){
       vec2 px=1./vec2(${W}.,${H}.); float c0=coc(zAt(vU)), f=h(gl_FragCoord.xy)*6.283; vec3 s=texture2D(uC,vU).rgb; float n=1.;
-      for(int i=0;i<40;i++){ float r=sqrt((float(i)+.5)/40.)*11., a=float(i)*2.39996+f; vec2 u=vU+vec2(cos(a),sin(a))*r*px; float c=coc(zAt(u)); if(zAt(u)>zAt(vU)) c=min(c,c0*1.2); float w=smoothstep(r-1.,r+.5,c)/max(1.,c*.35); s+=texture2D(uC,u).rgb*w; n+=w; }
+      for(int i=0;i<${SPEC.compact ? 12 : 40};i++){ float r=sqrt((float(i)+.5)/${SPEC.compact ? 12 : 40}.)*11., a=float(i)*2.39996+f; vec2 u=vU+vec2(cos(a),sin(a))*r*px; float c=coc(zAt(u)); if(zAt(u)>zAt(vU)) c=min(c,c0*1.2); float w=smoothstep(r-1.,r+.5,c)/max(1.,c*.35); s+=texture2D(uC,u).rgb*w; n+=w; }
       vec3 c=s/n; vec2 q=vU-vec2(.40,.60); q.x*=.75; c*=mix(1.06,.60,smoothstep(.12,.86,length(q)));            // the desk lamp, upper left
       c*=uFl; c=c/(1.+max(c-.86,0.)*.75);
       c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));
@@ -499,14 +504,23 @@ function draw(t) {
   // camera: smooth, every frame
   const k = smooth(.15, 2.12, t), hit = t - T_POP, shake = hit > 0 ? Math.exp(-hit * 8) * .05 : 0, rise = smooth(T_POP, T_POP + .44, t), push = smooth(2.9, 4.6, t), wide = smooth(T_POP, T_POP + .30, t) * (1 - smooth(2.95, 3.75, t));      // wide: a step back so the plane stays in frame while it swings round
   const tgt = { x: lerp(-2.95, -.88, k) + rise * 1.16 - wide * .24 + shake * Math.sin(hit * 60), y: rise * .55, z: lerp(-.30, -.05, k) - rise * .86 + shake * Math.cos(hit * 47) };
-  aim({ ...tgt, dist: lerp(17.4, 12.4, k) + rise * .75 + wide * 1.3 - push * .5, el: lerp(60, 52, k) - rise * 6, az: lerp(-9, -3, k) + rise * 3 + push * 2.5, fov: 38 });
+  if (SPEC.wide) tgt.x += -.2 * (1 - rise) + .15 * wide;
+  aim({ ...tgt, dist: (SPEC.wide ? lerp(21, 15.8, k) : lerp(17.4, 12.4, k)) + rise * .75 + wide * 1.3 - push * .5, el: lerp(60, 52, k) - rise * 6, az: lerp(-9, -3, k) + rise * 3 + push * 2.5, fov: 38 });
+  if (SPEC.wide) {
+    // Tarik label ke arah pin sebelum tulisannya melewati tepi bingkai.
+    for (const tag of [tagA, tagB]) {
+      const x = Math.abs(tag.position.clone().project(camera).x);
+      tag.scale.setScalar(1 - smooth(.69, .88, x));
+      tag.visible = x < .88;
+    }
+  }
   moveLamp(key, tgt.x, tgt.z, lerp(8.5, 6.2, k)); moveLamp(sky, tgt.x, tgt.z, lerp(8.5, 6.2, k));
   develop(t, new V3(lerp(x, CX, rise), .3, lerp(z, -CY + .3, rise)), lerp(.55, .8, k));
 }
 const renderAt = (t) => draw(Math.max(0, t));
 window.addEventListener('hf-seek', (e) => renderAt(e.detail.time));
 renderAt(window.__hfThreeTime || 0);
-window.__ready = true; window.__built = true;
+window.__ready = true; window.__built = true; window.voxReady();
 </script>
 </div>
 </body></html>

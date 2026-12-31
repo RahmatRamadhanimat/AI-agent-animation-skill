@@ -1,9 +1,12 @@
 # Galeri gaya animasi
 
-Delapan contoh memakai template skill di repositori dan teks berbahasa Indonesia. Video vertikal berukuran 1080 × 1920, 30 fps, tanpa audio. Setiap gambar di galeri diambil dari satu frame MP4.
+Sebelas contoh memakai template skill di repositori dan teks berbahasa Indonesia. Video vertikal berukuran 1080 × 1920, 30 fps, tanpa audio. Setiap gambar di galeri diambil dari satu frame MP4.
 
 | Adegan | Cara kerja | Bahan |
 |---|---|---|
+| [Bola vs Zirah](../../docs/gaya/pantul.mp4) | Kamera berputar ke samping saat bola memipih, lalu mengikuti pantulannya ke arah lensa. | [Waktu teks](pantul.json) · [Adegan](pantul.js) · [Model tokoh](../../skills/zach-d-films/engine/src/human.js) |
+| [Enam Komponen](../../docs/gaya/ponsel.mp4) | Ponsel bergeser untuk memberi ruang bagi enam label. Garis penunjuk mengikuti komponen yang bergerak. | [Spesifikasi](ponsel.json) · [Template Breakdown](../../skills/breakdown/template.html) |
+| [Setinggi Apa Dataran Tibet?](../../docs/gaya/tibet.mp4) | Kamera mengikuti pesawat kertas. Pegunungan terlipat ke atas dan spidol menyorot kata Tibet. | [Spesifikasi](tibet.json) · [Template Vox](../../skills/vox/template.html) |
 | [Bukan Istana](../../docs/gaya/pondok.mp4) | Blok jatuh berurutan dari fondasi hingga cerobong. Di akhir, dua jendela menyala dan asap membubung. | [Spesifikasi](pondok.json) · [Template Minecraft](../../skills/minecraft/template.html) |
 | [Sarapan Pertama](../../docs/gaya/roti.mp4) | Pemanggang melontarkan dua lembar roti. Satu mendarat di kepala tokoh saat indikator kebutuhannya anjlok. | [Spesifikasi](roti.json) · [Template Sims](../../skills/sims/template.html) |
 | [166 Blok](../../docs/gaya/blok.mp4) | Angka mengikuti ujung garis. Grafik menggunakan jadwal jatuhnya blok di klip Bukan Istana. | [Spesifikasi](blok.json) · [Template Graph](../../skills/graph/template.html) |
@@ -21,6 +24,9 @@ Siapkan Python 3.10+, Node.js, FFmpeg dan ffprobe. Jalankan perintah berikut dar
 bash kit/setup.sh
 python -m pip install playwright
 python -m playwright install chromium
+python examples/gaya/render.py pantul --out output/pantul.mp4
+python examples/gaya/render.py ponsel --out output/ponsel.mp4
+python examples/gaya/render.py tibet --out output/tibet.mp4
 python examples/gaya/render.py pondok --out output/pondok.mp4
 python examples/gaya/render.py roti --out output/roti.mp4
 python examples/gaya/render.py blok --out output/blok.mp4
@@ -36,6 +42,9 @@ Untuk memakai instalasi Chromium sendiri, tambahkan `--browser /lokasi/chromium`
 Untuk memeriksa pose dan teks sebelum render lengkap, gunakan nomor frame mulai dari nol.
 
 ```bash
+python examples/gaya/render.py pantul --preview 8 38 58 73 101 125 --out output/cek-pantul
+python examples/gaya/render.py ponsel --preview 12 44 76 114 --out output/cek-ponsel
+python examples/gaya/render.py tibet --preview 18 51 69 78 96 120 --out output/cek-tibet
 python examples/gaya/render.py pondok --preview 28 61 85 106 --out output/cek-pondok
 python examples/gaya/render.py roti --preview 37 74 92 116 --out output/cek-roti
 python examples/gaya/render.py blok --preview 18 51 80 108 --out output/cek-blok
@@ -48,6 +57,9 @@ python examples/gaya/render.py planet --preview 24 52 90 118 --out output/cek-pl
 
 ## Bereksperimen
 
+- Di [pantul.json](pantul.json), atur waktu teks dalam detik. Pada [adegan bola](pantul.js), ubah nilai `hit` untuk menggeser waktu benturan. Gerak lambat memperjelas perubahan bentuk bola. Lingkaran merah menandai titik sentuh secara ilustratif.
+- Di [ponsel.json](ponsel.json), isi enam pasang nama dan fungsi komponen dari depan ke belakang. Gunakan `"mobile": true` untuk memperbesar huruf dan menggeser kamera saat label muncul. Ponsel ini model skematis.
+- Di [tibet.json](tibet.json), sesuaikan judul dan salin kata yang ingin disorot ke `highlight`. Opsi `wide` memperluas pandangan kamera dan mengecilkan label di tepi. Opsi `compact` mengurangi sampel bayangan dan kedalaman bidang, serta merender langsung pada resolusi keluaran.
 - Di [pondok.json](pondok.json), ubah dua baris tulisan atau pilih `"valley": false` untuk kembali ke padang rumput tanpa bukit, pinus dan jalan setapak.
 - Di [roti.json](roti.json), ganti lelucon di `lines`, empat nama kebutuhan di `needs`, warna dinding di `wallpaper` dan kaus di `shirt`.
 - Di [blok.json](blok.json), pilih warna garis lewat `accent`. Hapus opsi itu untuk tampilan monokrom. Gunakan `axisLabel` untuk menjelaskan satuan waktu di bawah grafik.
@@ -58,6 +70,10 @@ python examples/gaya/render.py planet --preview 24 52 90 118 --out output/cek-pl
 - Di [planet.json](planet.json), gunakan `hold` untuk menambah waktu baca dan `bright` untuk mengatur luas sisi terang. Nilai `lang` mengatur bahasa label. Ubah juga teks `lines` dan `tag` jika mengganti bahasa.
 
 **Mengapa ketujuh planet muat?** Pada contoh ini jarak pusat Bumi ke pusat Bulan saat apoge sekitar 406.700 km. Kurangi jari-jari Bumi dan Bulan (6.371 dan 1.737 km) untuk mendapat celah 398.592 km. Jumlah diameter rata-rata tujuh planet lain sekitar 380.010 km, sehingga tersisa sekitar 18.600 km. Perbandingan ini hanya menghitung diameter planet, tanpa cincin Saturnus. Pada jarak rata-rata Bumi–Bulan, celahnya terlalu kecil.
+
+## Keterangan peta Tibet
+
+[NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/winter-on-the-roof-of-the-world-149356/) mencatat ketinggian rata-rata Dataran Tinggi Qinghai–Tibet sekitar 4.500 meter di atas permukaan laut. Bentuk daratan dan relief memakai [data peta bawaan](../../skills/vox/world.json). Jalur benang merah dan pesawat menggambarkan perjalanan ilustratif. Rute penerbangan sebenarnya bisa berbeda.
 
 ## Dari pondok ke grafik
 
@@ -79,6 +95,9 @@ Array.from({length: 8}, (_, i) => waktu.filter(t => t <= i * 4 / 10).length)
 Semua cuplikan mempertahankan rasio asli video. Nomor frame dimulai dari nol. Perintah ini mengecilkan ukuran berkas tanpa memangkas gambar.
 
 ```bash
+ffmpeg -i output/pantul.mp4 -vf "select=eq(n\,58),scale=720:1280:flags=lanczos" -frames:v 1 -q:v 2 output/pantul.jpg
+ffmpeg -i output/ponsel.mp4 -vf "select=eq(n\,114),scale=720:1280:flags=lanczos" -frames:v 1 -q:v 2 output/ponsel.jpg
+ffmpeg -i output/tibet.mp4 -vf "select=eq(n\,120),scale=720:1280:flags=lanczos" -frames:v 1 -q:v 2 output/tibet.jpg
 ffmpeg -i output/pondok.mp4 -vf "select=eq(n\,106),scale=720:1280:flags=lanczos" -frames:v 1 -q:v 2 output/pondok.jpg
 ffmpeg -i output/roti.mp4 -vf "select=eq(n\,116),scale=720:1280:flags=lanczos" -frames:v 1 -q:v 2 output/roti.jpg
 ffmpeg -i output/blok.mp4 -vf "select=eq(n\,108),scale=720:1280:flags=lanczos" -frames:v 1 -q:v 2 output/blok.jpg

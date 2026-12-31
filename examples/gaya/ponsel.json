@@ -1,0 +1,16 @@
+{
+  "mobile": true,
+  "title": "Ponsel",
+  "subtitle": "Enam komponen",
+  "labels": [
+    ["Kaca", "Pelindung"],
+    ["Layar OLED", "Panel piksel"],
+    ["Rangka", "Penopang bodi"],
+    ["Papan utama", "Sirkuit dan cip"],
+    ["Baterai", "Penyimpan daya"],
+    ["Penutup", "Sisi belakang"]
+  ],
+  "time": "03:00",
+  "date": "Senin, 12 Mei",
+  "accent": "#FF9856"
+}

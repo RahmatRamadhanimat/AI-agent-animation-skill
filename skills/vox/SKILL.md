@@ -7,6 +7,7 @@ description: Susun animasi penjelasan dengan kolase meja, potongan kertas dan pe
 
 Catat asal bahan visual dan tempatkan teks di luar area lipatan peta.
 
+Untuk peta Tibet, gunakan `"wide": true` agar pesawat tetap terlihat. Pilih `"compact": true` untuk mengurangi beban render. Lihat [Setinggi Apa Dataran Tibet?](../../examples/gaya/tibet.json) dan [cara render ulang](../../examples/gaya/README.md).
 
 ```
 ┌──────────────────────┐
