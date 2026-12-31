@@ -1,9 +1,10 @@
 import {catalog} from './aset.mjs';
 import {profile} from './profil.mjs';
 import {ACCESSORY_IDS} from './aksesori.mjs';
+import {ACTION_IDS} from './animasi.mjs';
 
 export const fps=24;
-export const actions=['diam','sapa','angguk','jalan','kaget'];
+export const actions=ACTION_IDS;
 export const moods=['netral','ramah','penasaran','kaget','kesal','jahil','sedih'];
 export const types=catalog.filter(x=>!['pakaian','tokoh'].includes(x.group)).map(x=>x.id);
 export const looks=['Sore','Cerah','Malam'];
@@ -87,6 +88,7 @@ function sound(clip){
 export function validate(p){
   check(p?.version==='rex-1'&&p.fps===fps&&frame(p.frames,24*300)&&p.frames>=24,'Perlu proyek rex-1, 24 fps, 1–300 detik');
   if(p.aspect!==undefined)check(aspectKeys.includes(p.aspect),'Rasio aspek tidak valid');
+  if(p.smartAnim!==undefined)check(typeof p.smartAnim==='boolean','Pengaturan Smart Animation tidak valid');
   check(str(p.title,80)&&sets.includes(p.set)&&looks.includes(p.look)&&
     num(p.volume,0,2)&&num(p.vignette,0,1)&&num(p.exposure,.2,2.5)&&typeof p.subtitles==='boolean','Pengaturan proyek tidak valid');
   check(Array.isArray(p.objects)&&p.objects.length<=48&&Array.isArray(p.lines)&&p.lines.length<=256,'Maksimum 48 objek dan 256 dialog');
@@ -117,6 +119,7 @@ export function validate(p){
         actions.includes(k.action)&&moods.includes(k.mood),'Pose tidak valid');
       if(k.scale!==undefined)check(num(k.scale,.1,8),'Skala keyframe harus 0.1–8');
       if(k.easing!==undefined)check(easings.includes(k.easing),'Easing keyframe tidak valid');
+      if(k.blend!==undefined)check(frame(k.blend,48),'Durasi transisi harus 0–48 frame');
     }
   }
   check(sorted(p.shots,p.frames),'Kamera pertama harus pada frame 0 dan urutan harus unik');

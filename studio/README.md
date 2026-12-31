@@ -1,6 +1,12 @@
-# Rex Studio 3.2
+# Rex Studio 3.3
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
+
+## Pembaruan v3.3 — Animation Library & Smart Animation
+
+- **Perpustakaan gerakan (16 aksi)** di tab kiri **Animasi** dengan filter kategori (`Dasar`, `Aksi`, `Interaksi`, `Ekspresi & Komedi`) dan pencarian: `diam`, `duduk`, `pikir`, `menguap`, `jalan`, `lari`, `lompat`, `tersandung`, `sapa`, `angguk`, `geleng`, `tunjuk`, `tepuk`, `kaget`, `tertawa`, `sorak`.
+- **Transisi gerakan halus (*pose blending*)**: perpindahan antar-keyframe otomatis di-blend halus selama durasi `Transisi (frame)` (default `8` frame, dapat diatur 0–48 per keyframe).
+- **Smart Animation** (toggle di tab **Efek**, aktif bawaan): bernapas & berkedip alami berdasarkan seed karakter, otomatis menatap lawan bicara saat mendengarkan dialog, anggukan mikro pendengar, serta penyesuaian pijakan kaki otomatis.
 
 ## Pembaruan v3.2 — Character Creator & Library
 

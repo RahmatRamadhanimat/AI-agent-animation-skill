@@ -548,6 +548,28 @@ dialog::backdrop{background:#05060bbf;backdrop-filter:blur(3px)}
 }
 .rev-item b{color:var(--accent-text)}
 
+/* Animation Library (v3.3) */
+#anim-palette{padding:0 8px 14px}
+.anim-search{margin:8px 2px 6px;font-size:12px}
+.anim-cats{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}
+.anim-cat{
+  font-size:10.5px;padding:3px 7px;min-height:22px;border-radius:99px;
+  background:var(--bg);border:1px solid var(--edge);color:var(--muted);
+}
+.anim-cat.active{background:var(--accent-soft);color:var(--accent-text);border-color:var(--accent-hi)}
+.anim-card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;
+  background:var(--panel-2);border:1px solid var(--edge);border-radius:8px;
+  padding:8px 9px;margin-bottom:5px;text-align:left;white-space:normal;
+}
+.anim-card:hover{background:var(--elevated);border-color:#6352b0}
+.anim-card.active{background:var(--accent-soft);border-color:var(--accent-hi)}
+.anim-card-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px}
+.anim-card-top strong{font-size:12px;color:#f3f4fb}
+.anim-card-top small{font-size:9.5px;background:#23273d;border-color:transparent;color:var(--cyan)}
+.anim-card p{margin:0;font-size:10.5px;color:var(--muted);line-height:1.35}
+.seg button{padding:3px 7px;font-size:11.5px}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-height:780px){
   header{height:48px}#editor{height:206px}body{--row:28px}

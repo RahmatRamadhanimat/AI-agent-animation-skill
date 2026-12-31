@@ -10,6 +10,7 @@ import {kedai} from './kedai.mjs';
 import {poseAt,cameraAt,fps,current,dimensions} from './proyek.mjs';
 import {createGizmo} from './gizmo.mjs';
 import {attachAccessories} from './aksesori.mjs';
+import {sampleAction,blendPoses,computeSmartLookAt,smartBlinkFrames} from './animasi.mjs';
 
 function release(object){
   const resources=new Set();
@@ -156,6 +157,12 @@ export function stage(canvas){
     if(targetAspect!==currentAspect)resize(currentWidth,targetAspect);
 
     const t=f/fps;
+    const smart=p.smartAnim!==false;
+    // Cari pembicara aktif untuk Smart Look-At dan reaksi pendengar
+    const activeCue=track.lines.find(l=>f>=l.start&&f<l.end);
+    const speakerObj=smart&&activeCue?p.objects.find(o=>o.id===activeCue.role&&o.visible&&o.actor):null;
+    const speakerPose=speakerObj?poseAt(speakerObj,f):null;
+
     for(const o of p.objects){
       if(!o.visible)continue;
       const item=actors.get(o.id),k=poseAt(o,f);
@@ -166,21 +173,46 @@ export function stage(canvas){
         item.root.scale.setScalar(ks);
         continue;
       }
-      const a=idle([k.x,k.y],T.MathUtils.degToRad(k.yaw));
-      const elapsed=(f-current(o.keys,f).f)/fps;
-      if(k.action==='jalan'){
-        const stride=Math.sin(elapsed*12);
-        a.L.angle=.48*stride;a.R.angle=-a.L.angle;
-        a.L.lift=Math.max(0,stride)*.054;a.R.lift=Math.max(0,-stride)*.054;
+      const curKey=current(o.keys,f);
+      const curIdx=o.keys.indexOf(curKey);
+      const prevKey=curIdx>0?o.keys[curIdx-1]:null;
+      const elapsed=(f-curKey.f)/fps;
+      let animPose=sampleAction(k.action,elapsed,o.actor.seed);
+
+      // Transisi halus antargerakan (blend window)
+      const blendFrames=curKey.blend??8;
+      if(prevKey&&blendFrames>0&&(f-curKey.f)<blendFrames&&prevKey.action!==curKey.action){
+        const prevElapsed=(f-prevKey.f)/fps;
+        const prevPose=sampleAction(prevKey.action,prevElapsed,o.actor.seed);
+        animPose=blendPoses(prevPose,animPose,(f-curKey.f)/blendFrames);
       }
+
+      const a=idle([k.x,k.y],T.MathUtils.degToRad(k.yaw));
+      a.L=animPose.L;
+      a.R=animPose.R;
+      a.flight=animPose.flight;
+      a.lean=animPose.lean;
+
       const cue=track.lines.find(l=>l.role===o.id&&f>=l.start&&f<l.end);
+      const isListening=smart&&speakerObj&&speakerObj.id!==o.id;
+      const lookAt=isListening?computeSmartLookAt(k,speakerPose,0.56):0;
+      const listenNod=isListening&&k.action==='diam'?0.032*Math.sin(t*4.2+o.actor.seed):0;
+      const speakNod=cue?0.052*Math.sin(t*11):0;
       const mood=cue?.emotion??(k.action==='kaget'?'kaget':k.mood);
-      const nod=k.action==='angguk'?.17*Math.sin(elapsed*8):cue?.049*Math.sin(t*11):0;
-      pose(item.rig,t,a,{head:.073*Math.sin(t*2+o.actor.seed),nod:nod-(mood==='kaget'?.095:0),
-        waveR:k.action==='sapa'?wave(elapsed%2,0,1.96):undefined});
+
+      pose(item.rig,t,a,{
+        head:animPose.head+lookAt,
+        nod:animPose.nod+listenNod+speakNod-(mood==='kaget'?.085:0),
+        waveL:animPose.waveL,
+        waveR:animPose.waveR,
+        seat:animPose.seat,
+        breath:smart?animPose.breath:0,
+      });
       item.rig.root.position.z=k.z;
       item.rig.root.scale.setScalar(o.actor.scale*ks);
-      item.face(sampleFace(track,o.id,f,{mood,look:k.yaw/160,blinks:[30+o.actor.seed%24,102,154]}));
+      const blinks=smart?smartBlinkFrames(o.actor.seed,p.frames):[];
+      const eyeLook=isListening?lookAt*0.75:k.yaw/160;
+      item.face(sampleFace(track,o.id,f,{mood,look:eyeLook,blinks}));
     }
     for(const fn of after)fn(f);
     const c=cameraAt(p,f);
