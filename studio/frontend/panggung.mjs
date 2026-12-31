@@ -7,7 +7,8 @@ import {idle,pose,wave} from './gerak.mjs';
 import {sampleFace,attachFace} from './wajah.mjs';
 import {models} from './model.mjs';
 import {kedai} from './kedai.mjs';
-import {poseAt,cameraAt,fps,current} from './proyek.mjs';
+import {poseAt,cameraAt,fps,current,dimensions} from './proyek.mjs';
+import {createGizmo} from './gizmo.mjs';
 
 function release(object){
   const resources=new Set();
@@ -25,6 +26,9 @@ function release(object){
     return true;
   });
 }
+
+const QUALITY_SCALE={low:0.5,medium:0.75,high:1};
+
 export function stage(canvas){
   const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
   const ctx=canvas.getContext('2d',{alpha:false});
@@ -38,6 +42,26 @@ export function stage(canvas){
   sun.castShadow=true;sun.shadow.mapSize.set(768,768);sun.shadow.normalBias=.008;
   Object.assign(sun.shadow.camera,{top:5,bottom:-5,left:-6,right:6,near:.2,far:20});
   scene.add(sun,rim,fill);
+
+  // Grid bantu penempatan 3D (hanya tampil di editor, disembunyikan saat ekspor)
+  const grid=new T.GridHelper(16,32,0x7c5cff,0x444963);
+  grid.rotation.x=Math.PI/2;
+  grid.position.z=0.004;
+  grid.material.opacity=0.38;
+  grid.material.transparent=true;
+  grid.visible=false;
+  set.add(grid);
+
+  // Cincin indikator objek aktif
+  const ringMat=new T.MeshBasicMaterial({color:0x9b87ff,transparent:true,opacity:0.85,side:T.DoubleSide,depthTest:false});
+  const selRing=new T.Mesh(new T.RingGeometry(0.46,0.54,48),ringMat);
+  selRing.position.z=0.015;
+  selRing.renderOrder=950;
+  selRing.visible=false;
+  set.add(selRing);
+
+  const gizmo=createGizmo(T,set,cam);
+
   const actors=new Map(),after=[];
   const kit=createAvatarKit({SET:set,FPS:fps,L:{glow:1},afterFrame:cb=>after.push(cb),
     texture(cv,{repeat=false}={}){
@@ -45,8 +69,33 @@ export function stage(canvas){
       if(repeat)t.wrapS=t.wrapT=T.RepeatWrapping;
       return t;
     }});
-  let env,name;
+  let env,name,quality='high',showGrid=false,currentAspect='16:9',currentWidth=768;
+  let lastSelectedId=null;
+
+  function applyRenderScale(){
+    const qScale=QUALITY_SCALE[quality]??1;
+    const rw=Math.max(160,Math.round((canvas.width*qScale)/2)*2);
+    const rh=Math.max(120,Math.round((canvas.height*qScale)/2)*2);
+    r.setSize(rw,rh,false);
+    r.shadowMap.enabled=quality!=='low';
+    sun.castShadow=quality!=='low';
+  }
+
+  function applyCameraAspect(aspect){
+    const {width,height}=dimensions(currentWidth,aspect);
+    const ratio=width/height;
+    cam.aspect=ratio;
+    // Sesuaikan FOV agar adegan vertikal/persegi tetap nyaman tanpa memotong karakter di tepi
+    cam.fov=ratio>=1.5?35:Math.min(70,Math.max(35,Math.round(35*(1.6/Math.sqrt(ratio)))));
+    cam.updateProjectionMatrix();
+  }
+
   function sync(p){
+    const targetAspect=p.aspect||'16:9';
+    if(targetAspect!==currentAspect){
+      currentAspect=targetAspect;
+      resize(currentWidth,currentAspect);
+    }
     if(name!==p.set){
       if(env)release(env);
       env=new T.Group();set.add(env);name=p.set;
@@ -78,19 +127,42 @@ export function stage(canvas){
       actors.get(o.id).root.visible=o.visible;
     }
   }
-  function resize(width){
-    canvas.width=width;canvas.height=width*9/16;
-    r.setSize(width,canvas.height,false);
+
+  function resize(width,aspect=currentAspect){
+    currentWidth=width;
+    currentAspect=aspect;
+    const dim=dimensions(width,aspect);
+    canvas.width=dim.width;canvas.height=dim.height;
+    applyCameraAspect(aspect);
+    applyRenderScale();
+    return dim;
   }
-  resize(768);
-  function arrange(p,track,f){
+  resize(768,'16:9');
+
+  function setQuality(q){
+    if(!QUALITY_SCALE[q])return;
+    quality=q;
+    applyRenderScale();
+  }
+  function setGrid(v){
+    showGrid=Boolean(v);
+    grid.visible=showGrid;
+  }
+  function arrange(p,track,f,{exportMode=false,selectedId=lastSelectedId}={}){
+    lastSelectedId=selectedId;
+    const targetAspect=p.aspect||'16:9';
+    if(targetAspect!==currentAspect)resize(currentWidth,targetAspect);
+
     const t=f/fps;
     for(const o of p.objects){
       if(!o.visible)continue;
       const item=actors.get(o.id),k=poseAt(o,f);
+      const ks=k.scale??1;
       if(!item.rig){
         item.root.position.set(k.x,k.y,k.z);
-        item.root.rotation.z=T.MathUtils.degToRad(k.yaw);continue;
+        item.root.rotation.z=T.MathUtils.degToRad(k.yaw);
+        item.root.scale.setScalar(ks);
+        continue;
       }
       const a=idle([k.x,k.y],T.MathUtils.degToRad(k.yaw));
       const elapsed=(f-current(o.keys,f).f)/fps;
@@ -105,45 +177,78 @@ export function stage(canvas){
       pose(item.rig,t,a,{head:.073*Math.sin(t*2+o.actor.seed),nod:nod-(mood==='kaget'?.095:0),
         waveR:k.action==='sapa'?wave(elapsed%2,0,1.96):undefined});
       item.rig.root.position.z=k.z;
+      item.rig.root.scale.setScalar(o.actor.scale*ks);
       item.face(sampleFace(track,o.id,f,{mood,look:k.yaw/160,blinks:[30+o.actor.seed%24,102,154]}));
     }
     for(const fn of after)fn(f);
     const c=cameraAt(p,f);
     cam.position.set(c.x,c.z,-c.y);cam.lookAt(c.tx,c.tz,0);cam.updateMatrixWorld();
+
+    // Update helper hanya saat mode editor
+    const selObj=!exportMode&&selectedId?p.objects.find(o=>o.id===selectedId&&o.visible):null;
+    grid.visible=!exportMode&&showGrid;
+    if(selObj){
+      const sk=poseAt(selObj,f);
+      selRing.visible=true;
+      selRing.position.set(sk.x,sk.y,sk.z+0.015);
+      const ringScale=Math.max(0.6,(selObj.actor?selObj.actor.scale:1)*(sk.scale??1));
+      selRing.scale.setScalar(ringScale);
+      gizmo.attach(sk.x,sk.y,sk.z,sk.yaw,!selObj.locked);
+    }else{
+      selRing.visible=false;
+      gizmo.attach(0,0,0,0,false);
+    }
+
     const night=p.look==='Malam',warm=p.look==='Sore';
     sun.color.set(night?0x9ab3ff:warm?0xffddba:0xfffaff);
     rim.color.set(night?0x61ddff:warm?0xffb26a:0xb1ddff);
     fill.intensity=night?.7:1.85;
     r.toneMappingExposure=p.exposure*(night?.65:1);
     scene.background=new T.Color(night?'#213153':'#92d2ea');
-    scene.fog=new T.FogExp2(night?'#182748':warm?'#86524d':'#d8e4ec',.052);
+    scene.fog=(!exportMode&&quality==='low')?null:new T.FogExp2(night?'#182748':warm?'#86524d':'#d8e4ec',.052);
   }
-  function draw(p,track,f){
-    arrange(p,track,f);r.render(scene,cam);
-    const w=canvas.width,h=canvas.height;
-    ctx.drawImage(r.domElement,0,0);
-    if(p.vignette){
-      const g=ctx.createRadialGradient(w*.5,h*.46,.17*w,w*.5,h*.5,.6*w);
-      g.addColorStop(0,'#0000');g.addColorStop(1,'rgba(7,6,22,'+p.vignette+')');
-      ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+
+  function draw(p,track,f,opts={}){
+    const {exportMode=false}=opts;
+    let savedQuality=null;
+    if(exportMode&&quality!=='high'){
+      savedQuality=quality;
+      quality='high';
+      applyRenderScale();
     }
-    const text=p.subtitles&&p.lines.find(l=>f>=l.start&&f<l.end)?.text;
-    if(text){
-      ctx.font='900 '+Math.round(w*.033)+'px sans-serif';
-      ctx.textAlign='center';ctx.lineWidth=w*.007;ctx.lineJoin='round';
-      ctx.strokeStyle='#211727';ctx.fillStyle='#fff4c6';
-      const lines=[''];
-      for(const word of text.split(/\s+/)){
-        const s=lines.at(-1)+' '+word;
-        if(ctx.measureText(s).width>w*.82&&lines.at(-1))lines.push(word);
-        else lines[lines.length-1]=s.trim();
+    try{
+      arrange(p,track,f,opts);r.render(scene,cam);
+      const w=canvas.width,h=canvas.height;
+      ctx.imageSmoothingEnabled=quality!=='low';
+      ctx.drawImage(r.domElement,0,0,w,h);
+      if(p.vignette){
+        const g=ctx.createRadialGradient(w*.5,h*.46,.17*Math.min(w,h),w*.5,h*.5,.68*Math.max(w,h));
+        g.addColorStop(0,'#0000');g.addColorStop(1,'rgba(7,6,22,'+p.vignette+')');
+        ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
       }
-      lines.forEach((line,i)=>{
-        const y=h*.893-(lines.length-i-1)*w*.041;
-        ctx.strokeText(line,w/2,y,w*.86);ctx.fillText(line,w/2,y,w*.86);
-      });
+      const text=p.subtitles&&p.lines.find(l=>f>=l.start&&f<l.end)?.text;
+      if(text){
+        const fontSize=Math.round(Math.min(w,h*1.1)*.04);
+        ctx.font='900 '+fontSize+'px sans-serif';
+        ctx.textAlign='center';ctx.lineWidth=Math.max(2,fontSize*.21);ctx.lineJoin='round';
+        ctx.strokeStyle='#211727';ctx.fillStyle='#fff4c6';
+        const lines=[''];
+        for(const word of text.split(/\s+/)){
+          const s=lines.at(-1)+' '+word;
+          if(ctx.measureText(s).width>w*.84&&lines.at(-1))lines.push(word);
+          else lines[lines.length-1]=s.trim();
+        }
+        const baseY=h/w>1.2?h*.80:h*.893;
+        lines.forEach((line,i)=>{
+          const y=baseY-(lines.length-i-1)*fontSize*1.26;
+          ctx.strokeText(line,w/2,y,w*.88);ctx.fillText(line,w/2,y,w*.88);
+        });
+      }
+    }finally{
+      if(savedQuality){quality=savedQuality;applyRenderScale()}
     }
   }
+
   function check(p,track){
     const warnings=new Map(),say=(id,msg)=>{if(!warnings.has(id))warnings.set(id,msg)};
     for(let f=0;f<p.frames;f++){
@@ -152,14 +257,15 @@ export function stage(canvas){
       const people=[];
       for(const o of p.objects.filter(v=>v.visible&&v.actor)){
         const k=poseAt(o,f);
-        for(const prev of people)if(Math.hypot(k.x-prev.x,k.y-prev.y)<.51*(prev.s+o.actor.scale)&&Math.abs(k.z-prev.z)<1){
+        const effScale=o.actor.scale*(k.scale??1);
+        for(const prev of people)if(Math.hypot(k.x-prev.x,k.y-prev.y)<.51*(prev.s+effScale)&&Math.abs(k.z-prev.z)<1){
           say(o.id+prev.id,prev.name+' dan '+o.name+' terlalu dekat pada frame '+f+'.');
         }
-        people.push({...k,id:o.id,s:o.actor.scale,name:o.name});
+        people.push({...k,id:o.id,s:effScale,name:o.name});
         if(p.lines.some(l=>l.role===o.id&&f>=l.start&&f<l.end)){
           for(const z of [1.03,1.434]){
-            const v=new T.Vector3(k.x,k.z+z*o.actor.scale,-k.y).project(cam);
-            if(Math.abs(v.x)>.94||Math.abs(v.y)>.96||v.z>1||v.z< -1)
+            const v=new T.Vector3(k.x,k.z+z*effScale,-k.y).project(cam);
+            if(Math.abs(v.x)>.94||Math.abs(v.y)>.96||v.z>1||v.z<-1)
               say(o.id+'crop','Kepala '+o.name+' dekat tepi atau di luar gambar pada frame '+f+'.');
           }
         }
@@ -167,6 +273,7 @@ export function stage(canvas){
     }
     return [...warnings.values()];
   }
+
   function pick(x,y){
     const ray=new T.Raycaster();ray.setFromCamera({x,y},cam);
     const roots=new Map([...actors].filter(([,a])=>a.root.visible).map(([id,a])=>[a.root,id]));
@@ -174,5 +281,11 @@ export function stage(canvas){
     while(n&&!roots.has(n))n=n.parent;
     return roots.get(n);
   }
-  return {resize,sync,draw,check,pick};
+
+  return {
+    resize,sync,draw,check,pick,
+    setQuality,getQuality:()=>quality,
+    setGrid,getGrid:()=>showGrid,
+    gizmo,
+  };
 }
