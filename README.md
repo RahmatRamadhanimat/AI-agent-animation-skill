@@ -2,9 +2,9 @@
 
 Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil render. Koleksi ini berisi **45 skill dan 1 nama alternatif**. Panduan masuk dan deskripsi skill ditulis dalam Bahasa Indonesia. Sebagian referensi teknis dari proyek asal tetap berbahasa Inggris.
 
-![Contoh warung dengan tokoh 2D, kios dan deretan toko 3D](docs/warung.jpg)
+![Jalu dan Nara terkejut melihat kucing oren melompat lewat portal biru sambil membawa tempe goreng](docs/portal-kedai.jpg)
 
-*Cuplikan komposisi [warung](skills/cartoon-world/engine/src/worlds/warung.ts), dirender dengan Remotion dan Three.js.*
+*Ilustrasi konsep Kedai Sore. Jalu baru mau ngemil, si oren sudah kabur bawa tempe!* · [Contoh kode warung](skills/cartoon-world/engine/src/worlds/warung.ts)
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
 
@@ -248,9 +248,9 @@ Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan s
 | Dialog Indonesia | [voicestudio](skills/voicestudio/SKILL.md) | Profil pemeran, uji ucapan dan arahan ekspresi |
 | Pemeriksaan akhir | [periksa-animasi](skills/periksa-animasi/SKILL.md) | Jumlah frame, durasi audio, lembar kontak dan audit batas dari data adegan |
 
-![Urutan frame dari contoh animasi blok dan pratinjau kamera Flatink](docs/adegan.jpg)
+![Jalu meluncur di atas skateboard dengan kucing oren di ranselnya, dalam gaya blok 3D di kiri dan komik 2D di kanan](docs/jalu-dua-gaya.jpg)
 
-*Di kiri, contoh gerak dari starter blok. Di kanan, simulasi posisi kamera Flatink sebelum ilustrasi akhir.*
+*Satu adegan, dua gaya. Ilustrasi konsep ini membandingkan [karakter blok 3D](skills/bang-animation-roblox/SKILL.md) di kiri dengan [ilustrasi tinta 2D](skills/bang-animation-flatink/SKILL.md) di kanan.*
 
 ### Gaya lain
 
