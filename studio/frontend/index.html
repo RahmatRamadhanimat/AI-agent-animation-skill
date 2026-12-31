@@ -2,7 +2,7 @@
 <html lang="id">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rex Studio 3.2 · Character Creator & Animation Studio</title>
+<title>Rex Studio 3.3 · Animation Library & Smart Animation</title>
 <link rel="icon" href="data:,">
 <style>/* CSS */</style>
 <script type="importmap">{}</script>
@@ -18,7 +18,7 @@
       <path fill="#4c1d95" d="M2 22l15 8 15-8v4l-15 8-15-8Z"/>
     </svg>
     <span>Rex Studio</span>
-    <small class="ver">3.2</small>
+    <small class="ver">3.3</small>
   </div>
   <div class="tools" role="toolbar" aria-label="Berkas dan riwayat">
     <button id="new" type="button" title="Proyek baru" data-i="file"></button>
@@ -65,11 +65,13 @@
       <div class="seg" role="tablist" aria-label="Panel kiri">
         <button type="button" role="tab" data-left="scene" class="active">Adegan</button>
         <button type="button" role="tab" data-left="assets">Aset</button>
+        <button type="button" role="tab" data-left="anims">Animasi</button>
       </div>
       <button id="add" type="button" class="purple" data-i="plus" title="Tambah objek"></button>
     </div>
     <div class="scroll" id="layers"></div>
     <div class="scroll" id="asset-palette" hidden></div>
+    <div class="scroll" id="anim-palette" hidden></div>
     <button id="skills" type="button" data-i="layers">Pustaka skill <small>46</small></button>
   </aside>
   <section class="center">

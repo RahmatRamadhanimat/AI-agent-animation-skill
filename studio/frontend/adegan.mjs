@@ -4,6 +4,7 @@ import {stage,createCharPreview} from './panggung.mjs';
 import {saveAutosave,loadAutosave,clearAutosave,loadPrefs,savePrefs,formatTimeAgo} from './penyimpanan.mjs';
 import {ACCESSORIES,OUTFIT_PRESETS} from './aksesori.mjs';
 import {BUILTIN_CHARACTERS,loadLibrary,saveCharacter,deleteCharacter,exportCharacterJson,parseCharacterJson,randomizeLook,charToObject} from './karakter.mjs';
+import {ANIMATION_LIBRARY,ANIMATION_CATEGORIES,getAnimMeta} from './animasi.mjs';
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],data=window.studioData;
 const icons={
@@ -397,12 +398,54 @@ function buildAssetPalette(){
 }
 buildAssetPalette();
 
+let animCat='all',animQuery='';
+function buildAnimPalette(){
+  const host=$('#anim-palette');
+  if(!host)return;
+  const o=object();
+  const activeAction=o?.actor?poseAt(o,frame).action:null;
+  const filtered=ANIMATION_LIBRARY.filter(a=>
+    (animCat==='all'||a.category===animCat)&&
+    (a.label+' '+a.desc+' '+a.id).toLowerCase().includes(animQuery.toLowerCase())
+  );
+  host.innerHTML=
+    '<p class="palette-hint">Klik gerakan untuk diterapkan sebagai keyframe pada karakter terpilih di frame '+frame+'.</p>'+
+    '<input id="anim-search" class="anim-search" placeholder="Cari gerakan…" aria-label="Cari gerakan" value="'+esc(animQuery)+'">'+
+    '<div class="anim-cats">'+ANIMATION_CATEGORIES.map(c=>
+      '<button type="button" class="anim-cat'+(animCat===c.id?' active':'')+'" data-anim-cat="'+c.id+'">'+esc(c.label)+'</button>'
+    ).join('')+'</div>'+
+    filtered.map(a=>
+      '<button type="button" class="anim-card'+(activeAction===a.id?' active':'')+'" data-apply-anim="'+a.id+'">'+
+        '<span class="anim-card-top"><strong>'+esc(a.label)+'</strong><small>'+a.frames+'f</small></span>'+
+        '<p>'+esc(a.desc)+'</p>'+
+      '</button>'
+    ).join('');
+
+  const sEl=$('#anim-search');
+  sEl.oninput=()=>{animQuery=sEl.value;buildAnimPalette();const next=$('#anim-search');next.focus();next.setSelectionRange(next.value.length,next.value.length)};
+  all('[data-anim-cat]').forEach(b=>b.onclick=()=>{animCat=b.dataset.animCat;buildAnimPalette()});
+  all('[data-apply-anim]').forEach(b=>b.onclick=()=>{
+    const target=object();
+    if(!target||!target.actor){toast('Pilih karakter terlebih dahulu.');return}
+    const meta=getAnimMeta(b.dataset.applyAnim);
+    changeKey(kv=>{
+      kv.action=meta.id;
+      if(kv.blend===undefined)kv.blend=8;
+    });
+    toast(meta.label+' diterapkan ke '+target.name+' (frame '+frame+').');
+    buildAnimPalette();
+  });
+}
+buildAnimPalette();
+
 all('[data-left]').forEach(b=>{
   b.onclick=()=>{
     leftTab=b.dataset.left;
     all('[data-left]').forEach(x=>x.classList.toggle('active',x===b));
     $('#layers').hidden=leftTab!=='scene';
     $('#asset-palette').hidden=leftTab!=='assets';
+    $('#anim-palette').hidden=leftTab!=='anims';
+    if(leftTab==='anims')buildAnimPalette();
   };
 });
 
@@ -440,7 +483,7 @@ function inspect(){
         '<div class="vector">'+['x','y','z'].map(axis=>'<label><i>'+axis.toUpperCase()+'</i><input aria-label="Posisi '+axis+'" type="number" step=".05" id="'+axis+'" value="'+(+k[axis].toFixed(3))+'"></label>').join('')+'</div>'+
         num('yaw','Rotasi (°)',k.yaw,-360,360,5)+
         num('kscale','Skala pose',k.scale??1,.1,8,.05)+
-        (a?sel('action','Gerakan',k.action,actions)+sel('mood','Ekspresi',k.mood,moods):'')+
+        (a?sel('action','Gerakan',k.action,ANIMATION_LIBRARY.map(m=>[m.id,m.label]))+sel('mood','Ekspresi',k.mood,moods):'')+
       '</div>'+
       '<div class="card"><div class="card-title"><span>Keyframe & Easing</span><span>'+o.keys.length+' key</span></div>'+
         '<div class="kf-row">'+
@@ -452,6 +495,7 @@ function inspect(){
           '<button id="copypose" type="button">'+icon('copy')+'Salin</button>'+
           '<button id="pastepose" type="button"'+(poseClip?'':' disabled')+'>'+icon('paste')+'Tempel</button>'+
         '</div>'+
+        num('kblend','Transisi (frame)',(o.keys.find(v=>v.f===frame)?.blend??8),0,48,1)+
         sel('easing','Kurva easing',easeType,easings.map(e=>[e,easingLabels[e]]))+
         '<div class="ease-preview">'+easingSvg(easeType)+'<span>Interpolasi menuju keyframe berikutnya memakai kurva <b>'+esc(easingLabels[easeType])+'</b>.</span></div>'+
       '</div>'+
@@ -479,6 +523,7 @@ function inspect(){
 
     for(const fld of ['x','y','z','yaw',...(a?['action','mood']:[])])on(fld,v=>changeKey(kv=>kv[fld]=v));
     on('kscale',v=>changeKey(kv=>kv.scale=v));
+    on('kblend',v=>changeKey(kv=>kv.blend=Math.max(0,Math.min(48,Math.round(v)))));
     on('easing',v=>changeKey(kv=>kv.easing=v));
     const item=d=>d.objects.find(v=>v.id===o.id);
     on('name',v=>update(d=>item(d).name=v.trim()));
@@ -592,6 +637,7 @@ function inspect(){
         num('exposure','Eksposur',p.exposure,.2,2.5,.05)+
         num('vignette','Vinyet',p.vignette,0,1,.05)+
         field('subtitles','Subtitle',p.subtitles,'checkbox')+
+        field('smartAnim','Smart Animation (tatap, napas, kedip)',p.smartAnim!==false,'checkbox')+
       '</div>'+
       '<div class="card"><div class="card-title"><span>Audio & Musik Latar</span></div>'+
         num('volume','Volume utama',p.volume,0,2,.05)+
@@ -599,7 +645,7 @@ function inspect(){
         button('bg','Impor audio latar','audio')+
       '</div>'+
       note('Semua data proyek tersimpan lokal. Audio tertanam dalam JSON.');
-    for(const fld of ['set','look','exposure','vignette','volume','frames','subtitles','aspect'])
+    for(const fld of ['set','look','exposure','vignette','volume','frames','subtitles','aspect','smartAnim'])
       on(fld,v=>update(d=>d[fld]=v,['volume','frames'].includes(fld)));
     if(p.music){
       on('musicAt',v=>update(d=>d.music.start=v,true));

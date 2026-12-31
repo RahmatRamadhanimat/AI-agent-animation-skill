@@ -268,6 +268,48 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors, [])
             b.close()
 
+    def test_v33_animasi(self):
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                   args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p = b.new_page(viewport={'width':1440,'height':900})
+            errors = []
+            p.on('pageerror', lambda e: errors.append(str(e)[:200]))
+            p.context.set_offline(True)
+            p.set_content(self.path.read_text(encoding='utf8'), timeout=90000)
+            p.wait_for_function('window.isReady===true', timeout=60000)
+
+            # 1. Buka tab Animasi & verifikasi 16 gerakan tersedia
+            p.click('[data-left="anims"]')
+            self.assertEqual(p.locator('[data-apply-anim]').count(), 16)
+
+            # 2. Filter kategori Aksi & terapkan "tersandung" di frame 24
+            p.click('[data-anim-cat="aksi"]')
+            self.assertEqual(p.locator('[data-apply-anim]').count(), 4)
+            p.evaluate('setAnimationTime(1)')
+            p.click('[data-apply-anim="tersandung"]')
+            self.assertEqual(p.evaluate('studio.project().objects[0].keys[1].action'), 'tersandung')
+            self.assertEqual(p.evaluate('studio.project().objects[0].keys[1].blend'), 8)
+
+            # 3. Ubah durasi transisi (blend) per keyframe & pastikan frame berbeda dari diam
+            f_idle = p.evaluate('studio.frame(0)')
+            f_trip = p.evaluate('studio.frame(30)')
+            self.assertNotEqual(f_idle, f_trip)
+            p.fill('#kblend', '12')
+            p.dispatch_event('#kblend', 'change')
+            self.assertEqual(p.evaluate('studio.project().objects[0].keys[1].blend'), 12)
+
+            # 4. Toggle Smart Animation di tab Efek
+            p.click('[data-tab="mix"]')
+            p.uncheck('#smartAnim')
+            self.assertFalse(p.evaluate('studio.project().smartAnim'))
+            p.check('#smartAnim')
+            self.assertTrue(p.evaluate('studio.project().smartAnim'))
+
+            self.assertEqual(errors, [])
+            b.close()
+
 
 if __name__ == '__main__':
     unittest.main()
