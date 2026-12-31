@@ -42,9 +42,12 @@ const W = 1080, H = 1920, DUR = 4.0;
 const ACC = SPEC.accent;
 document.documentElement.style.setProperty('--accent', ACC);
 const KM = Number(SPEC.distance), MIN = Number(SPEC.minutes), UNIT = SPEC.unit;
-const fmtD = (x) => `${x.toFixed(1).replace(/\.0$/, '')} ${UNIT}`;
+const indonesian = SPEC.lang === 'id';
+if (indonesian) document.documentElement.lang = 'id';
+const minutes = indonesian ? 'menit' : 'min';
+const fmtD = (x) => `${x.toFixed(1).replace(/\.0$/, '').replace('.', indonesian ? ',' : '.')} ${UNIT}`;
 document.getElementById('cardn').textContent = SPEC.destination;
-document.getElementById('cardd').textContent = `${MIN} min · ${fmtD(KM)}`;
+document.getElementById('cardd').textContent = `${MIN} ${minutes} · ${fmtD(KM)}`;
 SPEC.places.slice(0, 5).forEach((p, i) => { document.getElementById('l' + i).textContent = p || ''; });
 // ------------------------------------------------------------ seeded random
 let seed = SPEC.seed;
@@ -252,8 +255,15 @@ function renderAt(t) {
 
   // camera: rides behind the head, pushes in and swings round as it goes
   const lag = pathAt(Math.max(0, pr - .02));
-  const fin = smooth(2.45, DUR, t);
-  const tgt = new THREE.Vector3(lag.x, 0, lag.y).lerp(new THREE.Vector3(3, 0, -27), fin * .85);
+  const fin = smooth(2.45, SPEC.overview ? 3.65 : DUR, t);
+  const tgt = new THREE.Vector3(lag.x, 0, lag.y);
+  if (SPEC.overview) {
+    tgt.lerp(new THREE.Vector3(0, 0, -14), fin);
+    camera.fov = 30 + 17 * fin;
+    camera.updateProjectionMatrix();
+  } else {
+    tgt.lerp(new THREE.Vector3(3, 0, -27), fin * .85);
+  }
   const intro = smooth(0, 1.0, t);
   const dist = 62 - 14 * intro + 30 * fin;
   const pol = THREE.MathUtils.degToRad(30 + 8 * intro - 10 * fin);
@@ -273,7 +283,10 @@ function renderAt(t) {
   }
   pin.visible = pt > 0; pin.position.y = py;
   const squash = pt > .28 && pt < .4 ? 1 - .18 * Math.sin(Math.PI * (pt - .28) / .12) : 1;
-  pin.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
+  const pinSize = SPEC.overview ? 1 + fin * .44 : 1;
+  pin.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash)).multiplyScalar(pinSize);
+  dot.position.copy(camera.position).sub(pin.position).normalize().multiplyScalar(.79);
+  dot.position.y += 2.25;
   pinShadow.material.opacity = ps * .16 * (1 - clamp(py / 9, 0, 1) * .8); pinShadow.scale.setScalar(1.2 - clamp(py / 9, 0, 1) * .5);
 
   camera.updateMatrixWorld();
@@ -288,9 +301,15 @@ function renderAt(t) {
     el.style.opacity = (inside ? 1 : 0) * smooth(.15, .5, t);
   });
   const left = KM * (1 - pr);
-  etan.textContent = pr >= 1 ? 'Arrived' : `${Math.max(1, Math.round(MIN * (1 - pr)))} min`;
-  etad.textContent = pr >= 1 ? `${fmtD(KM)} in ${MIN} min` : `${fmtD(Math.max(.1, left))} to go`;
-  const [cx, cy] = project(END.x, 3.4, END.y);
+  const eta = Math.max(1, Math.round(MIN * (1 - pr)));
+  const distanceLeft = fmtD(Math.max(.1, left));
+  etan.textContent = pr >= 1 ? (indonesian ? 'Tiba' : 'Arrived') : eta + ' ' + minutes;
+  if (indonesian) {
+    etad.textContent = pr >= 1 ? fmtD(KM) + ' dalam ' + MIN + ' menit' : 'Sisa ' + distanceLeft;
+  } else {
+    etad.textContent = pr >= 1 ? fmtD(KM) + ' in ' + MIN + ' min' : distanceLeft + ' to go';
+  }
+  const [cx, cy] = project(END.x, 3.4 * pinSize, END.y);
   const ca = smooth(T_PIN + .45, T_PIN + .7, t);
   card.style.opacity = ca;
   const cw = card.offsetWidth, ccx = clamp(cx, 100 + cw / 2, 980 - cw / 2);

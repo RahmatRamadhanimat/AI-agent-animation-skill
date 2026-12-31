@@ -1,0 +1,11 @@
+{
+  "lang": "id",
+  "overview": true,
+  "destination": "Kedai Sore",
+  "minutes": 8,
+  "distance": 2.4,
+  "unit": "km",
+  "places": ["Kos Melati", "Taman Sari", "Pasar Pagi", "Taman Kota", "Kali Biru"],
+  "accent": "#1565ed",
+  "seed": 7
+}

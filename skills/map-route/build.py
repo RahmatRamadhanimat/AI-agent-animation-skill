@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'kit'))
 import anim  # noqa: E402
 
-DEFAULTS = {'destination': None, 'minutes': None, 'distance': None, 'unit': 'km',
+DEFAULTS = {'lang': 'en', 'overview': False, 'destination': None, 'minutes': None, 'distance': None, 'unit': 'km',
             'places': ['North Quay', 'Botanic Gardens', 'Market Hall', 'Elm Park', 'The Canal'],
             'accent': '#2f7cf6', 'seed': 7}
 

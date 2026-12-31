@@ -7,6 +7,7 @@ description: Animasikan lintasan di atas kota miniatur 3D dengan penanda dan kam
 
 Arahkan pandangan sedikit ke depan di belokan. Bedakan peta ilustratif dari rute geografis yang terukur.
 
+Gunakan `"lang": "id"` untuk menampilkan waktu dan jarak dalam Bahasa Indonesia. Pilih `"overview": true` agar kamera memperlihatkan seluruh lintasan bawaan di akhir animasi. Lihat [contoh perjalanan ke Kedai Sore](../../examples/gaya/rute.json). [Cara render ulang](../../examples/gaya/README.md)
 
 ```
 ┌──────────────────────┐

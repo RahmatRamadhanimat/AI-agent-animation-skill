@@ -1,6 +1,8 @@
-"""Render peron atau planet secara lokal dengan mesin render repositori."""
+"""Render galeri gaya secara lokal dengan mesin render repositori."""
 from pathlib import Path
 import argparse
+import json
+import shutil
 import runpy
 import subprocess
 import sys
@@ -10,27 +12,65 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'kit'))
 import anim
 
-SCENES = {'peron': ('low-poly', 4.8), 'planet': ('kurzgesagt', 4.0)}
+SCENES = {
+    'peron': ('low-poly', 4.8),
+    'planet': ('kurzgesagt', 4.0),
+    'nenek': ('ps2', 4.4),
+    'rute': ('map-route', 4.0),
+    'kapten': ('stick-figure', None),
+}
+
+
+def prepare_stick(skill, path, work):
+    # Sisipkan adegan lokal setelah definisi pemeran dan set bawaan.
+    spec = json.loads(path.read_text(encoding='utf8'))
+    duration = float(spec['seconds'])
+    if not 3.8 <= duration <= 5:
+        raise ValueError('Durasi kapten harus 3,8–5 detik.')
+    words = []
+    for line, (a, b, text) in enumerate(spec['captions']):
+        if not 0 <= a < b <= duration or (words and a < words[-1]['e']):
+            raise ValueError('Waktu teks kapten tidak valid.')
+        words.append(dict(line=line, w=text, s=a, e=b))
+    shutil.copytree(skill / 'engine/template/web', work)
+    # Gunakan kanvas yang cocok untuk pembacaan tiap frame di Chromium tanpa GPU.
+    main = work / 'main.js'
+    main.write_text(main.read_text(encoding='utf8').replace(
+        "getContext('2d')", "getContext('2d', {willReadFrequently:true})"), encoding='utf8')
+    (work / 'words.js').write_text('const WORDS=' + json.dumps(words) + ';', encoding='utf8')
+    with (work / 'shots.js').open('a', encoding='utf8') as f:
+        f.write('\n' + path.with_suffix('.js').read_text(encoding='utf8'))
+        f.write(f'\nSHOTS[0].end={duration};\n')
+    return duration, "window.renderFrame(Math.round(t * 30))"
+
+
+def prepare(scene, work):
+    name, duration = SCENES[scene]
+    skill = ROOT / 'skills' / name
+    path = Path(__file__).with_name(scene + '.json')
+    if name == 'stick-figure':
+        return prepare_stick(skill, path, work)
+    builder = runpy.run_path(str(skill / 'build.py'))
+    spec = anim.load_spec(path, builder['DEFAULTS'])
+    builder['check'](spec)
+    three = name in ('low-poly', 'ps2', 'map-route')
+    anim.check_setup(three)
+    duration += spec.get('hold', 0)
+    anim.prepare(skill / 'template.html', spec, duration, work, three)
+    seek = ("window.dispatchEvent(new CustomEvent('hf-seek',{detail:{time:t}}))"
+            if three else "window.__timelines.main.seek(t, false)")
+    return duration, seek
 
 
 def render(args):
-    name, duration = SCENES[args.scene]
-    skill = ROOT / 'skills' / name
-    builder = runpy.run_path(str(skill / 'build.py'))
-    spec = anim.load_spec(Path(__file__).with_name(args.scene + '.json'), builder['DEFAULTS'])
-    builder['check'](spec)
-    three = name == 'low-poly'
-    anim.check_setup(three)
-    duration += spec.get('hold', 0)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / 'page'
-        anim.prepare(skill / 'template.html', spec, duration, work, three)
+        duration, seek = prepare(args.scene, work)
         index = work / 'index.html'
         # Hubungkan waktu absolut per frame ke masing-masing mesin.
-        seek = ("window.dispatchEvent(new CustomEvent('hf-seek',{detail:{time:t}}))"
-                if three else "window.__timelines.main.seek(t, false)")
         bridge = """<script>
 window.addEventListener('load', async () => {
+  if (window.renderFrame) await document.fonts.load('700 72px Poppins');
   await document.fonts.ready;
   window.setAnimationTime = t => { %s };
   window.isReady = true;

@@ -7,6 +7,7 @@ description: Buat animasi penjelasan bernarasi dengan figur garis, perubahan pos
 
 Tentukan siluet setiap aksi, lalu selaraskan gestur dengan kata yang diberi tekanan.
 
+Untuk contoh singkat tanpa suara, lihat [Cilukba, Kapten!](../../examples/gaya/kapten.js) dan [waktu teks](../../examples/gaya/kapten.json). Contoh ini memakai rig dan latar kapal bawaan. [Cara render ulang](../../examples/gaya/README.md)
 
 ```
 ┌──────────────────────┐

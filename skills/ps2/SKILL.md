@@ -7,6 +7,7 @@ description: Buat adegan 3D perkotaan bergaya gim konsol awal 2000-an dengan atm
 
 Tambahkan bangunan dan aktivitas pada ujung jalan yang tampak saat kamera berbelok.
 
+Lihat [Kejar Arisan](../../examples/gaya/nenek.json) untuk contoh pelat nomor, warna kendaraan, petunjuk tombol dan teks misi berbahasa Indonesia. [Cara render ulang](../../examples/gaya/README.md)
 
 ```
 ┌──────────────────────┐
