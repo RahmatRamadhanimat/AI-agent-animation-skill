@@ -1,5 +1,6 @@
 import {catalog} from './aset.mjs';
 import {profile} from './profil.mjs';
+import {ACCESSORY_IDS} from './aksesori.mjs';
 
 export const fps=24;
 export const actions=['diam','sapa','angguk','jalan','kaget'];
@@ -101,6 +102,15 @@ export function validate(p){
     if(o.type==='tokoh'){
       profile(o.actor);cast.add(o.id);
       check(o.actor.id===o.id&&cast.size<=8,'Maksimum 8 tokoh dengan ID profil yang sesuai');
+      if(o.accessories!==undefined){
+        check(Array.isArray(o.accessories)&&o.accessories.length<=8&&o.accessories.every(id=>ACCESSORY_IDS.includes(id)),'Aksesori karakter tidak valid');
+      }
+      if(o.accColor!==undefined){
+        check(typeof o.accColor==='string'&&/^#[0-9a-f]{6}$/i.test(o.accColor),'Warna aksesori tidak valid');
+      }
+      if(o.characterMeta!==undefined){
+        check(o.characterMeta&&typeof o.characterMeta==='object'&&!Array.isArray(o.characterMeta),'Metadata karakter tidak valid');
+      }
     }else check(!o.actor&&types.includes(o.type),'Model tidak tersedia');
     for(const k of o.keys){
       check([k.x,k.y,k.z].every(n=>num(n,-30,30))&&num(k.yaw,-360,360)&&

@@ -2,7 +2,7 @@
 <html lang="id">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rex Studio 3.1 · Professional Animation Studio</title>
+<title>Rex Studio 3.2 · Character Creator & Animation Studio</title>
 <link rel="icon" href="data:,">
 <style>/* CSS */</style>
 <script type="importmap">{}</script>
@@ -18,7 +18,7 @@
       <path fill="#4c1d95" d="M2 22l15 8 15-8v4l-15 8-15-8Z"/>
     </svg>
     <span>Rex Studio</span>
-    <small class="ver">3.1</small>
+    <small class="ver">3.2</small>
   </div>
   <div class="tools" role="toolbar" aria-label="Berkas dan riwayat">
     <button id="new" type="button" title="Proyek baru" data-i="file"></button>
@@ -153,6 +153,17 @@
 <dialog id="modal">
   <div class="section"><strong id="heading"></strong><button id="close" type="button" data-i="x" title="Tutup"></button></div>
   <div id="content"></div>
+</dialog>
+<dialog id="creator-modal" aria-label="Character Creator">
+  <div class="section">
+    <strong id="creator-title">Character Creator</strong>
+    <div class="tools">
+      <button id="creator-import" type="button" class="sm" title="Impor karakter JSON">Impor</button>
+      <button id="creator-export" type="button" class="sm" title="Ekspor karakter JSON">Ekspor</button>
+      <button id="creator-close" type="button" data-i="x" title="Tutup"></button>
+    </div>
+  </div>
+  <div id="creator-body"></div>
 </dialog>
 <div id="toast" role="status">Menyiapkan panggung 3D…</div>
 <input type="file" hidden id="picker">

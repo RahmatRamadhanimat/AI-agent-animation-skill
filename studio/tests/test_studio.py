@@ -219,6 +219,55 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors,[])
             b.close()
 
+    def test_v32_karakter(self):
+        from playwright.sync_api import sync_playwright
+        from qc_v24 import serve
+        with serve(self.path.parent) as base, sync_playwright() as pw:
+            b = pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                   args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p = b.new_page(viewport={'width':1440,'height':900})
+            errors = []
+            p.on('pageerror', lambda e: errors.append(str(e)[:200]))
+            p.goto(base+'/'+self.path.name)
+            p.wait_for_function('window.isReady===true', timeout=60000)
+
+            # 1. Perpustakaan memuat 7 preset bawaan termasuk Bagas, Raka, Dika, Emak, Kucing Oren
+            names = p.evaluate('studio.library().map(c=>c.name)')
+            for cast in ('Jalu','Nara','Bagas','Raka','Dika','Emak','Kucing Oren'):
+                self.assertIn(cast, names)
+
+            # 2. Spawn Kucing Oren & Bagas dari palet kiri
+            p.click('[data-left="assets"]')
+            kucing_idx = names.index('Kucing Oren')
+            p.click(f'[data-spawn-lib="{kucing_idx}"] .char-pick')
+            self.assertEqual(p.evaluate('studio.project().objects.at(-1).name'),'Kucing Oren')
+            self.assertEqual(p.evaluate('studio.project().objects.at(-1).accessories'),['kucing'])
+
+            # 3. Toggle aksesori cepat & ganti outfit alternatif di inspektor
+            p.click('[data-quick-acc="headphone"]')
+            self.assertIn('headphone', p.evaluate('studio.project().objects.at(-1).accessories'))
+            p.click('[data-quick-outfit="1"]')
+            self.assertEqual(p.evaluate('studio.project().objects.at(-1).actor.outfit.top'),'#facc15')
+
+            # 4. Buka Character Creator, ubah & simpan ke Perpustakaan (IndexedDB)
+            p.click('#open-creator')
+            p.wait_for_selector('#creator-canvas', timeout=10000)
+            p.click('[data-cc-tab="outfit"]')
+            p.click('[data-cc-acc="peci"]')
+            p.click('[data-cc-tab="meta"]')
+            p.fill('#cc-name', 'Oren Sultan')
+            p.dispatch_event('#cc-name', 'change')
+            p.click('#cc-save-lib')
+            p.wait_for_function('studio.library().some(c=>c.name==="Oren Sultan")', timeout=10000)
+            p.click('#creator-close')
+
+            # 5. Reload halaman & pastikan karakter kustom tetap tersimpan permanen
+            p.reload()
+            p.wait_for_function('window.isReady===true', timeout=60000)
+            p.wait_for_function('studio.library().some(c=>c.name==="Oren Sultan")', timeout=10000)
+            self.assertEqual(errors, [])
+            b.close()
+
 
 if __name__ == '__main__':
     unittest.main()

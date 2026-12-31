@@ -1,6 +1,12 @@
-# Rex Studio 3.1
+# Rex Studio 3.2
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
+
+## Pembaruan v3.2 — Character Creator & Library
+
+- **Character Creator 3D interaktif** dengan pratinjau *turntable* 360°, pilihan ekspresi, kustomisasi wajah (alis, bintik, kacamata), rambut (model, poni, ikatan, warna), pakaian (preset cepat + pakaian alternatif), profil suara, kepribadian, kebiasaan gerak, dan tombol **Acak**.
+- **10 aksesori 3D prosedural** (`topi`, `kupluk`, `peci`, `headphone`, `pita`, `kacamata-hitam`, `kumis`, `syal`, `tas`, dan `kucing` lengkap dengan telinga, kumis tipis & ekor).
+- **Perpustakaan Karakter permanen** berisi 7 preset siap pakai (**Jalu**, **Nara**, **Bagas**, **Raka**, **Dika**, **Emak**, **Kucing Oren**) + penyimpanan karakter kustom di IndexedDB lokal, riwayat revisi desain otomatis, dan ekspor/impor `.rexchar.json`.
 
 ## Pembaruan v3.1 — Professional Editor Update
 
@@ -11,7 +17,7 @@ Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin m
 - **Dukungan rasio vertikal & horizontal**: `16:9`, `9:16` (dengan panduan area aman Reels/Shorts), `1:1`, dan `4:5` untuk pratinjau maupun ekspor MP4 / `studio/backend/render.py`.
 - **Mode pratinjau `Kentang`** (`Rendah` / `Sedang` / `Tinggi`) agar ringan di perangkat berspesifikasi rendah; ekspor MP4 selalu memakai kualitas tinggi tanpa gizmo/grid.
 - **Autosave & pemulihan proyek** otomatis di IndexedDB lokal (dengan fallback `localStorage`), riwayat undo/redo 50 langkah, dan laporan **Periksa (QC)** dengan tombol lompat ke frame terkait.
-- **Kompatibel penuh dengan proyek v3.0 (`rex-1`)** dan tetap 100% lokal serta luring.
+- **Kompatibel penuh dengan proyek v3.0/v3.1 (`rex-1`)** dan tetap 100% lokal serta luring.
 
 ## Coba dalam satu adegan
 

@@ -9,6 +9,7 @@ import {models} from './model.mjs';
 import {kedai} from './kedai.mjs';
 import {poseAt,cameraAt,fps,current,dimensions} from './proyek.mjs';
 import {createGizmo} from './gizmo.mjs';
+import {attachAccessories} from './aksesori.mjs';
 
 function release(object){
   const resources=new Set();
@@ -115,11 +116,12 @@ export function stage(canvas){
         }
       }
     }
-    const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor])]));
+    const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.accessories||[],o.accColor||''])]));
     for(const [id,item] of actors)if(wanted.get(id)!==item.sig){release(item.root);actors.delete(id)}
     for(const o of p.objects){
       if(!actors.has(o.id)){
         const rig=o.type==='tokoh'?spawn(kit,ct,o.actor):null;
+        if(rig)attachAccessories(T,rig,o.accessories||[],o.accColor||'#ef4444',o.actor);
         const root=rig?rig.root:models(T,o.type);
         if(!rig)set.add(root);
         actors.set(o.id,{sig:wanted.get(o.id),root,rig,face:rig&&attachFace(rig)});
@@ -288,4 +290,71 @@ export function stage(canvas){
     setGrid,getGrid:()=>showGrid,
     gizmo,
   };
+}
+
+// Pratinjau 3D turntable ringan untuk Character Creator modal
+export function createCharPreview(canvas){
+  const r=new T.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true});
+  r.setSize(canvas.width||300,canvas.height||340,false);
+  r.toneMapping=T.ACESFilmicToneMapping;
+  r.toneMappingExposure=1.18;
+  r.shadowMap.enabled=false;
+  const scene=new T.Scene();
+  scene.background=new T.Color('#141726');
+  const set=new T.Group();set.rotation.x=-Math.PI/2;scene.add(set);
+
+  // Pedestal halus di bawah kaki karakter
+  const ped=new T.Mesh(
+    new T.CylinderGeometry(0.68,0.74,0.08,32),
+    new T.MeshStandardMaterial({color:'#23273d',roughness:0.75,metalness:0.15})
+  );
+  ped.rotation.x=Math.PI/2;ped.position.z=-0.04;set.add(ped);
+  const rimRing=new T.Mesh(
+    new T.TorusGeometry(0.7,0.012,8,48),
+    new T.MeshBasicMaterial({color:'#7c5cff'})
+  );
+  rimRing.position.z=0.002;set.add(rimRing);
+
+  const cam=new T.PerspectiveCamera(34,(canvas.width||300)/(canvas.height||340),0.05,40);
+  cam.position.set(0,1.02,2.75);cam.lookAt(0,0.76,0);
+
+  const keyL=new T.DirectionalLight(0xffe8d6,2.4);keyL.position.set(-2.2,3.5,3.0);
+  const rimL=new T.DirectionalLight(0x9b87ff,2.0);rimL.position.set(2.2,2.4,-2.5);
+  const fillL=new T.HemisphereLight(0xfffaff,0x33364f,1.65);
+  scene.add(keyL,rimL,fillL);
+
+  const after=[];
+  const kit=createAvatarKit({SET:set,FPS:fps,L:{glow:1},afterFrame:cb=>after.push(cb),
+    texture(cv,{repeat=false}={}){
+      const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;
+      if(repeat)t.wrapS=t.wrapT=T.RepeatWrapping;
+      return t;
+    }});
+
+  let sig='',rig=null,face=null;
+  function render(entry,yawDeg=0,mood='ramah',action='diam'){
+    const safeActor={...entry.actor,id:'preview-actor'};
+    const nextSig=JSON.stringify([safeActor,entry.accessories||[],entry.accColor||'']);
+    if(nextSig!==sig){
+      if(rig)release(rig.root);
+      sig=nextSig;
+      rig=spawn(kit,ct,safeActor);
+      attachAccessories(T,rig,entry.accessories||[],entry.accColor||'#ef4444',safeActor);
+      face=attachFace(rig);
+    }
+    const a=idle([0,0],T.MathUtils.degToRad(yawDeg));
+    pose(rig,0,a,{head:0,nod:0,waveR:action==='sapa'?wave(0.8,0,1.96):undefined});
+    const dist=Math.max(1.85,Math.min(3.8,2.75*Math.max(0.7,safeActor.scale)));
+    const mid=0.76*safeActor.scale;
+    cam.position.set(0,mid+0.24,dist);cam.lookAt(0,mid,0);
+    face(sampleFace({lines:[]},'preview-actor',0,{mood,look:0,blinks:[]}));
+    for(const fn of after)fn(0);
+    r.render(scene,cam);
+  }
+  function dispose(){
+    if(rig)release(rig.root);
+    release(ped);release(rimRing);
+    r.dispose();
+  }
+  return {render,dispose};
 }
