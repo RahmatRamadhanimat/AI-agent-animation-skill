@@ -2,13 +2,14 @@ import {catalog} from './aset.mjs';
 import {profile} from './profil.mjs';
 import {ACCESSORY_IDS} from './aksesori.mjs';
 import {ACTION_IDS} from './animasi.mjs';
+import {WORLD_SETS,EXTRA_PROP_IDS} from './dunia.mjs';
 
 export const fps=24;
 export const actions=ACTION_IDS;
 export const moods=['netral','ramah','penasaran','kaget','kesal','jahil','sedih'];
-export const types=catalog.filter(x=>!['pakaian','tokoh'].includes(x.group)).map(x=>x.id);
+export const types=[...catalog.filter(x=>!['pakaian','tokoh'].includes(x.group)).map(x=>x.id),...EXTRA_PROP_IDS];
 export const looks=['Sore','Cerah','Malam'];
-export const sets=['Kedai Sore','Lapangan','Kosong'];
+export const sets=WORLD_SETS;
 export const aspects={
   '16:9':{label:'16:9 Horizontal',short:'16:9',w:16,h:9,sizes:[512,768,1280,1920]},
   '9:16':{label:'9:16 Vertikal',short:'9:16',w:9,h:16,sizes:[360,540,720,1080]},
@@ -113,7 +114,10 @@ export function validate(p){
       if(o.characterMeta!==undefined){
         check(o.characterMeta&&typeof o.characterMeta==='object'&&!Array.isArray(o.characterMeta),'Metadata karakter tidak valid');
       }
-    }else check(!o.actor&&types.includes(o.type),'Model tidak tersedia');
+    }else{
+      check(!o.actor&&types.includes(o.type),'Model tidak tersedia');
+      if(o.paint!==undefined)check(typeof o.paint==='string'&&/^#[0-9a-f]{6}$/i.test(o.paint),'Warna cat objek tidak valid');
+    }
     for(const k of o.keys){
       check([k.x,k.y,k.z].every(n=>num(n,-30,30))&&num(k.yaw,-360,360)&&
         actions.includes(k.action)&&moods.includes(k.mood),'Pose tidak valid');

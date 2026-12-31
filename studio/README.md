@@ -1,6 +1,12 @@
-# Rex Studio 3.3
+# Rex Studio 3.4
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
+
+## Pembaruan v3.4 — World Builder
+
+- **7 lingkungan 3D siap pakai**: `Kedai Sore`, `Gang Melati`, `Jalan Raya`, `Taman Kota`, `Kamar Kos`, `Lapangan`, dan `Kosong`.
+- **10 properti ekstra Indonesia** (`sandal`, `gerobak`, `kursi-plastik`, `pagar`, `tiang`, `tempat-sampah`, `kasur`, `tv`, `jendela`, `pintu`) melengkapi 15 aset bangunan/kendaraan/furnitur bawaan (`warung`, `kos`, `angkot`, `skuter`, `meja`, `bangku`, dll.).
+- **4 Template Tata Dunia 1-klik** (`Warung & Sandal`, `Gang Sore`, `Taman Santai`, `Kamar Kos`) di tab **Aset**, lengkap dengan kustomisasi **Warna Cat** (`#paint`), **Taruh di lantai**, dan **Ratakan grid**.
 
 ## Pembaruan v3.3 — Animation Library & Smart Animation
 

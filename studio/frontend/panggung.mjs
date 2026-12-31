@@ -11,6 +11,7 @@ import {poseAt,cameraAt,fps,current,dimensions} from './proyek.mjs';
 import {createGizmo} from './gizmo.mjs';
 import {attachAccessories} from './aksesori.mjs';
 import {sampleAction,blendPoses,computeSmartLookAt,smartBlinkFrames} from './animasi.mjs';
+import {buildWorldSet,buildExtraProp,EXTRA_PROP_IDS} from './dunia.mjs';
 
 function release(object){
   const resources=new Set();
@@ -101,29 +102,15 @@ export function stage(canvas){
     if(name!==p.set){
       if(env)release(env);
       env=new T.Group();set.add(env);name=p.set;
-      if(name==='Kedai Sore')kedai(env);
-      else{
-        const ground=new T.Mesh(new T.BoxGeometry(48,38,.1),new T.MeshStandardMaterial({
-          color:name==='Lapangan'?'#51a89a':'#a3a8ba'}));
-        ground.position.z=-.05;ground.receiveShadow=true;env.add(ground);
-        if(name==='Lapangan'){
-          for(const x of [-7,-4,3,6]){
-            const tree=models(T,'pohon');tree.position.set(x,3.7,0);env.add(tree);
-          }
-          for(const y of [-3,2]){
-            const stripe=new T.Mesh(new T.BoxGeometry(13,.06,.004),new T.MeshBasicMaterial({color:'#fbf5cb'}));
-            stripe.position.y=y;env.add(stripe);
-          }
-        }
-      }
+      buildWorldSet(T,env,name,kedai,models);
     }
-    const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.accessories||[],o.accColor||''])]));
+    const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.accessories||[],o.accColor||'',o.paint||''])]));
     for(const [id,item] of actors)if(wanted.get(id)!==item.sig){release(item.root);actors.delete(id)}
     for(const o of p.objects){
       if(!actors.has(o.id)){
         const rig=o.type==='tokoh'?spawn(kit,ct,o.actor):null;
         if(rig)attachAccessories(T,rig,o.accessories||[],o.accColor||'#ef4444',o.actor);
-        const root=rig?rig.root:models(T,o.type);
+        const root=rig?rig.root:(EXTRA_PROP_IDS.includes(o.type)?buildExtraProp(T,o.type,o.paint):models(T,o.type,o.paint));
         if(!rig)set.add(root);
         actors.set(o.id,{sig:wanted.get(o.id),root,rig,face:rig&&attachFace(rig)});
       }

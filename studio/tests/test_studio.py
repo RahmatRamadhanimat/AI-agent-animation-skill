@@ -310,6 +310,46 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors, [])
             b.close()
 
+    def test_v34_world_builder(self):
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                   args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p = b.new_page(viewport={'width':1440,'height':900})
+            errors = []
+            p.on('pageerror', lambda e: errors.append(str(e)[:200]))
+            p.context.set_offline(True)
+            p.set_content(self.path.read_text(encoding='utf8'), timeout=90000)
+            p.wait_for_function('window.isReady===true', timeout=60000)
+
+            # 1. Terapkan Template Tata Dunia "Warung & Sandal"
+            p.click('[data-left="assets"]')
+            p.click('[data-world-tpl="warung-bagas"]')
+            self.assertEqual(p.evaluate('studio.project().set'), 'Gang Melati')
+            self.assertTrue(p.evaluate('studio.project().objects.some(o=>o.type==="sandal")'))
+            self.assertTrue(p.evaluate('studio.project().objects.some(o=>o.type==="warung")'))
+
+            # 2. Spawn properti ekstra "gerobak" dan ubah warna cat + taruh di lantai
+            p.click('[data-spawn-type="gerobak"]')
+            self.assertEqual(p.evaluate('studio.project().objects.at(-1).type'), 'gerobak')
+            p.fill('#paint', '#e11d48')
+            p.dispatch_event('#paint', 'change')
+            self.assertEqual(p.evaluate('studio.project().objects.at(-1).paint'), '#e11d48')
+            p.fill('#z', '0.5')
+            p.dispatch_event('#z', 'change')
+            p.click('#floor-snap')
+            self.assertEqual(p.evaluate('studio.project().objects.at(-1).keys[0].z'), 0)
+
+            # 3. Ganti lokasi ke Kamar Kos & pastikan render frame bersih
+            p.click('[data-tab="mix"]')
+            p.select_option('#set', 'Kamar Kos')
+            self.assertEqual(p.evaluate('studio.project().set'), 'Kamar Kos')
+            f = p.evaluate('studio.frame(0)')
+            self.assertGreater(len(f), 5000)
+
+            self.assertEqual(errors, [])
+            b.close()
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -5,6 +5,7 @@ import {saveAutosave,loadAutosave,clearAutosave,loadPrefs,savePrefs,formatTimeAg
 import {ACCESSORIES,OUTFIT_PRESETS} from './aksesori.mjs';
 import {BUILTIN_CHARACTERS,loadLibrary,saveCharacter,deleteCharacter,exportCharacterJson,parseCharacterJson,randomizeLook,charToObject} from './karakter.mjs';
 import {ANIMATION_LIBRARY,ANIMATION_CATEGORIES,getAnimMeta} from './animasi.mjs';
+import {WORLD_TEMPLATES,EXTRA_PROPS} from './dunia.mjs';
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],data=window.studioData;
 const icons={
@@ -318,14 +319,48 @@ function buildAssetPalette(){
       '<button type="button" class="char-edit" data-edit-lib="'+i+'" title="Buka '+esc(c.name)+' di Character Creator">'+icon('pen')+'</button>'+
     '</div>';
   }).join('');
+  const propLabel=t=>{
+    const extra=EXTRA_PROPS.find(e=>e.id===t);
+    return extra?extra.label:(t[0].toUpperCase()+t.slice(1));
+  };
   const propCards=types.map(t=>
-    '<button type="button" class="asset-card" draggable="true" data-spawn-type="'+t+'" title="Seret ke panggung atau klik untuk menambah '+t+'">'+icon('cube')+'<span>'+t[0].toUpperCase()+t.slice(1)+'</span></button>'
+    '<button type="button" class="asset-card" draggable="true" data-spawn-type="'+t+'" title="Seret ke panggung atau klik untuk menambah '+esc(propLabel(t))+'">'+icon('cube')+'<span>'+esc(propLabel(t))+'</span></button>'
+  ).join('');
+  const tplCards=WORLD_TEMPLATES.map(tp=>
+    '<button type="button" class="anim-card" data-world-tpl="'+tp.id+'">'+
+      '<span class="anim-card-top"><strong>'+esc(tp.name)+'</strong><small>'+esc(tp.set)+'</small></span>'+
+      '<p>'+esc(tp.desc)+'</p>'+
+    '</button>'
   ).join('');
   $('#asset-palette').innerHTML=
     '<p class="palette-hint">Seret karakter atau properti langsung ke panggung 3D, atau klik untuk menambah di pusat adegan.</p>'+
     '<button type="button" id="new-char-btn" class="char-new-btn">'+icon('plus')+'Buat Karakter Baru</button>'+
     group('Perpustakaan Karakter <span>'+charLibrary.length+'</span>')+charCards+
-    group('Properti & Set')+'<div class="asset-grid">'+propCards+'</div>';
+    group('Template Tata Dunia <span>'+WORLD_TEMPLATES.length+'</span>')+tplCards+
+    group('Properti, Bangunan & Kendaraan <span>'+types.length+'</span>')+'<div class="asset-grid">'+propCards+'</div>';
+
+  all('[data-world-tpl]').forEach(b=>b.onclick=()=>{
+    const tp=WORLD_TEMPLATES.find(x=>x.id===b.dataset.worldTpl);
+    if(!tp)return;
+    update(d=>{
+      d.set=tp.set;
+      d.look=tp.look;
+      // Pertahankan tokoh & dialog; ganti properti dengan tata dunia template
+      d.objects=d.objects.filter(o=>o.type==='tokoh');
+      for(const it of tp.items){
+        if(d.objects.length>=48)break;
+        d.objects.push({
+          id:id(),
+          name:it.name,
+          type:it.type,
+          visible:true,
+          keys:[key(0,it.x,it.y,it.z,it.yaw||0)],
+          ...(it.paint?{paint:it.paint}:{}),
+        });
+      }
+    });
+    toast('Tata dunia "'+tp.name+'" diterapkan.');
+  });
 
   const spawnAt=(kind,val,x=0,y=0)=>{
     const oid=id();
@@ -518,7 +553,15 @@ function inspect(){
         (o.characterMeta?.voiceProfile?.tone
           ? note('Suara: '+o.characterMeta.voiceProfile.tone+' ('+o.characterMeta.voiceProfile.style+')'+(o.characterMeta.personality?' · '+o.characterMeta.personality:''))
           : '')+
-        '</div>':'')+
+        '</div>'
+        :'<div class="card"><div class="card-title"><span>Tata Dunia & Warna</span><span>'+esc(o.type)+'</span></div>'+
+          field('paint','Warna cat',o.paint||'#0f766e','color')+
+          '<div class="kf-row">'+
+            '<button id="floor-snap" type="button">Taruh di lantai</button>'+
+            '<button id="grid-snap" type="button">Ratakan grid</button>'+
+          '</div>'+
+          note('Warna cat berlaku pada bangunan, kendaraan & properti ekstra.')+
+        '</div>')+
       button('remove','Hapus objek','trash','wide danger');
 
     for(const fld of ['x','y','z','yaw',...(a?['action','mood']:[])])on(fld,v=>changeKey(kv=>kv[fld]=v));
@@ -527,6 +570,11 @@ function inspect(){
     on('easing',v=>changeKey(kv=>kv.easing=v));
     const item=d=>d.objects.find(v=>v.id===o.id);
     on('name',v=>update(d=>item(d).name=v.trim()));
+    if(!a){
+      on('paint',v=>update(d=>item(d).paint=v));
+      click('floor-snap',()=>changeKey(kv=>{kv.z=0}));
+      click('grid-snap',()=>changeKey(kv=>{kv.x=Math.round(kv.x*2)/2;kv.y=Math.round(kv.y*2)/2}));
+    }
     if(a){
       for(const prop of ['top','pants','hair','skin','style','glasses','scale'])on(prop,v=>update(d=>{
         const actor=item(d).actor;
