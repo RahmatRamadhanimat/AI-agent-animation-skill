@@ -6,6 +6,8 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 *Cuplikan render [Es Batu Satu Aja](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v2.3.0/docs/es-v23.mp4) saat es batu mendarat di meja.* · [Kode adegan](examples/v23)
 
+[Animasi karakter](#contoh-animasi-karakter) · [14 gaya lain](#gaya-lain) · [Kode 17 contoh](examples/gaya)
+
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
 
 ## V3.0 · Rex Studio opsional
@@ -248,13 +250,31 @@ Tanpa nama skill, perintah `link` memilih seluruh koleksi. Alat membuat tautan s
 | Dialog Indonesia | [voicestudio](skills/voicestudio/SKILL.md) | Profil pemeran, uji ucapan dan arahan ekspresi |
 | Pemeriksaan akhir | [periksa-animasi](skills/periksa-animasi/SKILL.md) | Jumlah frame, durasi audio, lembar kontak dan audit batas dari data adegan |
 
-![Jalu terpental ke belakang saat bola yang ia lempar memantul ke wajahnya](docs/render-bola-balik.png)
+### Contoh animasi karakter
+
+Ketuk cuplikan untuk menonton video. Tiga contoh pertama memakai [kode galeri](examples/gaya). Bola Balik memakai proyek terpisah.
+
+| [Roblox](skills/roblox/SKILL.md) | [Flatink](skills/bang-animation-flatink/SKILL.md) |
+|:---:|:---:|
+| [![Anak bertopi kuning melompat di atas bangku kelas saat lantainya berubah menjadi lava](docs/gaya/lava.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/lava.mp4) | [![Kucing oren memiringkan payung merah untuk anak ayam di depan kedai saat hujan](docs/gaya/teduh.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/teduh.mp4) |
+| **Lantainya Jadi Lava!** · 4,4 detik | **Teduh Berdua** · 4,4 detik |
+
+[![Anak bertopi biru melompat saat kipas di kedai buah berputar kencang](docs/gaya/warung.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/warung.mp4)
+
+**Kipas Kedai Buah** · [Cartoon World](skills/cartoon-world/SKILL.md) · 5 detik · 1920 × 1080 · 25 fps
+
+[![Jalu terpental ke belakang saat bola yang ia lempar memantul ke wajahnya](docs/render-bola-balik.png)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v2.8.0/docs/bola-v28.mp4)
 
 *Cuplikan render [Bola Balik](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v2.8.0/docs/bola-v28.mp4) saat Jalu terkena bola pantul.* · [Kode gerak dan benturan](examples/v28)
 
 ### Gaya lain
 
 Ketuk gambar untuk menonton MP4 atau pilih nama gaya untuk membuka panduan skill. Setiap gambar diambil langsung dari video hasil render.
+
+| [Dan Koe](skills/dan-koe/SKILL.md) | [Anthropic](skills/anthropic/SKILL.md) | [Minimalistic Graphics](skills/minimalistic-graphics/SKILL.md) |
+|:---:|:---:|:---:|
+| [![Garis putih bercabang menjadi ratusan titik terang di atas latar hitam](docs/gaya/cabang.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/cabang.mp4) | [![Penjelajah melintasi permukaan Mars di bawah judul Lebih jauh](docs/gaya/ufuk.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/ufuk.mp4) | [![Bola hitam dikelilingi garis orbit setelah mencapai anak tangga kelima](docs/gaya/tangga.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/tangga.mp4) |
+| **Ratusan Jalan** · 4 detik | **Lebih Jauh** · 4,4 detik | **Selangkah Lagi** · 3,8 detik |
 
 | [Zach 3D Films](skills/zach-d-films/SKILL.md) | [Breakdown](skills/breakdown/SKILL.md) | [Vox](skills/vox/SKILL.md) |
 |:---:|:---:|:---:|
@@ -276,7 +296,7 @@ Ketuk gambar untuk menonton MP4 atau pilih nama gaya untuk membuka panduan skill
 | [![Seekor anjing menunggu di peron Shibuya saat salju turun](docs/gaya/peron.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/peron.mp4) | [![Tujuh planet berjajar di antara Bumi dan Bulan saat Bulan berada di titik terjauh](docs/gaya/planet.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/heads/main/docs/gaya/planet.mp4) |
 | **Masih Menunggu** · 4,8 detik | **Muatkah Tujuh Planet?** · 5 detik |
 
-[Kode dan cara render ulang 11 contoh](examples/gaya) · 1080 × 1920 · 30 fps · Tanpa audio
+[Kode dan cara render ulang 14 gaya di atas](examples/gaya) · 1080 × 1920 · 30 fps · Tanpa audio
 
 - **Dunia 3D** · [low-poly](skills/low-poly/SKILL.md) · [minecraft](skills/minecraft/SKILL.md) · [ps2](skills/ps2/SKILL.md) · [sims](skills/sims/SKILL.md) · [map-route](skills/map-route/SKILL.md)
 - **Penjelasan visual** · [breakdown](skills/breakdown/SKILL.md) · [kurzgesagt](skills/kurzgesagt/SKILL.md) · [vox](skills/vox/SKILL.md) · [stick-figure](skills/stick-figure/SKILL.md) · [zach-d-films](skills/zach-d-films/SKILL.md) dengan alias [zach-3d-films](skills/zach-3d-films/SKILL.md)

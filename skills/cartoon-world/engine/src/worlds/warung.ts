@@ -38,10 +38,53 @@ export function warung(): World {
     box(-4.2+j*.4,2.88,-.05,.4,.15,1.4,color).rotation.x=.18;
     box(-4.2+j*.4,2.66,.61,.4,.32,.09,color);
   }
-  for(let j=0;j<6;j++){
-    const x=-3.8+j*.49;
-    box(x,1.35,-.34,.34,.38,.37,j%2?"#ffc056":"#fff4dd");
-    box(x,1.58,-.34,.36,.08,.39,"#90553d");
+  // Huruf dilukis ke tekstur lokal. Buah dan rak mengikuti perspektif kamera.
+  function sign(text:string,x:number,y:number,z:number,w:number,h:number) {
+    const canvas = document.createElement("canvas");
+    canvas.width=1024; canvas.height=224;
+    const g=canvas.getContext("2d")!;
+    g.fillStyle="#8e2721"; g.fillRect(0,0,1024,224);
+    g.strokeStyle="#ffc668"; g.lineWidth=9; g.strokeRect(16,16,992,192);
+    g.fillStyle="#fff4ce"; g.font="900 144px sans-serif"; g.textAlign="center";
+    g.fillText(text,512,161,920);
+    const map=new T.CanvasTexture(canvas); map.colorSpace=T.SRGBColorSpace;
+    const board=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));
+    board.position.set(x,y,z); root.add(board);
+  }
+  sign("KEDAI BUAH",-2.26,.54,.153,2.62,.58);
+  for(let i=0;i<12;i++) box(-4.06+i*.375,.53,.065,.345,.93,.045,i%2?"#e49543":"#e9a44e");
+  for(const y of [.14,.94]) box(-2,y,.12,4.52,.09,.1,"#85452f");
+  function oval(x:number,y:number,z:number,rx:number,ry:number,rz:number,color:string){
+    const obj=new T.Mesh(new T.SphereGeometry(1,14,10),new T.MeshStandardMaterial({color}));
+    obj.scale.set(rx,ry,rz); obj.position.set(x,y,z); root.add(obj); return obj;
+  }
+  for(let j=0;j<3;j++){
+    const x=-3.53+j*.98;
+    box(x,1.22,-.29,.92,.12,.62,"#90452c");
+    for(const side of [-1,1])box(x,1.29,-.29+side*.31,.95,.15,.06,"#ffbd64");
+    for(let n=0;n<3;n++)for(let i=0;i<3-n;i++){
+      const u=x+(i-1+n*.5)*.272, v=1.39+n*.216;
+      oval(u,v,-.225,.146,.144,.15,["#a3c949","#ff8417","#ee3934"][j]);
+      if(n===2) oval(u+.052,v+.15,-.225,.095,.033,.04,"#418454").rotation.z=.48;
+    }
+  }
+  for(const x of [-4.24,.15,3.65]){
+    const z=x===.15?.6:.09;
+    box(x,.23,z,.48,.46,.49,"#aa4226"); box(x,.46,z,.55,.12,.54,"#ee8350");
+    for(let i=-3;i<=3;i++)oval(x+.08*i,.73+.13*Math.cos(i),z+.08*Math.sin(i),.105,.42,.1,
+      i%2?"#198677":"#72ad52").rotation.z=-i*.33;
+  }
+  // Umbul-umbul dan pohon di seberang jalan.
+  for(let i=0;i<16;i++){
+    const x=i*.65-4.6, y=3.27+.036*(x-1)**2;
+    box(x,y,-2,.67,.027,.03,"#533d3a").rotation.z=.072*(x-1);
+    const flag=new T.Mesh(new T.ConeGeometry(.26,.45,3),new T.MeshStandardMaterial({
+      color:["#e14133","#f5b135","#187e78","#fff5cd"][i%4]}));
+    flag.rotation.z=Math.PI; flag.position.set(x,y-.22,-2); root.add(flag);
+  }
+  for(const x of [-6,-3,2.6,5]){
+    box(x,1,-5,.22,2,.22,"#703d31");
+    for(let i=-1;i<2;i++)oval(x+i*.64,2.45-.5*Math.abs(i),-5,.84,1,.78,i?"#3d916b":"#95b54f");
   }
   const hero=new HeroRig(root);
   const fan=new T.Group();root.add(fan);fan.position.set(-.45,1.96,.1);
@@ -57,9 +100,9 @@ export function warung(): World {
     update(t,cam) {
       const spin=smooth((t-1)/1.5), hop=Math.max(0,1-((t-2.6)/.38)**2);
       fan.rotation.z=-(.2*t+spin*12*(t-1));
-      cam.position.set(2.05-.2*t,1.52+.04*t,6.3-.13*t);
-      cam.fov=37;cam.lookAt(-.6,1.49,0);cam.updateProjectionMatrix();
-      hero.update(new T.Vector3(1.24+.22*spin,hop*.35,.6),cam,String(Math.round(t*25)),p=>{
+      cam.position.set(2.05-.2*t,1.52+.04*t,6.65-.105*t);
+      cam.fov=40;cam.lookAt(-.81,1.52,0);cam.updateProjectionMatrix();
+      hero.update(new T.Vector3(1.24+.22*spin,hop*.35-.046,.6),cam,String(Math.round(t*25)),p=>{
         const coat="#fbad20",shoe="#18344d";
         for(const d of [-1,1]){
           p.line([[300+d*65,692],[302+d*108,917]],shoe,72);
@@ -67,11 +110,18 @@ export function warung(): World {
           p.line([[300+d*100,514],[300+d*210,695-340*hop]],coat,68);
         }
         p.poly([[177,442],[423,442],[438,734],[162,734]],coat);
+        p.line([[190,601],[413,601]],"#fff2c8",48);
         p.ell(300,305,194,175,"#ffe0ac");
         p.ell(300,165,197,94,shoe); p.ell(219,189,160,38,"#de4639");
         for(const d of [-1,1]) p.ell(252+d*71,307,18+10*hop,28+15*hop,shoe,0);
+        for(const d of [-1,1]) {
+          p.ell(256+d*115,367,27,13,"#fc9b77",0);
+          p.ell(245+d*71,299,6,7,"#fffaf2",0);
+        }
         p.ell(240,392,30,8+24*spin,shoe,0);
       },1.13);
+      hero.blob.position.y=.016;
+      hero.blob.scale.setScalar(1-.28*hop);
       return {focus,cInf:.003};
     }};
 }

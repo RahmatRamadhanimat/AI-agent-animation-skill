@@ -7,6 +7,7 @@ description: Animasikan satu ide abstrak menjadi rangkaian garis dan titik monok
 
 Gunakan satu bentuk dominan per gagasan. Sisakan jeda saat bentuk baru selesai digambar.
 
+Contoh render [Ratusan Jalan](../../docs/gaya/cabang.mp4). Pilih `"mobile": true` agar teks dan cabang terbaca di ponsel. Lihat [kode dan cara render ulang](../../examples/gaya/README.md).
 
 ```
 ┌──────────────────────┐

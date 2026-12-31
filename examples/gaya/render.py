@@ -13,6 +13,12 @@ sys.path.insert(0, str(ROOT / 'kit'))
 import anim
 
 SCENES = {
+    'warung': ('cartoon-world', 5),
+    'teduh': ('bang-animation-flatink', None),
+    'lava': ('roblox', 4.4),
+    'cabang': ('dan-koe', 1.43),
+    'ufuk': ('anthropic', 4.4),
+    'tangga': ('minimalistic-graphics', 1.6),
     'pantul': ('zach-d-films', None),
     'ponsel': ('breakdown', 4.2),
     'tibet': ('vox', 4.4),
@@ -25,6 +31,23 @@ SCENES = {
     'rute': ('map-route', 4.0),
     'kapten': ('stick-figure', None),
 }
+
+
+def prepare_flatink(path, work):
+    spec = json.loads(path.read_text(encoding='utf8'))
+    duration = float(spec['seconds'])
+    for key in ('arrival', 'share'):
+        start, end = spec[key]
+        if not 0 <= start < end <= duration:
+            raise ValueError(f'Periksa waktu gerak {key} di teduh.json.')
+    work.mkdir(parents=True)
+    shutil.copyfile(path.with_suffix('.js'), work / 'teduh.js')
+    html = """<!doctype html><html lang="id"><meta charset="utf-8">
+<style>body{margin:0}canvas{display:block}</style><body>
+<canvas width="1080" height="1920"></canvas>
+<script>const cue=%s;</script><script src="teduh.js"></script></body></html>"""
+    (work / 'index.html').write_text(html % json.dumps(spec), encoding='utf8')
+    return duration, 'window.draw(t)'
 
 
 def prepare_stick(skill, path, work):
@@ -89,6 +112,20 @@ def prepare(scene, work):
     name, duration = SCENES[scene]
     skill = ROOT / 'skills' / name
     path = Path(__file__).with_name(scene + '.json')
+    if name == 'cartoon-world':
+        work.mkdir(parents=True)
+        engine = skill / 'engine'
+        if not (engine / 'node_modules/esbuild').is_dir():
+            raise RuntimeError(f'Jalankan npm ci di {engine} lebih dahulu.')
+        subprocess.run(['node', '-e', """require('esbuild').buildSync({
+            entryPoints:['src/gallery.ts'], bundle:true, minify:true, outfile:process.argv[1]
+        })""", str(work / 'cartoon.js')], cwd=engine, check=True)
+        (work / 'index.html').write_text(
+            '<!doctype html><html lang="id"><meta charset="utf-8"><body style="margin:0">'
+            '<script src="cartoon.js"></script></body></html>', encoding='utf8')
+        return duration, 'window.draw(t)'
+    if name == 'bang-animation-flatink':
+        return prepare_flatink(path, work)
     if name == 'zach-d-films':
         return prepare_zach(skill, path, work)
     if name == 'stick-figure':
@@ -96,12 +133,15 @@ def prepare(scene, work):
     builder = runpy.run_path(str(skill / 'build.py'))
     spec = anim.load_spec(path, builder['DEFAULTS'])
     builder['check'](spec)
-    three = name in ('low-poly', 'ps2', 'map-route', 'minecraft', 'sims', 'breakdown', 'vox')
+    three = name in ('low-poly', 'ps2', 'map-route', 'minecraft', 'sims', 'breakdown', 'vox', 'roblox')
     anim.check_setup(three)
+    # Dua animasi garis selesai sesuai jumlah percabangan atau anak tangga.
+    if name in ('dan-koe', 'minimalistic-graphics'):
+        duration += builder['payoff'](spec)
     duration += spec.get('hold', 0)
     anim.prepare(skill / 'template.html', spec, duration, work, three)
     seek = ("window.dispatchEvent(new CustomEvent('hf-seek',{detail:{time:t}}))"
-            if three else "window.__timelines.main.seek(t, false)")
+            if three or name == 'anthropic' else "window.__timelines.main.seek(t, false)")
     return duration, seek
 
 
@@ -122,14 +162,15 @@ window.addEventListener('load', async () => {
 });
 </script>""" % seek
         index.write_text(index.read_text(encoding='utf8').replace('</body>', bridge + '</body>'), encoding='utf8')
+        size, fps = ('1920x1080', 25) if args.scene == 'warung' else ('1080x1920', anim.FPS)
         cmd = [sys.executable, ROOT / 'skills/produksi-animasi/scripts/render.py',
-               work, '--out', args.out, '--fps', str(anim.FPS)]
+               work, '--out', args.out, '--fps', str(fps), '--size', size]
         if args.browser:
             cmd += ['--browser', args.browser]
         if args.preview:
             cmd += ['--preview', *map(str, args.preview)]
         else:
-            cmd += ['--frames', str(round(duration * anim.FPS))]
+            cmd += ['--frames', str(round(duration * fps))]
         subprocess.run(cmd, check=True)
 
 

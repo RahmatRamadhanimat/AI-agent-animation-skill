@@ -35,6 +35,7 @@ svg{position:absolute;left:0;top:0}
 <script>
 (function () {
 const SPEC = __SPEC__;
+
 const NS = 'http://www.w3.org/2000/svg';
 const gsap = window.gsap;
 const tl = gsap.timeline({ paused: true });
@@ -42,15 +43,25 @@ if (SPEC.light) document.documentElement.classList.add('light');
 const lines = SPEC.lines.length ? SPEC.lines : [''];
 document.getElementById('c1').textContent = lines[0];
 document.getElementById('c2').textContent = lines[1] || lines[0];
+if (SPEC.mobile) {
+  for (const cap of document.querySelectorAll('.cap')) {
+    cap.style.fontSize = '64px';
+    cap.style.width = 'max-content';
+    cap.style.left = '50%';
+    cap.style.whiteSpace = 'nowrap';
+    cap.style.transform = 'translateX(-50%) scale(' + Math.min(1, 850 / Math.max(cap.scrollWidth, 1)) + ')';
+  }
+}
 // N outlined steps between x 137 and 853, rising from y 1240 to 520
-const N = SPEC.steps, LX = 137, RX = 853;
+const N = SPEC.steps, LX = 137, RX = SPEC.mobile ? 790 : 853;
 const BW = Math.min(116, (RX - LX) / N * .77);
 const pitch = (RX - LX - BW) / (N - 1);
 const BX = [...Array(N)].map((_, k) => LX + BW / 2 + k * pitch);
-const TOP = [...Array(N)].map((_, k) => 1240 - k * (720 / (N - 1)));
+const TOP = [...Array(N)].map((_, k) => 1240 - k * ((SPEC.mobile ? 580 : 720) / (N - 1)));
 const R = 31;
 const OX = BX[N - 1], OY = TOP[N - 1] - R;                // the payoff happens on top of the last step
 const bars = document.getElementById('bars');
+if (SPEC.mobile) bars.setAttribute('stroke-width', '4');
 BX.forEach((x, k) => {
   const r = document.createElementNS(NS, 'rect');
   r.id = 'b' + k; r.setAttribute('x', (x - BW / 2).toFixed(1)); r.setAttribute('y', 1960);
@@ -97,10 +108,10 @@ tl.fromTo('#pulse', { x: OX, y: OY, opacity: .9, scale: 1 }, { opacity: 0, scale
 tl.to('#omc', { attr: { 'stroke-dashoffset': 0 }, duration: .55, ease: 'power2.inOut' }, TP + .05);
 tl.to('#emc', { attr: { 'stroke-dashoffset': 0 }, duration: .6, ease: 'power2.inOut' }, TP + .18);
 tl.fromTo('#orbit', { rotation: 0, svgOrigin: `${OX} ${OY}` }, { rotation: 40, svgOrigin: `${OX} ${OY}`, duration: 1.6, ease: 'none' }, TP);
-tl.to('#bars', { opacity: .32, duration: .5, ease: 'power2.out' }, TP + .1);
+tl.to('#bars', { opacity: SPEC.mobile ? .54 : .32, duration: .5, ease: 'power2.out' }, TP + .1);
 for (let i = 0; i < 22; i++) {
   const a = i / 22 * Math.PI * 2 + (i % 2) * .12;
-  const d = 190 + (i % 4) * 34;
+  const d = SPEC.mobile ? 152 + (i % 4) * 23 : 190 + (i % 4) * 34;
   tl.fromTo('#sp' + i, { x: 0, y: 0, opacity: 0 }, { x: Math.cos(a) * d, y: Math.sin(a) * d, opacity: 1, duration: .5, ease: 'power3.out' }, TP + .05);
   tl.to('#sp' + i, { opacity: i % 3 ? .35 : .8, duration: .5, ease: 'power1.out' }, TP + .55);
 }

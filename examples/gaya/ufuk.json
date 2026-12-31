@@ -1,0 +1,6 @@
+{
+  "compact": true,
+  "title": "Lebih jauh",
+  "worlds": ["savanna", "steppe", "sea", "dune", "ice", "orbit", "moon", "mars"],
+  "grain": 0.65
+}

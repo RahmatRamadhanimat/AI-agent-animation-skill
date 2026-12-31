@@ -855,7 +855,13 @@ const UPS = LV.slice(0, -1).map((l) => target(l.w, l.h));
 // shoot({world, t, x, frame, draw(g, t), lift, lean}): films one frame of one world
 function shoot({ world: name, t, x, frame, lift = 0 }) {
   const b = world(name), w = b.w, tr = TRAVELLERS[w.traveller];
-  if (w.live) { const n = w.live === true ? 8 : w.live; expose(b, t, n); } else if (b.done < 0) { expose(b, 0, 28); b.done = 1; }
+  if (w.live) {
+    const n = w.live === true ? 8 : w.live;
+    expose(b, t, SPEC.compact ? Math.min(2, n) : n);
+  } else if (b.done < 0) {
+    expose(b, 0, SPEC.compact ? 4 : 28);
+    b.done = 1;
+  }
   const up = lift + (tr.lift ? tr.lift(t) : 0);
   tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, trCanvas.width, trCanvas.height);
   tg.setTransform(TRS, 0, 0, TRS, TRX * TRS, TRY * TRS); tg.lineJoin = tg.lineCap = 'round';

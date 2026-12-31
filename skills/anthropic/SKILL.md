@@ -7,6 +7,7 @@ description: Buat animasi minimal dengan garis horizon terkunci, satu lanskap da
 
 Gunakan perubahan cahaya untuk menandai waktu. Periksa horizon pada awal dan akhir gerak.
 
+Contoh render [Lebih Jauh](../../docs/gaya/ufuk.mp4). Gunakan `"compact": true` untuk mengurangi jumlah sampel WebGL. Lihat [kode dan cara render ulang](../../examples/gaya/README.md).
 
 ```
 ┌──────────────────────┐

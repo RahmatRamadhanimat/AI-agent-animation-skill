@@ -1,9 +1,15 @@
 # Galeri gaya animasi
 
-Sebelas contoh memakai template skill di repositori dan teks berbahasa Indonesia. Video vertikal berukuran 1080 × 1920, 30 fps, tanpa audio. Setiap gambar di galeri diambil dari satu frame MP4.
+Galeri ini berisi 17 klip tanpa audio. Enam belas klip vertikal memakai resolusi 1080 × 1920 pada 30 fps. Kipas Kedai Buah memakai format horizontal 1920 × 1080 pada 25 fps. Setiap gambar di README diambil langsung dari MP4 yang ditautkan.
 
 | Adegan | Cara kerja | Bahan |
 |---|---|---|
+| [Ratusan Jalan](../../docs/gaya/cabang.mp4) | Satu garis bercabang sembilan tingkat. Baris kedua muncul ketika 256 ujungnya menyala. | [Spesifikasi](cabang.json) · [Template Dan Koe](../../skills/dan-koe/template.html) |
+| [Lebih Jauh](../../docs/gaya/ufuk.mp4) | Garis cakrawala tetap di tempat saat pelari, penunggang kuda, kapal dan penjelajah lain bergantian melintasi delapan dunia. | [Spesifikasi](ufuk.json) · [Template Anthropic](../../skills/anthropic/template.html) |
+| [Selangkah Lagi](../../docs/gaya/tangga.mp4) | Bola melompat naik. Lingkaran terbuka saat bola mencapai puncak tangga. | [Spesifikasi](tangga.json) · [Template Minimalistic Graphics](../../skills/minimalistic-graphics/template.html) |
+| [Lantainya Jadi Lava!](../../docs/gaya/lava.mp4) | Tokoh melompat dari bangku ke meja. Papan di belakangnya bertuliskan larangan melompat. | [Spesifikasi](lava.json) · [Template Roblox](../../skills/roblox/template.html) |
+| [Teduh Berdua](../../docs/gaya/teduh.mp4) | Anak ayam berlari mendekat. Kucing bergeser dan memiringkan payung. Kamera perlahan mendekat. | [Waktu gerak](teduh.json) · [Gambar dan animasi Canvas 2D](teduh.js) |
+| [Kipas Kedai Buah](../../docs/gaya/warung.mp4) | Saat kipas berputar makin cepat, tokoh dua dimensi melompat di depan kios tiga dimensi. | [Panggung dan tokoh](../../skills/cartoon-world/engine/src/worlds/warung.ts) · [Renderer galeri](../../skills/cartoon-world/engine/src/gallery.ts) |
 | [Bola vs Zirah](../../docs/gaya/pantul.mp4) | Kamera berputar ke samping saat bola memipih, lalu mengikuti pantulannya ke arah lensa. | [Waktu teks](pantul.json) · [Adegan](pantul.js) · [Model tokoh](../../skills/zach-d-films/engine/src/human.js) |
 | [Enam Komponen](../../docs/gaya/ponsel.mp4) | Ponsel bergeser untuk memberi ruang bagi enam label. Garis penunjuk mengikuti komponen yang bergerak. | [Spesifikasi](ponsel.json) · [Template Breakdown](../../skills/breakdown/template.html) |
 | [Setinggi Apa Dataran Tibet?](../../docs/gaya/tibet.mp4) | Kamera mengikuti pesawat kertas. Pegunungan terlipat ke atas dan spidol menyorot kata Tibet. | [Spesifikasi](tibet.json) · [Template Vox](../../skills/vox/template.html) |
@@ -24,6 +30,11 @@ Siapkan Python 3.10+, Node.js, FFmpeg dan ffprobe. Jalankan perintah berikut dar
 bash kit/setup.sh
 python -m pip install playwright
 python -m playwright install chromium
+python examples/gaya/render.py cabang --out output/cabang.mp4
+python examples/gaya/render.py ufuk --out output/ufuk.mp4
+python examples/gaya/render.py tangga --out output/tangga.mp4
+python examples/gaya/render.py lava --out output/lava.mp4
+python examples/gaya/render.py teduh --out output/teduh.mp4
 python examples/gaya/render.py pantul --out output/pantul.mp4
 python examples/gaya/render.py ponsel --out output/ponsel.mp4
 python examples/gaya/render.py tibet --out output/tibet.mp4
@@ -42,6 +53,11 @@ Untuk memakai instalasi Chromium sendiri, tambahkan `--browser /lokasi/chromium`
 Untuk memeriksa pose dan teks sebelum render lengkap, gunakan nomor frame mulai dari nol.
 
 ```bash
+python examples/gaya/render.py cabang --preview 13 48 83 97 --out output/cek-cabang
+python examples/gaya/render.py ufuk --preview 9 27 45 57 65 72 79 96 --out output/cek-ufuk
+python examples/gaya/render.py tangga --preview 7 49 86 103 --out output/cek-tangga
+python examples/gaya/render.py lava --preview 13 48 66 78 93 117 --out output/cek-lava
+python examples/gaya/render.py teduh --preview 6 39 63 93 --out output/cek-teduh
 python examples/gaya/render.py pantul --preview 8 38 58 73 101 125 --out output/cek-pantul
 python examples/gaya/render.py ponsel --preview 12 44 76 114 --out output/cek-ponsel
 python examples/gaya/render.py tibet --preview 18 51 69 78 96 120 --out output/cek-tibet
@@ -55,7 +71,25 @@ python examples/gaya/render.py peron --preview 18 52 98 120 --out output/cek-per
 python examples/gaya/render.py planet --preview 24 52 90 118 --out output/cek-planet
 ```
 
+## Render horizontal Cartoon World
+
+Jalankan dari akar repositori setelah menyiapkan Playwright dan FFmpeg. Pasang dependensi mesin Cartoon World sekali saja. Perintah berikut memakai esbuild untuk mengemas adegan Three.js lokal. Kamera dan geraknya sama dengan komposisi [warung](../../skills/cartoon-world/engine/src/worlds/warung.ts) di Remotion. Versi galeri menggambar garis tepi pada balok secara langsung agar lebih ringan. Untuk efek kedalaman bidang dan cahaya tambahan, gunakan [jalur Remotion](../../skills/cartoon-world/SKILL.md).
+
+```bash
+npm ci --prefix skills/cartoon-world/engine
+npm run check --prefix skills/cartoon-world/engine
+python examples/gaya/render.py warung --preview 2 65 118 --out output/cek-warung
+python examples/gaya/render.py warung --out output/warung.mp4
+```
+
+Untuk membandingkan posisi tokoh pada enam waktu, jalankan `python kit/anim.py sheet output/warung.mp4 output/warung-sheet.jpg 6`. Lembar pratinjau mengikuti rasio video. Garis bantu merah hanya muncul pada klip 9:16.
+
 ## Bereksperimen
+
+- Di [cabang.json](cabang.json), atur kedalaman lewat `depth` dan pola lewat `seed`. Di [tangga.json](tangga.json), atur `steps`. Kedua contoh memakai `"mobile": true` untuk mempertebal garis dan memperbesar teks. Durasi mengikuti jumlah tahap.
+- Di [ufuk.json](ufuk.json), pertahankan nama dunia dalam bahasa Inggris saat mengubah urutannya. Judul muncul di dunia terakhir. Opsi `compact` mengurangi jumlah sampel pencahayaan menjadi dua untuk latar bergerak dan empat untuk latar diam. Renderer memerlukan WebGL 2.
+- Di [lava.json](lava.json), atur tiga bagian teks di `lines`, dua baris papan tulis di `board`, serta warna jaket dan topi di `hoodie` dan `beanie`.
+- Di [teduh.json](teduh.json), sesuaikan waktu datangnya anak ayam di `arrival` dan gerak payung di `share`. Keduanya berisi waktu mulai dan selesai dalam detik. `blink` menentukan kapan kucing berkedip dan `push` mengatur seberapa jauh kamera mendekat.
 
 - Di [pantul.json](pantul.json), atur waktu teks dalam detik. Pada [adegan bola](pantul.js), ubah nilai `hit` untuk menggeser waktu benturan. Gerak lambat memperjelas perubahan bentuk bola. Lingkaran merah menandai titik sentuh secara ilustratif.
 - Di [ponsel.json](ponsel.json), isi enam pasang nama dan fungsi komponen dari depan ke belakang. Gunakan `"mobile": true` untuk memperbesar huruf dan menggeser kamera saat label muncul. Ponsel ini model skematis.
@@ -95,6 +129,12 @@ Array.from({length: 8}, (_, i) => waktu.filter(t => t <= i * 4 / 10).length)
 Semua cuplikan mempertahankan rasio asli video. Nomor frame dimulai dari nol. Perintah ini mengecilkan ukuran berkas tanpa memangkas gambar.
 
 ```bash
+ffmpeg -i output/cabang.mp4 -vf "select=eq(n\,83),scale=720:1280:flags=lanczos" -frames:v 1 -q:v 2 output/cabang.jpg
+ffmpeg -i output/ufuk.mp4 -vf "select=eq(n\,96),scale=720:1280:flags=lanczos" -frames:v 1 -q:v 2 output/ufuk.jpg
+ffmpeg -i output/tangga.mp4 -vf "select=eq(n\,86),scale=720:1280:flags=lanczos" -frames:v 1 -q:v 2 output/tangga.jpg
+ffmpeg -i output/lava.mp4 -vf "select=eq(n\,78),scale=720:1280:flags=lanczos" -frames:v 1 -q:v 2 output/lava.jpg
+ffmpeg -i output/teduh.mp4 -vf "select=eq(n\,93),scale=720:1280:flags=lanczos" -frames:v 1 -q:v 2 output/teduh.jpg
+ffmpeg -i output/warung.mp4 -vf "select=eq(n\,65),scale=1280:720:flags=lanczos" -frames:v 1 -q:v 2 output/warung.jpg
 ffmpeg -i output/pantul.mp4 -vf "select=eq(n\,58),scale=720:1280:flags=lanczos" -frames:v 1 -q:v 2 output/pantul.jpg
 ffmpeg -i output/ponsel.mp4 -vf "select=eq(n\,114),scale=720:1280:flags=lanczos" -frames:v 1 -q:v 2 output/ponsel.jpg
 ffmpeg -i output/tibet.mp4 -vf "select=eq(n\,120),scale=720:1280:flags=lanczos" -frames:v 1 -q:v 2 output/tibet.jpg

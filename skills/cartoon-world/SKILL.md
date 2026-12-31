@@ -6,6 +6,8 @@ description: Bangun animasi horizontal dengan karakter ilustrasi 2D yang hidup d
 
 Mulai dari `engine/src/worlds/warung.ts`. Komposisi `warung` adalah contoh lokal 5 detik, 1920×1080, 25 fps. Panggung terdiri dari trotoar, deretan toko, kios dan kipas. Tokoh digambar di kanvas dan mengikuti sudut kamera melalui HeroRig.
 
+Contoh render [Kipas Kedai Buah](../../docs/gaya/warung.mp4). Versi galeri merender kios langsung dengan Three.js. Lihat [kode dan cara render ulang](../../examples/gaya/README.md).
+
 Di folder `engine` jalankan:
 
 ```bash

@@ -5,7 +5,7 @@ A builder fills a skill's template.html with its spec and renders it with HyperF
     anim.build(template, defaults, duration=lambda spec: 4.0, three=False)
 
 From the command line:
-    python3 kit/anim.py sheet <video.mp4> <out.jpg> [n]     # contact sheet; the red frame is Instagram's safe area
+    python3 kit/anim.py sheet <video.mp4> <out.jpg> [n]     # contact sheet; red guide for vertical 9:16 video
     python3 kit/anim.py still <video.mp4> <t> <out.jpg>     # one frame
 """
 import json
@@ -107,13 +107,21 @@ def snapshots(work, times, out_dir):
 
 
 def sheet(video, out, n=6):
-    """contact sheet of a finished video; the red frame is the part Instagram leaves uncovered"""
-    tw, th = 270, 480
-    k = tw / W
-    draw = (f'drawbox=x={SAFE_SIDE * k:.0f}:y={SAFE_TOP * k:.0f}:w={(W - 2 * SAFE_SIDE) * k:.0f}:'
-            f'h={(SAFE_BOTTOM - SAFE_TOP) * k:.0f}:color=red@0.8:t=2')
-    rate = n / duration(video)
-    run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-vf', f'fps={rate:.5f},scale={tw}:{th},{draw},tile={n}x1',
+    """Pertahankan rasio video. Garis merah hanya untuk klip vertikal 9:16."""
+    info = run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+                'stream=width,height:format=duration', '-of', 'json', video],
+               capture_output=True, text=True)
+    meta = json.loads(info.stdout)
+    stream = meta['streams'][0]
+    w, h = stream['width'], stream['height']
+    rate = n / float(meta['format']['duration'])
+    filters = [f'fps={rate:.5f}', 'scale=480:-2' if w > h else 'scale=-2:480']
+    if w * H == h * W:
+        k = 480 / H
+        filters.append(f'drawbox=x={SAFE_SIDE*k:.0f}:y={SAFE_TOP*k:.0f}:w={(W-2*SAFE_SIDE)*k:.0f}:'
+                       f'h={(SAFE_BOTTOM-SAFE_TOP)*k:.0f}:color=red@0.8:t=2')
+    filters.append(f'tile={n}x1')
+    run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-vf', ','.join(filters),
          '-frames:v', '1', out])
 
 

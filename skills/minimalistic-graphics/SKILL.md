@@ -7,6 +7,7 @@ description: Buat animasi garis tipis, tangga dan titik untuk menjelaskan ide se
 
 Uji garis tipis setelah kompresi dan periksa kontras di layar ponsel.
 
+Contoh render [Selangkah Lagi](../../docs/gaya/tangga.mp4). Gunakan `"mobile": true` untuk memperbesar teks dan menjauhkan kilau dari judul. Lihat [kode dan cara render ulang](../../examples/gaya/README.md).
 
 ```
 ┌──────────────────────┐

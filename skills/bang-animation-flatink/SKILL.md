@@ -11,6 +11,8 @@ metadata:
 
 Gunakan folder SKILL.md ini sebagai `<skill>`. Simpan hasil kerja di folder proyek terpisah. Baca [panduan produksi](../produksi-animasi/SKILL.md) untuk kontinuitas dan [pemeriksaan](../periksa-animasi/SKILL.md) sebelum ekspor. Untuk produksi murni berbasis kode, gunakan lembar adegan dan pravisualisasi lokal. Lewati pembuatan gambar atau video melalui layanan luar jika tidak diminta.
 
+Contoh render [Teduh Berdua](../../docs/gaya/teduh.mp4). Periksa posisi tangan dan pegangan payung saat kemiringannya berubah. Lihat [kode dan cara render ulang](../../examples/gaya/README.md).
+
 # Bang Animation Flatink — flat hand-inked 2D shorts driven by a 3D clay previs
 
 **v1.8.1 · by [Bang Tutorial](https://youtube.com/bangtutorial) · MIT.** What changed in each version: [riwayat perubahan](https://github.com/bangtutorial/bang-animation-flatink/blob/5a9a1b34c81afee5796bce37d94e7633271f3a6c/CHANGELOG.md).
