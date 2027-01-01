@@ -53,7 +53,15 @@ function gaze(p,k,o,target,f,poseAt){
 export function actingAt(p,track,o,f,poseAt){
   const c=o.acting;
   if(!c||!o.visible||f>o.physics?.start)return null;
-  const k=poseAt(o,f),partner=p.objects.find(v=>v.id===c.partner&&v.visible);
+  const k=poseAt(o,f);
+  let partner=p.objects.find(v=>v.id===c.partner&&v.visible);
+  // Tokoh yang sama bisa berbicara dengan orang berbeda di lokasi berikutnya.
+  // Biarkan pilihan Sendiri dan sasaran isyarat manual tetap berlaku.
+  if(p.board&&c.partner&&!partner){
+    const others=p.objects.filter(v=>v.actor&&v.visible&&v.id!==o.id);
+    if(others.length===1)partner=others[0];
+  }
+  const listener=partner?.id??c.partner;
   const lines=[],beats=[];
   for(const l of track.lines){
     if(l.role===o.id){
@@ -69,7 +77,7 @@ export function actingAt(p,track,o,f,poseAt){
   const ramp=Math.min(5,len*.33);
   const envelope=lag=>b?smooth((age+1-lag)/ramp)*smooth((len-age)/ramp):0;
   const eyes=envelope(0),head=envelope(Math.min(2,len*.14));
-  const base=gaze(p,k,o,c.partner,f,poseAt);
+  const base=gaze(p,k,o,listener,f,poseAt);
   const target=b?gaze(p,k,o,b.target,f,poseAt):base;
   const side=Math.sign(base[0])||Math.sign(k.yaw)||1;
   const manual=b?.gesture;
@@ -113,7 +121,7 @@ export function actingAt(p,track,o,f,poseAt){
       arms[hand]={forward:-Math.min(1.34,reach*factor),outward:Math.min(.62,open*factor)};
     }
   }else lean=0;
-  return {face,arms,gesture:manual??null,target:b?b.target:c.partner,
+  return {face,arms,gesture:manual??null,target:b?b.target:listener,
     speaking:state.speaking,response:state.response,
     yaw:limit(mix(base[0],target[0],head)*.79+yaw*weight,-.73,.73),
     pitch:limit(mix(base[1],target[1],head)+nod*weight,-.34,.41),

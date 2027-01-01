@@ -1,3 +1,6 @@
+import {episodeDialog} from './panel-naskah.mjs';
+import {exampleScript,fromScript} from './naskah.mjs';
+import {projectAt,sceneAt} from './proyek.mjs';
 import {openActing} from './panel-akting.mjs';
 import {actingAt,forgetTarget} from './lakon.mjs';
 import {defaults,moodsFX,effectsFX,validateFilm} from './film.mjs';
@@ -190,10 +193,16 @@ function showHud(text){
   hud.textContent=text;hud.hidden=false;
 }
 
+let lastScene=null;
 function draw(){
+  const sc=sceneAt(p,frame);
+  if(p.board&&lastScene!==sc){
+    lastScene=sc;layers();
+    if(tab==='mix')inspect();
+  }
   view.draw(p,media,frame,{selectedId:selected});
   $('#clock').innerHTML='<b>'+stamp(frame)+'</b> / '+stamp(p.frames);
-  $('#shotname').textContent=shotNow().name;
+  $('#shotname').textContent=(p.board?sc.name+' · ':'')+shotNow().name;
   $('#frame').textContent='Frame '+frame+' / '+(p.frames-1);
   if($('#head'))$('#head').style.left=frame*100/p.frames+'%';
   if(clock&&zoom>1){
@@ -274,11 +283,15 @@ async function update(change,sound=false){
     change(next);
     for(const old of p.objects)if(!next.objects.some(o=>o.id===old.id)){
       for(const other of next.objects)forgetTarget(other,old.id);
+      for(const s of next.board?.scenes??[])s.hidden=s.hidden.filter(id=>id!==old.id);
     }
     for(const o of p.objects)if(o.locked){
       const edited=next.objects.find(a=>a.id===o.id);
       if(!edited||JSON.stringify({...edited,locked:true,visible:o.visible})!==JSON.stringify(o))
         throw Error('Buka kunci '+o.name+' sebelum mengubahnya.');
+    }
+    if(next.board)for(const added of next.objects.filter(v=>!p.objects.some(o=>o.id===v.id))){
+      for(const s of next.board.scenes)if(s!==sceneAt(next,frame))s.hidden.push(added.id);
     }
     validate(next);
     const fresh=next.objects.filter(o=>!o.hold&&!o.locked&&!p.objects.some(a=>a.id===o.id));
@@ -300,23 +313,35 @@ function choose(objId,name='object'){
 
 // Left panel: Scene Outliner + Draggable Asset Palette
 function layers(){
+  const scene=sceneAt(p,frame);
+  const visible=o=>o.visible&&!scene.hidden?.includes(o.id);
   const row=o=>{
     const locked=Boolean(o.locked);
-    return '<div class="row '+(tab==='object'&&o.id===selected?'selected ':'')+(o.visible?'':'off')+'">'+
+    return '<div class="row '+(tab==='object'&&o.id===selected?'selected ':'')+(visible(o)?'':'off')+'">'+
       '<button type="button" data-object="'+o.id+'">'+avatar(o)+
       '<span class="meta"><strong>'+esc(o.name)+'</strong><small>'+o.keys.length+' key'+(o.actor?' · '+o.actor.hair.top:' · '+o.type)+'</small></span></button>'+
       '<span class="row-actions">'+
       '<button type="button" title="'+(locked?'Buka kunci':'Kunci objek')+'" data-lock="'+o.id+'">'+icon(locked?'lock':'unlock')+'</button>'+
-      '<button type="button" title="Tampilkan atau sembunyikan" data-eye="'+o.id+'">'+icon(o.visible?'eye':'hide')+'</button>'+
+      '<button type="button" title="Tampilkan atau sembunyikan" data-eye="'+o.id+'">'+icon(visible(o)?'eye':'hide')+'</button>'+
       '</span></div>';
   };
   const list=actorList();
-  $('#layers').innerHTML=group('Karakter <span>'+list.length+'</span>')+list.map(row).join('')+
+  $('#layers').innerHTML=button('story-studio','Storyboard','timeline','wide key')+
+    (p.board?sel('scene-picker','Adegan',String(scene.f),p.board.scenes.map((s,i)=>[String(s.f),(i+1)+' · '+s.name])):'')+
+    group('Karakter <span>'+list.length+'</span>')+list.map(row).join('')+
     group('Properti <span>'+(p.objects.length-list.length)+'</span>')+p.objects.filter(o=>!o.actor).map(row).join('')+
-    group('Lingkungan')+'<div class="row"><button type="button" id="environment">'+avatar({type:'set'})+'<span class="meta"><strong>'+esc(p.set)+'</strong><small>'+esc(p.look)+' · '+esc(p.aspect||'16:9')+'</small></span></button></div>';
+    group('Lingkungan')+'<div class="row"><button type="button" id="environment">'+avatar({type:'set'})+'<span class="meta"><strong>'+esc(scene.set)+'</strong><small>'+esc(scene.look)+' · '+esc(p.aspect||'16:9')+'</small></span></button></div>';
+  click('story-studio',storyDialog);
+  on('scene-picker',v=>seek(Number(v)));
   all('[data-object]').forEach(b=>b.onclick=()=>choose(b.dataset.object));
   all('[data-eye]').forEach(b=>b.onclick=()=>update(d=>{
-    const o=d.objects.find(v=>v.id===b.dataset.eye);o.visible=!o.visible;
+    const o=d.objects.find(v=>v.id===b.dataset.eye);
+    if(!d.board)o.visible=!o.visible;
+    else{
+      const s=sceneAt(d,frame);
+      if(o.visible&&!s.hidden.includes(o.id))s.hidden.push(o.id);
+      else{o.visible=true;s.hidden=s.hidden.filter(id=>id!==o.id)}
+    }
   }));
   all('[data-lock]').forEach(b=>b.onclick=()=>update(d=>{
     const o=d.objects.find(v=>v.id===b.dataset.lock);o.locked=!o.locked;
@@ -364,14 +389,15 @@ function buildAssetPalette(){
   all('[data-world-tpl]').forEach(b=>b.onclick=()=>{
     const tp=WORLD_TEMPLATES.find(x=>x.id===b.dataset.worldTpl);
     if(!tp)return;
-    const replaceable=p.objects.filter(o=>!o.actor&&!o.locked);
+    const replaceable=p.objects.filter(o=>!o.actor&&!o.locked&&!sceneAt(p,frame).hidden?.includes(o.id));
     async function apply(replace){
       modal.close();
       const ok=await update(d=>{
         // Satu transaksi agar undo mengembalikan seluruh set, termasuk animasi.
-        if(replace)d.objects=d.objects.filter(o=>o.actor||o.locked);
+        if(replace&&!d.board)d.objects=d.objects.filter(o=>o.actor||o.locked);
+        if(replace&&d.board)sceneAt(d,frame).hidden.push(...replaceable.map(o=>o.id));
         if(d.objects.length+tp.items.length>48)throw Error('Lebih dari 48 objek. Kurangi properti atau pilih Ganti.');
-        d.set=tp.set;d.look=tp.look;
+        Object.assign(sceneAt(d,frame),{set:tp.set,look:tp.look});
         for(const it of tp.items){
           d.objects.push({
             id:id(),name:it.name,type:it.type,visible:true,
@@ -523,7 +549,7 @@ function changeKey(fn,space=false,step=.2){
     if(!k){k=poseAt(o,frame);o.keys.push(k);o.keys.sort((a,b)=>a.f-b.f)}
     const before={...k};
     fn(k);
-    followFloor(d.set,before,k);
+    followFloor(sceneAt(d,frame).set,before,k);
     if(space&&!o.locked&&!o.hold){
       validate(d);
       const {x,y}=k;
@@ -540,6 +566,19 @@ function jumpKey(dir){
     : o.keys.find(k=>k.f>frame);
   if(target)seek(target.f);
   else toast(dir<0?'Sudah di keyframe pertama.':'Sudah di keyframe terakhir.');
+}
+
+function storyDialog(){
+  pause();
+  return episodeDialog({p,media,frame,library:charLibrary,view,canvas,modal,dialog,esc,icon,
+    button,sel,num,click,refresh,apply:async(draft,f)=>{
+      if(draft!==p){
+        await replace(draft);
+        tab='object';lineId=null;setZoom(1);
+      }
+      frame=f;selected=projectAt(p,frame).objects.find(o=>o.actor&&o.visible)?.id;
+      refresh();
+    }});
 }
 
 function actingDialog(){
@@ -971,7 +1010,7 @@ function inspect(){
     on('name',v=>update(d=>item(d).name=v.trim()));
     if(!a){
       on('paint',v=>update(d=>item(d).paint=v));
-      click('floor-snap',()=>changeKey(kv=>{kv.z=floorAt(p.set,kv.x,kv.y)},true));
+      click('floor-snap',()=>changeKey(kv=>{kv.z=floorAt(sceneAt(p,frame).set,kv.x,kv.y)},true));
       click('grid-snap',()=>changeKey(kv=>{kv.x=Math.round(kv.x*2)/2;kv.y=Math.round(kv.y*2)/2},true,.5));
     }
     if(a){
@@ -1105,11 +1144,11 @@ function inspect(){
         sel('aspect','Rasio video',p.aspect||'16:9',aspectKeys.map(k=>[k,aspects[k].label]))+
         num('frames','Jumlah frame',p.frames,24,7200)+
         note('Durasi: '+(p.frames/fps).toFixed(2)+' detik pada 24 fps.')+
-        sel('set','Lokasi',p.set,sets)+
+        sel('set','Lokasi',sceneAt(p,frame).set,sets)+
       '</div>'+
       '<div class="card"><div class="card-title"><span>Cahaya & Efek</span></div>'+
         button('open-vfx','Cahaya & VFX','sun','wide key')+
-        (p.cinema?note('Cahaya mengikuti linimasa VFX.'):sel('look','Suasana',p.look,looks))+
+        (p.cinema?note('Cahaya mengikuti linimasa VFX.'):sel('look','Suasana',sceneAt(p,frame).look,looks))+
         num('exposure','Eksposur',p.exposure,.2,2.5,.05)+
         num('vignette','Vinyet',p.vignette,0,1,.05)+
         field('subtitles','Subtitle',p.subtitles,'checkbox')+
@@ -1124,7 +1163,7 @@ function inspect(){
       '</div>'+
       note('Semua data proyek tersimpan lokal. Audio tertanam dalam JSON.');
     for(const fld of ['set','look','exposure','vignette','volume','frames','subtitles','aspect','smartAnim'])
-      on(fld,v=>update(d=>d[fld]=v,['volume','frames'].includes(fld)));
+      on(fld,v=>update(d=>{(['set','look'].includes(fld)?sceneAt(d,frame):d)[fld]=v},['volume','frames'].includes(fld)));
     if(p.music){
       on('musicAt',v=>update(d=>d.music.start=v,true));
       on('gain',v=>update(d=>d.music.volume=v,true));
@@ -1521,7 +1560,7 @@ canvas.onpointerup=()=>{
       validate(p);
       const prev=done.before.objects.find(o=>o.id===done.objId);
       const k=p.objects.find(o=>o.id===done.objId).keys.find(v=>v.f===frame);
-      followFloor(p.set,poseAt(prev,frame),k);
+      followFloor(sceneAt(p,frame).set,poseAt(prev,frame),k);
       view.place(p,media,frame,[done.objId]);
       validate(p);
     }catch(e){p=done.before;refresh();error(e);return}
@@ -2046,10 +2085,13 @@ refreshLibrary();
 // Public API (100% compatible with v3.0 & v3.1 tools & tests)
 window.setAnimationTime=s=>seek(s*fps);
 window.studio={
+  exampleScript,
+  fromScript:(text,options)=>fromScript(text,p,charLibrary,options),
+  scene:(f=frame)=>p.board?structuredClone(sceneAt(p,f)):null,
   acting:(id,f=frame)=>{
     const actor=p.objects.find(o=>o.id===id&&o.actor);
     if(!actor||!Number.isInteger(f)||f<0||f>=p.frames)throw Error('Tokoh atau frame akting tidak valid.');
-    return actingAt(p,media,actor,f,poseAt);
+    const local=projectAt(p,f);return actingAt(local,media,local.objects.find(o=>o.id===id),f,poseAt);
   },
   physics:f=>view.inspectPhysics(p,media,f??frame),
   corrected:(f=frame)=>{const project=structuredClone(p);return {project,changes:view.correct(project,media,f)}},

@@ -11,7 +11,7 @@ import {idle,pose,wave} from './gerak.mjs';
 import {sampleFace,attachFace} from './wajah.mjs';
 import {models} from './model.mjs';
 import {kedai} from './kedai.mjs';
-import {poseAt,cameraAt,fps,current,dimensions} from './proyek.mjs';
+import {projectAt,sceneAt,poseAt,cameraAt,fps,current,dimensions} from './proyek.mjs';
 import {createGizmo} from './gizmo.mjs';
 import {attachAccessories} from './aksesori.mjs';
 import {sampleAction,blendPoses,computeSmartLookAt,smartBlinkFrames} from './animasi.mjs';
@@ -124,18 +124,21 @@ export function stage(canvas){
     cam.updateProjectionMatrix();
   }
 
+  function environment(location){
+    if(name===location)return;
+    if(env)release(env);
+    scenery=null;
+    env=new T.Group();set.add(env);name=location;
+    buildWorldSet(T,env,name,kedai,models);
+  }
+
   function sync(p){
     const targetAspect=p.aspect||'16:9';
     if(targetAspect!==currentAspect){
       currentAspect=targetAspect;
       resize(currentWidth,currentAspect);
     }
-    if(name!==p.set){
-      if(env)release(env);
-      scenery=null;
-      env=new T.Group();set.add(env);name=p.set;
-      buildWorldSet(T,env,name,kedai,models);
-    }
+    if(!p.board||!env)environment(p.set);
     const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.accessories||[],o.accColor||'',o.paint||'',!!(o.actor&&o.physics)])]));
     for(const [id,item] of actors)if(wanted.get(id)!==item.sig){release(item.root);actors.delete(id)}
     for(const o of p.objects){
@@ -176,7 +179,7 @@ export function stage(canvas){
     if(!p.objects.some(o=>o.physics)){
       signature='';plans.clear();failures=[];return;
     }
-    const sig=JSON.stringify([p.frames,p.set,p.smartAnim,p.objects,p.lines.map(l=>[l.start,l.end,l.emotion,l.role])]);
+    const sig=JSON.stringify([p.frames,p.set,p.board?.scenes,p.smartAnim,p.objects,p.lines.map(l=>[l.start,l.end,l.emotion,l.role])]);
     if(signature===sig)return;
     signature=sig;plans.clear();failures=[];
     // Simulasikan tubuh sebelum mengambil posisi lepas dari telapak.
@@ -187,7 +190,8 @@ export function stage(canvas){
       const item=items.find(i=>i.object===o);
       try{
         if(!item)throw Error('Pemegang '+o.name+' disembunyikan');
-        plans.set(o.id,o.actor?ragdoll(p,o,actors.get(o.id),(x,y)=>floorAt(p.set,x,y)):drop(p,item,items));
+        const local=projectAt(p,f);
+        plans.set(o.id,o.actor?ragdoll(local,o,actors.get(o.id),(x,y)=>floorAt(local.set,x,y)):drop(local,item,items));
       }catch(e){failures.push({id:o.id,f,message:e.message})}
     }
   }
@@ -216,7 +220,7 @@ export function stage(canvas){
     const size=i=>i.box.getSize(new T.Vector3()).lengthSq();
     for(const item of moving.sort((a,b)=>size(b)-size(a))){
       const o=item.object,k=o.keys[0];
-      const ground=(x,y)=>Math.max(k.z<=floorAt(p.set,k.x,k.y)?0:k.z,floorAt(p.set,x,y));
+      const ground=(x,y)=>Math.max(k.z<=floorAt(sceneAt(p,f).set,k.x,k.y)?0:k.z,floorAt(sceneAt(p,f).set,x,y));
       const {x,y,shifted}=separate(item,fixed,ground);
       if(x||y){
         const z=ground(k.x+x,k.y+y);
@@ -237,6 +241,9 @@ export function stage(canvas){
 
   function arrange(p,track,f,{exportMode=false,selectedId=lastSelectedId,audit=false,layout=false,baking=false}={}){
     if(!baking)simulate(p,track);
+    p=projectAt(p,f);
+    environment(p.set);
+    if(p.board)for(const o of p.objects)actors.get(o.id).root.visible=o.visible;
     lastSelectedId=selectedId;
     const targetAspect=p.aspect||'16:9';
     if(targetAspect!==currentAspect)resize(currentWidth,targetAspect);
@@ -319,7 +326,13 @@ export function stage(canvas){
       if(audit||layout)continue;
       const blinks=smart?smartBlinkFrames(o.actor.seed,p.frames):[];
       const eyeLook=isListening?lookAt*0.75:k.yaw/160;
-      item.face(act?.face??sampleFace(track,o.id,f,{mood,look:eyeLook,blinks}));
+      const face=act?.face??sampleFace(track,o.id,f,{mood,look:eyeLook,blinks});
+      if(p.board&&!cue&&k.action==='menguap'){
+        const w=Math.sin((elapsed%1.8)*Math.PI/1.8);
+        face.blink=Math.max(face.blink,w*w);face.shape='OU';
+        face.width=.072;face.gap=.089*w*w;
+      }
+      item.face(face);
     }
     // Ayun sebelum pelepasan dan turunkan tangan sesudahnya.
     for(const o of p.objects)if(o.hold&&o.physics&&o.visible){
@@ -390,7 +403,7 @@ export function stage(canvas){
     sun.color.set(night?0x9ab3ff:warm?0xffddba:0xfffaff);
     rim.color.set(night?0x61ddff:warm?0xffb26a:0xb1ddff);
     fill.intensity=night?.7:1.85;
-    r.toneMappingExposure=p.exposure*(night?.65:1);
+    r.toneMappingExposure=p.exposure*(night?(p.board?.scenes?.length ? .95 : .65):1);
     scene.background=new T.Color(night?'#213153':'#92d2ea');
     scene.fog=(!exportMode&&quality==='low')?null:new T.FogExp2(night?'#182748':warm?'#86524d':'#d8e4ec',.052);
     cinema.arrange(p,f);
@@ -451,6 +464,7 @@ export function stage(canvas){
         for(const [a,b] of collisions(items)){
           faults.push([a.object.id+'/'+b.object.id,a.object.name+' bertabrakan dengan '+b.object.name]);
         }
+        if(p.board&&sceneAt(p,f).f===f)prev=null;
         for(const [a,b] of crossings(prev,items))
           faults.push([a.object.id+'/sweep/'+b.object.id,a.object.name+' melintasi '+b.object.name+' di antara frame']);
         prev=items;
@@ -473,8 +487,8 @@ export function stage(canvas){
       if(!item)continue;
       const o=item.object;
       const pos=poseAt(o,f);
-      const grounded=pos.z<=floorAt(p.set,pos.x,pos.y);
-      const ground=(x,y)=>Math.max(grounded?0:pos.z,floorAt(p.set,x,y));
+      const location=sceneAt(p,f).set,grounded=pos.z<=floorAt(location,pos.x,pos.y);
+      const ground=(x,y)=>Math.max(grounded?0:pos.z,floorAt(location,x,y));
       const {x,y,shifted}=separate(item,occupied,ground,step);
       if(x||y){
         const k=o.keys.find(v=>v.f===f)??(o.keys.length===1?o.keys[0]:null);

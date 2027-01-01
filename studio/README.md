@@ -1,6 +1,60 @@
-# Rex Studio 3.9
+# Rex Studio 4.0
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
+
+## Storyboard & Episode Builder v4.0
+
+Susun satu episode dari beberapa lokasi di satu linimasa. Agen AI dapat menulis naskah dalam format di bawah. Editor mengolah teks secara deterministik di perangkatmu, tanpa mengirim naskah ke layanan luar. Editor tidak memanggil model bahasa atau menyintesis rekaman.
+
+![Naskah Kopi Tanpa Diminum dan kartu adegan dari hasil render Three.js](../docs/studio-v400.jpg)
+
+### Coba dalam satu menit
+
+1. Di tab **Adegan**, pilih **Storyboard**. Pada proyek awal, contoh [Kopi Tanpa Diminum](../examples/studio/Kopi-Tanpa-Diminum.txt) menggunakan empat klip suara bawaan. Pilih kartu kedua lalu klik bidikan **Wajah Jalu**. Geser ke F155 atau tekan putar untuk mendengar reaksinya.
+2. Tempel naskah lain atau pilih **Buka TXT**. Atur format, gaya kamera dan tempo baca, lalu klik **Susun draf**. Koreksi baris yang ditandai. Tempo hanya berlaku untuk perkiraan waktu dialog tanpa audio.
+3. **Unduh JSON** menyimpan salinan draf. **Batal** mempertahankan proyek semula. **Buka di editor** mengganti proyek aktif dengan draf lengkap dalam satu langkah yang bisa diurungkan. Simpan JSON proyek lama jika ingin menyimpannya secara permanen.
+4. Pilih adegan di panel kiri. Atur lokasi dan suasana per adegan lewat **Efek**. Ikon mata pada proyek storyboard mengatur visibilitas di adegan yang dipilih. Objek baru hanya tampil di adegan aktif sampai ditampilkan di adegan lain. Properti yang digunakan lagi pada lokasi yang sama dapat berbagi pose. Tambahkan pose kunci untuk memisahkan geraknya.
+5. Ubah kamera, pemeran, gerak dan waktu dialog di editor. Tambahkan rekaman yang kurang, lalu jalankan **Periksa** sebelum ekspor. [Video contoh](../docs/episode-v400.mp4) dan [proyek JSON](../examples/studio/Kopi-Tanpa-Diminum.json) memakai 244 frame, 24 fps, tiga lokasi dan delapan bidikan.
+
+**Saat membuka ulang**, panel menampilkan versi hasil suntingan dan naskah sumber. Menekan **Susun draf** lagi membuat susunan baru dari teks. Perubahan manual pada kamera, tata ruang, VFX, mixer dan waktu tidak otomatis ditulis balik ke naskah.
+
+### Bentuk naskah
+
+```text
+Judul: Kunci Kamar
+# Berangkat | Kamar Kos | Cerah
+Raka menguap.
+Emak (penasaran): Kuncinya dibawa?
+
+# Sudah di luar | Gang Melati | Sore
+Raka: Sudah, Mak.
+Emak berkata, “Itu kunci motor.”
+* Raka | kaget | 1,2
+```
+
+- Tulis satu dialog atau aksi per baris. Awali komentar dengan `//`. Gunakan judul adegan seperti di atas, `Adegan 1 - Halte pagi`, atau `INT. KAMAR KOS - MALAM`. Tanpa judul adegan, baris kosong memisahkan adegan. Jika lokasi tidak ditulis, kata seperti *kamar*, *jalan* dan *taman* memberi petunjuk. Lokasi cadangan adalah Kedai Sore.
+- Pilihan lokasi meliputi **Kamar Kos, Gang Melati, Jalan Raya, Taman Kota, Kedai Sore, Lapangan** dan **Kosong**. Pilih **Cerah, Sore** atau **Malam**. Latar, tokoh dan dekorasi berubah pada frame pertama adegan. Jalur Cahaya & VFX yang diaktifkan kemudian dapat menggantikan suasana bawaan.
+- Tokoh yang muncul dalam aksi atau dialog hadir selama adegan itu. Nama dicocokkan dengan pemeran proyek aktif, lalu pustaka lokal. Nama baru mendapat profil pengganti. Tinjau desainnya. Untuk dialog baru, periksa perkiraan waktu dan rekamannya di **Audio**. Rekaman baru tidak dibuat. Klip lama digunakan jika nama dan teks cocok serta ID suara yang sudah ditentukan sesuai.
+- Tulis `Nama: dialog` agar tanda baca dan kata kunci membantu memilih ekspresi. Tulis `Nama (emosi): dialog` untuk memilih sendiri. Pilih `netral`, `ramah`, `penasaran`, `kaget`, `kesal`, `sedih` atau `jahil`. Kalimat langsung seperti `“Pagi,” kata Nara.` dan gerak sederhana seperti `Jalu mengangguk.` juga didukung. Ubah paragraf bebas menjadi baris dialog atau gerak sebelum mengimpor.
+- Gunakan `* Nama | gerakan | detik` untuk mengatur aksi 0,25–30 detik. Misalnya `diam`, `sapa`, `menguap`, `pikir`, `geleng`, `angguk`, `kaget` dan `tertawa`. Aksi jalan atau lari perlu pose posisi tujuan di editor agar berpindah tempat.
+- Dua pembicara mendapat kamera percakapan, ekspresi atau lewat bahu. Kelompok lebih besar memakai bidikan bersama dan kamera yang mengikuti pembicara. Tinjau kelompok ramai, terutama di ruang sempit. Batas satu proyek adalah 48 adegan, 8 pemeran, 256 dialog, 220 karakter per dialog dan 300 detik. Bagi episode panjang menjadi beberapa proyek.
+
+### Jalur agen dan terminal
+
+Contoh arahan untuk agen AI
+
+> Ubah ceritaku menjadi naskah Rex Studio 4.0 berbahasa Indonesia. Pertahankan nama tokoh dan dialog yang sudah direkam. Tunjukkan akibat setiap keputusan lewat aksi atau respons pendengar. Gunakan format examples/studio/Kopi-Tanpa-Diminum.txt. Simpan sebagai TXT, susun JSON, periksa benturan dan batas aman, lalu laporkan dialog yang masih perlu direkam.
+
+Jalankan dari akar repositori dengan Python, Playwright dan Chromium. Untuk ekspor video siapkan juga FFmpeg dan FFprobe. Gunakan nama keluaran baru.
+
+```bash
+python studio/backend/storyboard.py examples/studio/Kopi-Tanpa-Diminum.txt --out local/kopi.json
+python studio/backend/render.py local/kopi.json --width 1280 --out local/kopi.mp4
+```
+
+Perintah pertama menerima `--base proyek.json` untuk memakai profil dan klip proyek lain, `--tempo 1.1`, `--style faces` atau `--style shoulder`, dan `--aspect 9:16`. Kedua perintah menerima `--browser` untuk lokasi Chromium lokal. Jika ada peringatan pemeriksaan, buka JSON dan perbaiki bagian terkait sebelum merender.
+
+Di browser, `studio.fromScript(teks, {style:'dialog', tempo:1, aspect:'16:9'})` mengembalikan draf baru tanpa mengubah proyek aktif. Gunakan `await studio.load(draf)` jika hendak memuatnya. Fungsi `studio.scene(frame)` membaca adegan pada frame tersebut. Properti opsional `board.scenes` pada JSON `rex-1` memuat `f`, `name`, `set`, `look` dan daftar ID `hidden`. Awal adegan termasuk dalam rentang, frame pertama adegan selanjutnya berada di luar rentang. Bidikan, dialog dan pose tetap memakai nomor frame global. Untuk proyek dengan beberapa lokasi gunakan Studio 4.0 atau lebih baru agar pergantian lokasi ikut dirender.
 
 ## Akting tokoh v3.9
 

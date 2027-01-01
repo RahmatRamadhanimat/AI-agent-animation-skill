@@ -10,13 +10,15 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
 
-## V3.9 · Rex Studio opsional
+## V4.0 · Storyboard & Episode Builder
 
-**Jalu minta kopi yang bikin melek. Nara cukup menyebut harganya.** Di panel **Akting**, pilih lawan bicara, atur jeda reaksi, lalu arahkan tatapan Jalu dari cangkir ke Nara. Gunakan bingkai **Wajah & bahu** untuk menangkap ekspresi saat ia mendengar harga kopi.
+**Jalu belum minum kopinya. Kenapa dia sudah melek?** Coba ubah cerita pendek menjadi episode tiga lokasi. Di Rex Studio, buka **Adegan → Storyboard**, tempel naskah atau pilih **Buka TXT**, lalu klik **Susun draf**. Tinjau gambar tiap adegan sebelum membuka hasilnya di editor.
 
-![Jalu terkejut mendengar harga kopi. Panel Akting memperlihatkan dialog, sasaran mata dan isyarat kedua tangan.](docs/studio-v390.jpg)
+![Panel Storyboard dengan naskah di kiri, reaksi Jalu di kanan, dan kartu kamar, kedai serta taman di bawahnya](docs/studio-v400.jpg)
 
-**[Tonton Harga Bikin Melek (7,5 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.9.0/docs/akting-v390.mp4)** · [Proyek contoh](examples/studio/Harga-Bikin-Melek.json) · [Panduan Akting](studio/README.md#akting-tokoh-v39) · [Cahaya & VFX](studio/README.md#cahaya--vfx-v38) · [Fisika](studio/README.md#physics--collision-studio-v37) · [Audio](studio/README.md#audio--voice-studio-v36)
+**[Tonton Kopi Tanpa Diminum (10,2 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v4.0.0/docs/episode-v400.mp4)** · [Naskah TXT](examples/studio/Kopi-Tanpa-Diminum.txt) · [Proyek JSON](examples/studio/Kopi-Tanpa-Diminum.json) · [Panduan Storyboard](studio/README.md#storyboard--episode-builder-v40)
+
+Agen AI bisa menulis naskah dan menjalankan [perintah lokal](studio/README.md#jalur-agen-dan-terminal). Studio memakai aturan lokal untuk menyusun pemeran, lokasi, ekspresi, kamera dan waktu dialog. Dialog baru yang belum memiliki rekaman tampil sebagai subtitle tanpa suara. [Akting](studio/README.md#akting-tokoh-v39), [Cahaya & VFX](studio/README.md#cahaya--vfx-v38) dan [Audio](studio/README.md#audio--voice-studio-v36) tetap tersedia setelah penyusunan.
 
 **Mode bawaan tetap AI Agent.** Baca [AGENTS.md](AGENTS.md) atau pilih skill di bawah. Semua perintah lama tetap bisa berjalan tanpa folder `studio/`.
 

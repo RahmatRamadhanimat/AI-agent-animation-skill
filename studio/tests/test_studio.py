@@ -206,6 +206,85 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors,[])
             browser.close()
 
+    def test_v40_storyboard(self):
+        """Naskah luring, pergantian lokasi, identitas, audio, riwayat dan validasi."""
+        import json
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b=pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                 args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p=b.new_page(viewport={'width':1350,'height':900})
+            p.context.set_offline(True)
+            p.set_default_timeout(120000)
+            errors=[]
+            p.on('pageerror',lambda e:errors.append(str(e)[:150]))
+            p.set_content(self.path.read_text(encoding='utf8'))
+            p.wait_for_function('window.isReady')
+            p.evaluate('studio.size(360);window.original=JSON.stringify(studio.project())')
+            result=p.evaluate(r"""async()=>{
+              const {validate,poseAt,projectAt}=await import('gang/proyek.mjs');
+              const {actingAt}=await import('gang/lakon.mjs');
+              const pairs=studio.fromScript('Jalu: Halo!\nNara: Hai!\n\nRaka: Kopi?\nJalu: Iya!');
+              const f=pairs.lines[2].start,local=projectAt(pairs,f);
+              const jalu=local.objects.find(o=>o.name==='Jalu');
+              const looking=()=>actingAt(local,pairs,jalu,f,poseAt).target;
+              const changed=looking()===pairs.lines[2].role;
+              jalu.acting.partner=null;
+              const solo=looking()===null;
+              const make=studio.fromScript,d=make(studio.exampleScript);
+              const multi=make('Raka menguap.\n\nRaka bertanya, “Jam berapa?”\n“Jam tiga,” jawab Emak.\nBagas: Waduh!',{aspect:'9:16'});
+              const old=studio.project(),silent=make('Jalu: Tujuh puluh ribu.');
+              const invalid=['', 'Raka (marahh): Hei!', '# Awal | Mars\nRaka: Hei!',
+                'Jalu:','* Jalu | sapa | -1','Jalu menguap.\n# Kosong',
+                Array(12).fill('* A | sapa | 30').join('\n')];
+              const rejected=invalid.every(str=>{try{make(str);return false}catch{return true}});
+              const wrong=[s=>s[0].f=1,s=>s[1].f=0,s=>s[0].hidden=['x'],s=>s[2].set='Museum'];
+              return [changed,solo,rejected,wrong.every(fn=>{
+                const copy=structuredClone(d);fn(copy.board.scenes);
+                try{validate(copy);return false}catch{return true}
+              }),JSON.stringify(d)===JSON.stringify(make(studio.exampleScript)),
+              multi.aspect==='9:16',multi.board.scenes.length===2,multi.lines[2].emotion==='kaget',
+              multi.objects.filter(o=>o.actor).length===3,multi.lines[0].text==='Jam berapa?',
+              silent.lines[0].audio==='',d.lines.every((l,i)=>l.audio===old.lines[i].audio&&l.id===old.lines[i].id),
+              d.objects[0].actor.seed===old.objects[0].actor.seed];
+            }""")
+            self.assertTrue(all(result),result)
+            p.click('#story-studio')
+            p.wait_for_selector('#ep-apply:enabled')
+            p.fill('#ep-text','Raka: Halo!\nSalah format')
+            self.assertTrue(p.is_disabled('#ep-apply'))
+            p.click('#ep-build')
+            self.assertIn('Baris 2',p.inner_text('#ep-status'))
+            p.click('#ep-cancel')
+            self.assertTrue(p.evaluate('original===JSON.stringify(studio.project())'))
+            p.click('#story-studio')
+            p.wait_for_selector('#ep-apply:enabled')
+            self.assertEqual(p.locator('[data-scene]').count(),3)
+            p.click('[data-scene="43"]')
+            p.click('#ep-apply')
+            p.wait_for_function('studio.project().board?.scenes.length===3')
+            demo=json.loads((STUDIO.parent/'examples/studio/Kopi-Tanpa-Diminum.json').read_text())
+            self.assertEqual(p.evaluate('studio.project()'),demo)
+            self.assertEqual(p.evaluate('studio.qc()'),[])
+            self.assertTrue(p.evaluate("""()=>{
+              const first=studio.frame(43);
+              studio.frame(213);studio.frame(42);
+              return studio.frame(43)===first&&studio.scene(42).set==='Kamar Kos'&&
+                studio.scene(43).set==='Kedai Sore'&&studio.scene(213).hidden.includes('nara')&&
+                !studio.acting('nara',42)&&!!studio.acting('nara',43);
+            }"""))
+            p.click('#undo')
+            p.wait_for_function('!studio.project().board')
+            self.assertTrue(p.evaluate('original===JSON.stringify(studio.project())'))
+            p.click('#redo')
+            p.wait_for_function('!!studio.project().board')
+            p.select_option('#scene-picker','213')
+            p.click('[data-tab=mix]')
+            p.select_option('#set','Lapangan')
+            self.assertEqual(p.evaluate('[studio.scene(43).set,studio.scene(213).set]'),['Kedai Sore','Lapangan'])
+            self.assertEqual(errors,[])
+            b.close()
+
     def test_v39_akting(self):
         """Arah tatapan, jeda pendengar, tangan bebas, kamera dan draf dua pemeran."""
         import json

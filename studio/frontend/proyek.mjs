@@ -144,6 +144,14 @@ export function validate(p){
       Array.isArray(d.velocity)&&d.velocity.length===(o.actor?2:3)&&d.velocity.every(v=>num(v,-30,30))&&
       (o.actor?num(d.spin,-18,18):num(d.bounce,0,.95)),'Periksa waktu, gravitasi dan kecepatan fisika '+o.name);
   }
+  if(p.board!==undefined){
+    const b=p.board;
+    check(b&&str(b.text,60000)&&num(b.tempo,.5,2)&&['dialog','faces','shoulder'].includes(b.style)&&
+      Array.isArray(b.scenes)&&b.scenes.length<=48&&b.scenes.every(s=>s&&str(s.name,60)&&
+        sets.includes(s.set)&&looks.includes(s.look)&&Array.isArray(s.hidden)&&s.hidden.length<=48&&
+        s.hidden.every(id=>ids.has(id))&&new Set(s.hidden).size===s.hidden.length)&&sorted(b.scenes,p.frames),
+      'Periksa lokasi, pemeran dan urutan adegan. Adegan pertama dimulai di frame nol.');
+  }
   validateActing(p,moods);
   const hands=new Map();
   for(const o of p.objects)if(o.hold!==undefined){
@@ -205,6 +213,14 @@ export function validate(p){
   return p;
 }
 export function current(list,f){return list.findLast(v=>v.f<=f)}
+export function sceneAt(p,f){
+  return p.board?current(p.board.scenes,f):p;
+}
+export function projectAt(p,f){
+  if(!p.board)return p;
+  const {set,look,hidden}=sceneAt(p,f);
+  return {...p,set,look,objects:p.objects.map(o=>hidden.includes(o.id)?{...o,visible:false}:o)};
+}
 export function poseAt(o,f){
   const a=current(o.keys,f),b=o.keys[o.keys.indexOf(a)+1];
   const baseScale=a.scale??1;
@@ -248,7 +264,7 @@ export function issues(p){
     if(l.audio&&(p.mixer?.voices??[]).some(v=>v.role===l.role&&v.mute))
       list.push('Jalur pembicara dibisukan di frame '+l.start+'.');
     if(!l.audio)list.push('Dialog tanpa rekaman di frame '+l.start+'.');
-    if(!p.objects.find(o=>o.id===l.role).visible)list.push('Pembicara tersembunyi di frame '+l.start+'.');
+    if(!p.objects.find(o=>o.id===l.role).visible||p.board?.scenes.some((s,i)=>s.f<l.end&&(p.board.scenes[i+1]?.f??p.frames)>l.start&&s.hidden.includes(l.role)))list.push('Pembicara tersembunyi di frame '+l.start+'.');
   }
   return list;
 }

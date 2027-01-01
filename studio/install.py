@@ -47,7 +47,7 @@ def build(dest):
             name=mod+'.mjs'
             shutil.copy2(SKILLS/skill/'scripts'/name,src)
             modules.append(name)
-        for name in ('adegan.mjs','proyek.mjs','panggung.mjs','media.mjs','gizmo.mjs','penyimpanan.mjs','aksesori.mjs','karakter.mjs','ruang.mjs','animasi.mjs','dunia.mjs','sinematik.mjs','suara.mjs','mixer.mjs','dinamika.mjs','film.mjs','lakon.mjs','panel-akting.mjs'):
+        for name in ('adegan.mjs','proyek.mjs','panggung.mjs','media.mjs','gizmo.mjs','penyimpanan.mjs','aksesori.mjs','karakter.mjs','ruang.mjs','animasi.mjs','dunia.mjs','sinematik.mjs','suara.mjs','mixer.mjs','dinamika.mjs','film.mjs','lakon.mjs','panel-akting.mjs','naskah.mjs','panel-naskah.mjs'):
             shutil.copy2(HERE/'frontend'/name,src)
             modules.append(name)
         shutil.copy2(HERE/'vendor/mp4-muxer.mjs',src)

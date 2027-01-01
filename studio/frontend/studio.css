@@ -759,3 +759,40 @@ dialog::backdrop{background:#05060bbf;backdrop-filter:blur(3px)}
 #act-options select,#act-cue select,#act-role{min-width:0}
 #act-cue{margin:6px 0}
 @media(max-width:760px){.acting{grid-template-columns:minmax(0,1fr)}}
+
+/* Storyboard dan penyusunan episode */
+#story-studio{background:#302750;color:#d8d1ff;border-color:#59488c;margin:5px 0}
+#story-studio:hover{background:#473672}
+#scene-picker{min-width:0;max-width:62%}
+#shotname{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+#modal:has(.episode){width:min(1140px,96vw)}
+#modal:has(.episode) #content{max-height:82vh}
+.episode{display:grid;grid-template-columns:minmax(275px,34%) minmax(0,1fr);gap:22px}
+.episode section{min-width:0}
+.episode .ep-tools{display:flex;align-items:center;gap:7px;height:35px}
+.ep-tools label,#ep-title{font-size:14px;font-weight:650;margin-right:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ep-tools button{flex-shrink:0}
+#ep-text{width:100%;margin:10px 0 5px;display:block;background:#10131f;color:#eef0ff;padding:13px;resize:vertical;height:clamp(220px,39vh,414px);font:13px/1.6 monospace}
+.ep-source details{margin:8px 0 15px;color:#b4b9cd;font-size:12px;line-height:1.45}
+.ep-source summary{color:var(--accent-text);cursor:pointer}
+.ep-source code{color:#eee}
+#ep-status{font-size:12px;line-height:1.5;margin-top:10px;color:#80dec9}
+#ep-status.warn{color:#ffc58a}
+.ep-right .director-screen{height:clamp(210px,36vh,384px);margin-top:10px}
+#ep-image{max-width:100%;max-height:100%;object-fit:contain}
+#ep-frame{font:12px monospace;color:var(--accent-text)}
+#ep-range{flex:1;min-width:0}
+#ep-summary{font-size:12px;letter-spacing:.15px;font-weight:600;color:#b2bbd6}
+#ep-cards,#ep-shots{display:flex;position:relative;gap:9px;overflow-x:auto;padding:10px 1px;scrollbar-width:thin}
+#ep-cards button{display:grid;flex:0 0 calc((100% - 18px)/3);min-width:132px;padding:5px;gap:5px;text-align:left;grid-template-columns:minmax(0,1fr);border:1px solid var(--edge-strong);background:#171a29}
+#ep-cards button[aria-pressed=true]{border-color:#ae91ff;background:#362e55}
+#ep-cards canvas{width:100%;height:clamp(60px,10.5vh,110px);background:#0b0c11;object-fit:contain;border-radius:4px}
+#ep-cards b,#ep-cards span{padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ep-cards b{font-size:12px}
+#ep-cards span{font-size:11px;color:#bac1d6}
+#ep-shots{padding:0 1px 7px}
+#ep-shots button{white-space:nowrap;flex-shrink:0;background:#202334;color:#ccd0e4}
+#ep-shots button[aria-pressed=true]{background:#15443e;color:#86f4dd}
+.ep-footer{justify-content:flex-end;margin-top:6px}
+#content #ep-apply{width:auto;margin:0}
+@media(max-width:780px){.episode{grid-template-columns:minmax(0,1fr)}#ep-text{height:225px}}
