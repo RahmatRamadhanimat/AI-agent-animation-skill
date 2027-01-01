@@ -85,6 +85,11 @@ function sound(clip){
   check(num(clip.volume,0,2),'Volume tidak valid');
   check(typeof clip.audio==='string'&&clip.audio.length<=24000000&&/^[A-Za-z0-9+/]*={0,2}$/.test(clip.audio),'Audio tidak valid');
 }
+export const validVoice=v=>typeof v==='string'&&(!v||/^[A-Za-z0-9_-]{3,64}$/.test(v)&&!/^sk[-_]/i.test(v));
+export function voiceFor(p,id){
+  return p.objects.find(o=>o.id===id)?.characterMeta?.voiceProfile?.voiceId||'';
+}
+
 export function validate(p){
   check(p?.version==='rex-1'&&p.fps===fps&&frame(p.frames,24*300)&&p.frames>=24,'Perlu proyek rex-1, 24 fps, 1–300 detik');
   if(p.aspect!==undefined)check(aspectKeys.includes(p.aspect),'Rasio aspek tidak valid');
@@ -102,6 +107,8 @@ export function validate(p){
     check(str(o.name,40)&&typeof o.visible==='boolean'&&sorted(o.keys,p.frames),'Nama atau urutan pose tidak valid');
     if(o.locked!==undefined)check(typeof o.locked==='boolean','Status kunci objek tidak valid');
     if(o.type==='tokoh'){
+      const voice=o.characterMeta?.voiceProfile?.voiceId;
+      if(voice!==undefined)check(validVoice(voice),'Voice ID tidak valid. Jangan masukkan kunci API.');
       profile(o.actor);cast.add(o.id);
       check(o.actor.id===o.id&&cast.size<=8,'Maksimum 8 tokoh dengan ID profil yang sesuai');
       if(o.accessories!==undefined){
@@ -122,6 +129,15 @@ export function validate(p){
       if(k.blend!==undefined)check(frame(k.blend,48),'Durasi transisi harus 0–48 frame');
     }
   }
+  const hands=new Set();
+  for(const o of p.objects)if(o.hold!==undefined){
+    check(['kopi','kerupuk','termos','sandal'].includes(o.type)&&cast.has(o.hold?.actor)&&
+      ['L','R'].includes(o.hold.side),'Periksa properti, tokoh dan tangan yang memegangnya.');
+    const hand=o.hold.actor+o.hold.side;
+    check(!hands.has(hand),'Tangan ini sudah memegang benda lain.');
+    hands.add(hand);
+  }
+  for(const c of p.shots)check(c.framing===undefined||['auto','full','manual'].includes(c.framing),'Pilihan kamera tidak valid');
   check(sorted(p.shots,p.frames),'Kamera pertama harus pada frame 0 dan urutan harus unik');
   for(const c of p.shots)check(str(c.name,32)&&num(c.x,-30,30)&&num(c.z,-10,30)&&num(c.angle,-180,180)&&
     num(c.d,.75,30)&&num(c.push,-2,2)&&c.d-c.push>=.5,'Kamera tidak valid atau terlalu dekat');
@@ -129,6 +145,7 @@ export function validate(p){
     add(l.id);
     check(cast.has(l.role)&&moods.includes(l.emotion)&&str(l.text,220)&&frame(l.start,p.frames-1)&&
       frame(l.end,p.frames)&&l.end>l.start,'Periksa pemeran, teks dan rentang dialog');
+    if(l.voiceId!==undefined)check(validVoice(l.voiceId),'Voice ID rekaman tidak valid.');
     sound(l);
     check(Array.isArray(l.marks)&&l.marks.length<=10000&&l.marks.every(m=>
       frame(m.start,7200)&&frame(m.end,7200)&&m.end>m.start&&
@@ -150,7 +167,7 @@ export function poseAt(o,f){
   const out={...a,scale:baseScale,easing:baseEasing,f};
   for(const k of ['x','y','z','yaw'])out[k]+=t*(b[k]-a[k]);
   const nextScale=b.scale??1;
-  out.scale=baseScale+t*(nextScale-baseScale);
+  out.scale=Math.min(8,Math.max(.1,baseScale+t*(nextScale-baseScale)));
   return out;
 }
 export function cameraAt(p,f){
@@ -175,6 +192,8 @@ export function issues(p){
   for(const l of sortedLines){
     if(l.start<end)list.push('Dialog bertumpuk di frame '+l.start+'.');
     end=Math.max(end,l.end);
+    const voice=voiceFor(p,l.role);
+    if(l.audio&&voice&&voice!==l.voiceId)list.push('Voice ID rekaman '+(l.voiceId?'berbeda':'belum dikonfirmasi')+' di frame '+l.start+'.');
     if(!l.audio)list.push('Dialog tanpa rekaman di frame '+l.start+'.');
     if(!p.objects.find(o=>o.id===l.role).visible)list.push('Pembicara tersembunyi di frame '+l.start+'.');
   }

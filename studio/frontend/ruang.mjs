@@ -1,0 +1,135 @@
+// Koordinat dunia Three.js (Y ke atas). Ukur mesh setelah pose diterapkan.
+import * as T from 'three';
+
+export function measure(root,object,rig){
+  const box=new T.Box3(),parts=[];
+  root.traverseVisible(n=>{
+    if(!n.isMesh)return;
+    if(!n.geometry.boundingBox)n.geometry.computeBoundingBox();
+    const b=n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld);
+    box.union(b);
+    parts.push(b);
+  });
+  const face=rig?.neck.localToWorld(new T.Vector3(0,-.14,.16));
+  return {object,root,box,parts,face};
+}
+
+function overlap(a,b){
+  // Toleransi untuk benda yang bersentuhan, misalnya cangkir di meja.
+  return ['x','y','z'].every(k=>Math.min(a.max[k],b.max[k])-Math.max(a.min[k],b.min[k])>.012);
+}
+
+function intersects(a,b){
+  if(a.object.hold?.actor===b.object.id||b.object.hold?.actor===a.object.id)return false;
+  if(!overlap(a.box,b.box))return false;
+  return a.parts.some(x=>overlap(x,b.box)&&b.parts.some(y=>overlap(x,y)));
+}
+
+export function collisions(items){
+  const hits=[];
+  for(let i=0;i<items.length;i++){
+    for(let j=0;j<i;j++)if(intersects(items[i],items[j]))hits.push([items[i],items[j]]);
+  }
+  return hits;
+}
+
+export function separate(item,others,ground){
+  const origin=item.root.position;
+  function tryAt(x,y){
+    if(Math.abs(origin.x+x)>30||Math.abs(origin.y+y)>30)return;
+    const delta=new T.Vector3(x,ground(origin.x+x,origin.y+y)-origin.z,-y);
+    const shifted={...item,box:item.box.clone().translate(delta)};
+    const near=others.filter(b=>overlap(shifted.box,b.box));
+    shifted.parts=item.parts.map(b=>b.clone().translate(delta));
+    if(!near.some(b=>intersects(shifted,b)))return {x,y,shifted};
+  }
+  const first=tryAt(0,0);
+  if(first)return first;
+  for(let i=1;i<=40;i++){
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
+      const result=tryAt(dx*i/5,dy*i/5);
+      if(result)return result;
+    }
+  }
+  throw Error('Tidak ada ruang kosong di dekat '+item.object.name+'. Geser objek lain lebih dulu.');
+}
+
+function corners(box){
+  const list=[];
+  for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])
+    for(const z of [box.min.z,box.max.z])list.push(new T.Vector3(x,y,z));
+  return list;
+}
+
+// Sinar dua arah juga menangkap kamera yang berada di dalam kendaraan.
+function blocker(person,items,cam){
+  const ray=new T.Raycaster(),dir=cam.position.clone().sub(person.face);
+  ray.near=.005;
+  ray.far=dir.length();
+  ray.set(person.face,dir.normalize());
+  for(const other of items){
+    if(other===person||!ray.ray.intersectsBox(other.box))continue;
+    if(!other.parts.some(part=>ray.ray.intersectsBox(part)))continue;
+    if(ray.intersectObject(other.root,true).length)return other;
+    ray.set(cam.position,dir.clone().negate());
+    if(ray.intersectObject(other.root,true).length)return other;
+    ray.set(person.face,dir);
+  }
+}
+
+export function compose(cam,c,shot,items,vertical,report){
+  const people=items.filter(it=>it.face);
+  const wide=shot.framing==='full'||shot.d>=3;
+  const auto=shot.framing!=='manual';
+  const focus=wide?people:people.sort((a,b)=>Math.abs(a.root.position.x-c.tx)-Math.abs(b.root.position.x-c.tx)).slice(0,1);
+  const limits=vertical?[-.84,.68,-.56,.76]:[-.84,.84,-.84,.84];
+  const center=new T.Vector3(c.tx,c.tz,0);
+  const eye=new T.Vector3(c.x,c.z,-c.y);
+  const axis=new T.Vector3(0,1,0);
+  function place(angle){
+    cam.position.copy(eye).sub(center).applyAxisAngle(axis,angle).add(center);
+    cam.lookAt(center);cam.updateMatrixWorld();
+  }
+  place(0);
+  if(auto&&focus.some(a=>blocker(a,items,cam))){
+    let clear=false;
+    for(const angle of [15,-15,30,-30,48,-48,70,-70]){
+      place(angle*Math.PI/180);
+      if(!focus.some(a=>blocker(a,items,cam))){clear=true;break}
+    }
+    if(!clear)place(0);
+  }
+  cam.zoom=1;
+  cam.updateProjectionMatrix();
+  const targets=focus.map(actor=>{
+    const bounds=actor.box.clone();
+    // Bidikan dekat mempertahankan kepala, rambut dan bahu.
+    if(!wide)bounds.min.y=Math.max(bounds.min.y,actor.face.y-.43*actor.root.scale.x);
+    return {actor,points:corners(bounds)};
+  });
+  if(auto&&targets.length){
+    const points=targets.flatMap(t=>t.points);
+    const depth=Math.max(...points.map(v=>v.clone().applyMatrix4(cam.matrixWorldInverse).z));
+    if(depth>-.4){cam.translateZ(depth+.4);cam.updateMatrixWorld()}
+    const b=new T.Box3().setFromPoints(points.map(v=>v.clone().project(cam)));
+    const [left,right,low,high]=limits;
+    const size=b.getSize(new T.Vector3());
+    cam.zoom=Math.min(1,(right-left-.04)/size.x,(high-low-.04)/size.y);
+    cam.updateProjectionMatrix();
+    // Geser sumbu optik seminimal mungkin. Gizmo memakai matriks invers.
+    const shift=(min,max,l,h)=>T.MathUtils.clamp(0,l+.015-min*cam.zoom,h-.015-max*cam.zoom);
+    cam.projectionMatrix.elements[8]-=shift(b.min.x,b.max.x,left,right);
+    cam.projectionMatrix.elements[9]-=shift(b.min.y,b.max.y,low,high);
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  }
+  if(!report)return;
+  for(const {actor,points} of targets){
+    const [l,r,b,t]=limits;
+    if(points.some(v=>{
+      const q=v.project(cam);
+      return q.x<l||q.x>r||q.y<b||q.y>t||Math.abs(q.z)>1;
+    }))report(actor,'crop','di luar area aman');
+    const hit=blocker(actor,items,cam);
+    if(hit)report(actor,'blocked','tertutup oleh '+hit.object.name);
+  }
+}

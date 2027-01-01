@@ -1,4 +1,6 @@
 // Perpustakaan karakter permanen (preset ikonik Indonesia + karakter kustom di penyimpanan lokal).
+import {profile} from './profil.mjs';
+import {validVoice} from './proyek.mjs';
 import { OUTFIT_PRESETS } from './aksesori.mjs';
 
 const LIB_DB = 'rex-studio-db';
@@ -256,14 +258,14 @@ export async function saveCharacter(entry, note = 'Pembaruan desain') {
   clean.history = hist;
   if (idx >= 0) custom[idx] = clean;
   else custom.push(clean);
-  await writeCustomChars(custom);
+  if(!await writeCustomChars(custom))throw Error('Penyimpanan penuh atau diblokir. Ekspor berkas karakter.');
   return clean;
 }
 
 export async function deleteCharacter(uid) {
   const custom = await readCustomChars();
   const next = custom.filter(c => c.uid !== uid);
-  await writeCustomChars(next);
+  if(!await writeCustomChars(next))throw Error('Perubahan perpustakaan gagal disimpan.');
   return next;
 }
 
@@ -277,6 +279,8 @@ export function parseCharacterJson(raw) {
   if (!data || typeof data !== 'object' || !data.actor || !data.name) {
     throw new Error('Format berkas karakter tidak valid.');
   }
+  profile(data.actor);
+  if(!validVoice(data.voiceProfile?.voiceId??''))throw Error('Voice ID karakter tidak valid.');
   return {
     uid: 'char-' + crypto.getRandomValues(new Uint32Array(2)).join(''),
     name: String(data.name).slice(0, 40),
@@ -286,6 +290,7 @@ export function parseCharacterJson(raw) {
     habitAction: data.habitAction || 'diam',
     defaultMood: data.defaultMood || 'ramah',
     voiceProfile: {
+      voiceId: String(data.voiceProfile?.voiceId || '').trim(),
       tone: String(data.voiceProfile?.tone || 'Natural'),
       speed: Number.isFinite(data.voiceProfile?.speed) ? data.voiceProfile.speed : 1,
       style: String(data.voiceProfile?.style || 'Santai'),
