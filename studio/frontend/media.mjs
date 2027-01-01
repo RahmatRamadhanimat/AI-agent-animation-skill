@@ -1,6 +1,6 @@
 import {Muxer,ArrayBufferTarget} from './mp4-muxer.mjs';
 import {fps} from './proyek.mjs';
-const rate=48000,step=rate/fps;
+import {rate,step,channels,peaks,duckEnvelope,lips} from './suara.mjs';
 const cache=new Map();
 export function encodeBytes(buffer){
   const bytes=new Uint8Array(buffer);
@@ -23,27 +23,54 @@ export async function decode(data){
   cache.set(data,mono);
   return mono;
 }
-export async function prepare(p){
-  const mix=new Float32Array(p.frames*step),lines=[],warnings=[];
-  for(const clip of [...p.lines,...(p.music?[p.music]:[])]){
-    const a=clip.audio?await decode(clip.audio):new Float32Array(0);
-    const n=(clip.end??p.frames)-clip.start;
-    if(a.length>n*step)warnings.push('Audio terpotong di frame '+(clip.end??p.frames)+'.');
-    for(let i=0;i<Math.min(a.length,n*step);i++)mix[i+clip.start*step]+=a[i]*clip.volume*p.volume;
-    if(clip===p.music)continue;
-    const mouth=[];
-    for(let f=0;f<n;f++){
-      let sum=0;
-      for(let i=f*step;i<Math.min((f+1)*step,a.length);i++)sum+=a[i]**2;
-      const level=Math.min(1,Math.sqrt(sum/step)*9);
-      const shape=clip.marks.find(m=>m.start<=f&&m.end>f)?.shape??(level>.57?'A':'MID');
-      mouth.push([level<.036?'REST':shape,level]);
-    }
-    lines.push({...clip,mouth});
+function legacyMouth(clip,a,n){
+  const mouth=[];
+  for(let f=0;f<n;f++){
+    let sum=0;
+    for(let i=f*step;i<Math.min((f+1)*step,a.length);i++)sum+=a[i]**2;
+    const level=Math.min(1,Math.sqrt(sum/step)*9);
+    const shape=clip.marks.find(m=>m.start<=f&&m.end>f)?.shape??(level>.57?'A':'MID');
+    mouth.push([level<.036?'REST':shape,level]);
   }
-  if(mix.some(v=>Math.abs(v)>1))warnings.push('Puncak audio melebihi batas. Kecilkan volume.');
-  for(let i=0;i<mix.length;i++)mix[i]=Math.max(-1,Math.min(1,mix[i]));
-  return {mix,lines,frames:p.frames,fps,warnings};
+  return mouth;
+}
+
+export async function prepare(p){
+  const mix=new Float32Array(p.frames*step),lines=[],warnings=[],waves=new Map();
+  const tracks=channels(p),active=new Uint8Array(p.frames);
+  const voices=new Map(tracks.filter(t=>t.kind==='voice').map(t=>[t.role,t]));
+  const duck=p.mixer?.duck??0;
+  // Jalur dialog tetap sesuai urutan proyek. Musik dicampur setelah deteksi ucapan.
+  for(const clip of [...p.lines,...(p.effects??[]),...(p.music?[p.music]:[])]){
+    const t=tracks.find(t=>t.kind!=='voice'&&t.settings===clip)??voices.get(clip.role);
+    const voice=t.kind==='voice';
+    const a=clip.audio?await decode(clip.audio):new Float32Array(0);
+    const end=voice?clip.end:p.frames,n=end-clip.start;
+    if(a.length>n*step)warnings.push('Audio terpotong di frame '+end+'.');
+    const len=Math.min(a.length,n*step);
+    waves.set(clip,{bins:peaks(a,len),duration:len/step});
+    const gain=t.audible?clip.volume*(voice?t.settings.volume:1):0;
+    const envelope=t.kind==='music'&&duck?duckEnvelope(active,duck):null;
+    for(let i=0;gain&&i<len;i++){
+      const sample=clip.start*step+i;
+      const v=a[i]*gain*p.volume;
+      if(envelope){
+        const f=Math.floor(sample/step);
+        mix[sample]+=v*(envelope[f]+(envelope[f+1]-envelope[f])*(i%step)/step);
+      }else mix[sample]+=v;
+      if(voice&&duck&&Math.abs(a[i]*gain)>.008)active[Math.floor(sample/step)]=1;
+    }
+    // Bisu, solo dan volume tidak mengubah akting wajah.
+    if(voice)lines.push({...clip,mouth:clip.lipSync?lips(clip,a):legacyMouth(clip,a,n)});
+  }
+  let peak=0;
+  for(let i=0;i<mix.length;i++){
+    peak=Math.max(peak,Math.abs(mix[i]));
+    mix[i]=Math.max(-1,Math.min(1,mix[i]));
+  }
+  if(peak>1)warnings.push('Puncak audio melebihi batas. Kecilkan volume.');
+  if(tracks.some(t=>t.settings.solo))warnings.push('Solo aktif. Hanya jalur solo terdengar saat ekspor.');
+  return {mix,lines,frames:p.frames,fps,warnings,peak,waves};
 }
 let ctx,source;
 export function stop(){source?.stop();source=null}

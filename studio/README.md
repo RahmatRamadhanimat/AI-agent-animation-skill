@@ -1,6 +1,36 @@
-# Rex Studio 3.5
+# Rex Studio 3.6
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
+
+## Audio & Voice Studio v3.6
+
+Klik **Audio** di linimasa atau buka **Efek → Audio & Voice Studio**. Coba dengan empat rekaman bawaan **Kopi Bikin Melek**. Semua pemrosesan dilakukan di browser. Tidak perlu akun, kunci API atau kredit suara.
+
+![Mixer Jalu dan Nara dengan jalur suara terpisah dan empat baris ekspresi](../docs/studio-v360.jpg)
+
+### Menyeimbangkan suara
+
+1. Klik gelombang untuk memindahkan posisi putar. Angka waktu memakai menit, detik dan perseratus detik. Klik waktu di baris dialog untuk mendengar campuran selama dialog itu.
+2. Atur **Volume** per tokoh. Sebagai contoh, turunkan Jalu ke 92% untuk menyesuaikan kedua dialognya. Untuk mengubah satu kalimat saja, gunakan volume klip di inspektor dialog. Pengaturan per tokoh mengalikan volume klip. Gelombang menampilkan rekaman asli, sedangkan angka dBFS menunjukkan puncak campuran sebelum pembatasan.
+3. **M** membisukan jalur. **S** hanya memperdengarkan jalur yang dipilih. Beberapa jalur bisa memakai Solo bersamaan. Bisu selalu diutamakan. Periksa kedua tombol sebelum ekspor karena WAV dan MP4 mengikuti pengaturan ini.
+4. Klik **Tambah latar** untuk satu rekaman latar atau **Efek suara** untuk menambah hingga 16 klip. Impor mulai dari posisi putar dan kolom **Mulai** menggunakan nomor frame. **Redam latar** menurunkan volume latar saat ada suara dialog. Nilai 60% menyisakan sekitar 40% dari volume latar. Efek suara tetap pada volumenya.
+5. Klik **Unduh WAV** untuk mengambil campuran draf selama durasi proyek, dalam PCM16 mono 48 kHz. **Terapkan audio** menyimpan perubahan pada proyek untuk dipakai saat ekspor video. **Undo** mengembalikan seluruh pengaturan sebelumnya. **Batal** membuang draf. Simpan proyek JSON dengan Ctrl+S.
+
+### Dialog, ekspresi dan gerak bibir
+
+- Pilih ekspresi di baris dialog atau terima saran dari kata dan tanda baca. Contohnya, “Hah?!” mendapat saran **kaget**. Periksa konteks sendiri untuk ironi dan sarkasme. Ekspresi mengatur wajah. Rekaman suara tetap sama.
+- **Sinkronkan semua dialog** mengaktifkan **Bibir ID** pada setiap klip bersuara. Bisa juga diaktifkan per dialog. Mode ini aktif saat mengimpor rekaman dialog baru. Proyek lama mempertahankan gerak bibir sebelumnya sampai diaktifkan.
+- Pilih klip di linimasa dan isi **Teks ucap** bila pelafalan berbeda dari subtitle. Misalnya, gunakan “tujuh puluh ribu” untuk subtitle “Rp70.000”. Bila kosong, Studio memakai teks subtitle. Mengubah teks tidak merekam ulang dialog.
+- Studio memperkirakan gerak bibir dari energi rekaman sebelum pencampuran dan bobot huruf. Untuk memperbaiki satu frame, geser waktu ke frame dalam klip dan pilih **Bibir F…**. Gunakan **MBP** untuk bibir rapat, **FV** untuk gigi dan bibir, **IE** untuk melebar atau **OU** untuk membulat. Pilih **Otomatis** untuk membatalkan koreksi di frame itu. Saat hening, bibir tetap diam. Musik, efek, bisu dan solo tidak mengubah animasi mulut.
+- Simpan identitas pemeran di **Character Creator → Identitas & Suara**. Unduh arahan rekaman lewat **Efek → Unduh arahan suara**. Studio hanya mengolah berkas lokal dan memeriksa metadata Voice ID. Gunakan layanan suara pilihan secara terpisah bila memerlukan rekaman baru.
+
+### Data audio untuk agen
+
+Semua bidang tambahan bersifat opsional pada proyek `rex-1`. Gunakan versi 3.6 atau lebih baru untuk membaca dan merender pengaturan audio ini.
+
+- `mixer` memuat `duck` antara 0 dan 1 serta `voices`, daftar pengaturan volume berdasarkan `role`. Satu per tokoh. Volume berada antara 0 dan 2. `mute` dan `solo` berupa boolean opsional.
+- `effects` berupa daftar klip dengan bidang yang sama seperti `music` yaitu `name`, `audio` Base64, `start` dalam frame dan `volume`. Keduanya mendukung `mute` dan `solo`.
+- Di setiap dialog, `spoken` memuat teks ucap dan `lipSync` mengaktifkan perkiraan gerak bibir Indonesia. Pertahankan `marks` yang masih cocok dengan rekaman. Setelah `window.isReady`, panggil `studio.lips(idDialog)` untuk memeriksa pasangan bentuk dan bukaan per frame. `studio.wav()` mengembalikan Blob WAV proyek yang sudah diterapkan.
 
 ## Sutradara Kamera v3.5
 
@@ -92,7 +122,7 @@ Dari akar repositori jalankan `python studio/install.py` dengan Python 3.10+. Bu
 2. Pilih Jalu di panggung. Geser waktu, ubah gerakan ke **Sapa**, lalu kembalikan ke **Diam** di frame berikutnya yang diinginkan. Perubahan posisi dan rotasi membuat pose baru. Warna, rambut dan ukuran berlaku untuk seluruh adegan.
 3. Klik **+** untuk menambah tokoh atau properti. Objek baru ditempatkan di dekat pusat set jika ruangnya tersedia. Geser X ke kanan, Y menjauhi kamera depan, Z ke atas. Gunakan **Efek** untuk mengatur lokasi, cahaya, vinyet, durasi dan audio latar.
 4. Pilih **Potong kamera** pada frame baru dan atur jarak serta sudut kamera. Ikon batas aman hanya tampil di layar kerja.
-5. Klik klip dialog untuk mengatur ekspresi, teks, volume dan rentang frame. **Dialog** menambahkan klip pada posisi saat ini. Impor rekaman WAV atau berkas audio yang didukung browser. Gerak bibir mengikuti amplitudo dan penanda bentuk mulut jika ada. Teks mengubah subtitle saja. Unggah rekaman pengganti untuk mengubah ucapan.
+5. Klik klip dialog untuk mengatur ekspresi, teks, volume dan rentang frame. **Dialog** menambahkan klip pada posisi saat ini. Impor rekaman WAV atau berkas audio yang didukung browser. Gerak bibir mengikuti amplitudo dan penanda bentuk mulut jika ada. Mode Bibir Indonesia juga menggunakan teks ucap atau subtitle untuk memperkirakan bentuk bibir. Unggah rekaman pengganti untuk mengubah ucapan.
 6. Klik **Periksa** dan putar ulang adegan. Periksa otomatis menandai potensi masalah, antara lain kepala pembicara dekat tepi, jarak antartokoh, dialog tumpang tindih dan audio terpotong. Tinjau juga benturan yang dilaporkan dan periksa hasil dengan panduan area aman.
 7. **Ctrl+S** mengunduh JSON beserta audio. Simpan sebelum menutup halaman. Gunakan ikon folder untuk membukanya lagi. Editor menyimpan riwayat urung di memori selama halaman terbuka.
 

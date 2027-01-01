@@ -1,3 +1,5 @@
+import {openMixer} from './mixer.mjs';
+import {setMark,shapes,wav,suggestEmotion} from './suara.mjs';
 import {planDialogue,kinds,styles,shotLabel} from './sinematik.mjs';
 import {validVoice,voiceFor,fps,key,shot,starter,validate,poseAt,current,issues,types,looks,sets,moods,actions,aspects,aspectKeys,dimensions,easings,easingLabels,easeValue,extractFrame} from './proyek.mjs';
 import {prepare,play,stop,download,encodeBytes,decode,mp4} from './media.mjs';
@@ -534,6 +536,14 @@ function jumpKey(dir){
   else toast(dir<0?'Sudah di keyframe pertama.':'Sudah di keyframe terakhir.');
 }
 
+function audioStudio(){
+  pause();
+  return openMixer({project:p,frame,modal,dialog,esc,icon,apply:draft=>update(d=>{
+    for(const k of ['mixer','lines','effects','music','volume'])d[k]=draft[k];
+  },true)});
+}
+click('audio-studio',audioStudio);
+
 function directorOptions(dir){
   const names=dir.roles.map(id=>p.objects.find(o=>o.id===id).name);
   return kinds.map(k=>[k,shotLabel(k,names)]);
@@ -785,6 +795,7 @@ function inspect(){
           if(s.follow===o.id)delete s.follow;
           if(s.director?.roles.includes(o.id))delete s.director;
         }
+        if(d.mixer)d.mixer.voices=d.mixer.voices.filter(v=>v.role!==o.id);
         d.objects=d.objects.filter(v=>v.id!==o.id);d.lines=d.lines.filter(v=>v.role!==o.id)},true);
     }));
   }else if(tab==='camera'){
@@ -861,6 +872,7 @@ function inspect(){
         field('smartAnim','Smart Animation (tatap, napas, kedip)',p.smartAnim!==false,'checkbox')+
       '</div>'+
       '<div class="card"><div class="card-title"><span>Audio & Musik Latar</span></div>'+
+        button('mixer-open','Audio & Voice Studio','audio','wide key')+
         num('volume','Volume utama',p.volume,0,2,.05)+
         (p.music?note(p.music.name)+num('musicAt','Mulai',p.music.start,0,p.frames-1)+num('gain','Volume latar',p.music.volume,0,2,.05)+button('delAudio','Lepas audio','trash'):'')+
         button('voice-plan','Unduh arahan suara','audio')+
@@ -874,6 +886,7 @@ function inspect(){
       on('gain',v=>update(d=>d.music.volume=v,true));
       click('delAudio',()=>update(d=>d.music=null,true));
     }
+    click('mixer-open',audioStudio);
     click('voice-plan',()=>download(new Blob([JSON.stringify(window.studio.voicePlan(),null,2)],{type:'application/json'}),'pemeran.json'));
     click('bg',()=>importAudio(null));
   }else if(l){
@@ -884,18 +897,32 @@ function inspect(){
         num('start','Mulai',l.start,0,p.frames-1)+
         num('end','Akhir',l.end,1,p.frames)+
         sel('emotion','Ekspresi',l.emotion,moods)+
+        (suggestEmotion(l.text)!==l.emotion?button('mood-hint','Saran teks · '+suggestEmotion(l.text)):'')+
+        field('spoken','Teks ucap',l.spoken??'','text','maxlength="500" placeholder="Ikuti teks"')+
         num('gain','Volume',l.volume,0,2,.05)+
       '</div>'+
       '<div class="card"><div class="card-title"><span>Rekaman & Lip-sync</span><span>'+(l.audio?l.marks.length+' mark':'Kosong')+'</span></div>'+
         (voiceFor(p,l.role)?note('Voice ID pemeran · '+voiceFor(p,l.role)):'')+
         (l.audio?field('clip-id','Voice ID rekaman',l.voiceId||'','text','maxlength="64"'):'')+
         button('voice',l.audio?'Ganti rekaman':'Impor rekaman','audio')+
-        (l.audio?button('silence','Lepas rekaman','minus'):'')+
+        (l.audio?
+          field('lip-sync','Bibir Indonesia',!!l.lipSync,'checkbox')+
+          (frame>=l.start&&frame<l.end?
+            sel('mouth-mark','Bibir F'+frame,l.marks.find(m=>m.start<=frame-l.start&&frame-l.start<m.end)?.shape||'',
+              [['','Otomatis'],...shapes.map(s=>[s,s])])+
+            note('Bentuk aktif · '+media.lines.find(v=>v.id===l.id).mouth[frame-l.start][0]+' · Saat hening bibir diam.'):
+            note('Pilih frame dalam dialog untuk mengoreksi bibir.'))+
+          button('silence','Lepas rekaman','minus'):'')+
+        button('mixer-open','Audio & Voice Studio','audio','wide key')+
         note('Seret tepi klip di linimasa untuk memotong durasi dialog.')+
       '</div>'+
       button('delLine','Hapus dialog','trash','wide danger');
     const cue=d=>d.lines.find(v=>v.id===l.id);
-    for(const k of ['role','text','start','end','emotion','gain'])on(k,v=>update(d=>cue(d)[k==='gain'?'volume':k]=v,true));
+    click('mixer-open',audioStudio);
+    click('mood-hint',()=>update(d=>cue(d).emotion=suggestEmotion(l.text),true));
+    on('lip-sync',v=>update(d=>cue(d).lipSync=v,true));
+    on('mouth-mark',v=>update(d=>setMark(cue(d),frame-l.start,v),true));
+    for(const k of ['role','text','spoken','start','end','emotion','gain'])on(k,v=>update(d=>cue(d)[k==='gain'?'volume':k]=v,true));
     on('clip-id',v=>update(d=>cue(d).voiceId=v.trim()));
     click('voice',()=>{
       const expected=voiceFor(p,l.role);
@@ -1341,7 +1368,7 @@ function importAudio(lid,voiceId=''){
       if(!lid)d.music={name:f.name,start:frame,volume:.35,audio};
       else{
         const l=d.lines.find(l=>l.id===lid);
-        Object.assign(l,{audio,voiceId,marks:[],end:Math.min(p.frames,l.start+Math.ceil(samples.length/2000))});
+        Object.assign(l,{audio,voiceId,lipSync:true,marks:[],end:Math.min(p.frames,l.start+Math.ceil(samples.length/2000))});
       }
     },true);
   });
@@ -1778,7 +1805,10 @@ window.studio={
   load,
   project:()=>structuredClone(p),
   qc,
-  voicePlan:()=>p.lines.map(({id,role,text,start,end,emotion})=>({
+  wav:()=>wav(media.mix),
+  lips:id=>structuredClone(media.lines.find(l=>l.id===id)?.mouth??[]),
+  voicePlan:()=>p.lines.map(({id,role,text,start,end,emotion,spoken,direction})=>({
+    spoken:spoken?.trim()||text,direction:direction??'',
     id,role,text,start,end,emotion,voiceId:voiceFor(p,role),model:'eleven_multilingual_v2',language:'id',
     profile:structuredClone(p.objects.find(o=>o.id===role)?.characterMeta?.voiceProfile??{})
   })),

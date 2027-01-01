@@ -10,13 +10,13 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
 
-## V3.5 · Rex Studio opsional
+## V3.6 · Rex Studio opsional
 
-**Sutradara Kamera** menyusun bidikan dari waktu dialog dua tokoh. Buka **Kamera → Sutradara dialog** dan coba adegan bawaan. Pilih sudut berdua, lewat bahu atau reaksi wajah. Pratinjau draf sebelum menerapkan. Satu kali **Undo** memulihkan susunan sebelumnya.
+**Audio & Voice Studio** memisahkan suara tiap tokoh, latar dan efek. Klik **Audio** di linimasa untuk menyeimbangkan rekaman, meredam latar saat dialog dan mengunduh WAV. Gunakan **Sinkronkan semua dialog** untuk menyesuaikan gerak bibir dengan ucapan Indonesia. Tinjau saran ekspresi per kalimat sebelum menerapkannya.
 
-![Rex Studio 3.5 menampilkan Jalu dari balik bahu Nara dan enam bidikan dialog](docs/studio-v350.jpg)
+![Rex Studio 3.6 dengan gelombang audio Jalu dan Nara serta pengaturan ekspresi](docs/studio-v360.jpg)
 
-**[Tonton Kopi Bikin Melek dengan enam bidikan (16:9, 7,5 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.5.0/docs/kopi-v350.mp4)** · [Panduan kamera dan format JSON](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio) · [World Builder v3.4](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio#world-builder-v34)
+**[Tonton Kopi Bikin Melek dengan gerak bibir Indonesia (7,5 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.6.0/docs/kopi-v360.mp4)** · [Panduan audio dan format JSON](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio) · [Sutradara Kamera v3.5](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio#sutradara-kamera-v35)
 
 **Mode bawaan tetap AI Agent.** Baca [AGENTS.md](AGENTS.md) atau pilih skill di bawah. Semua perintah lama tetap bisa berjalan tanpa folder `studio/`.
 

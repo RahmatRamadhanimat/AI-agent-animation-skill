@@ -1,3 +1,4 @@
+import {shapes} from './suara.mjs';
 import {kinds} from './sinematik.mjs';
 import {catalog} from './aset.mjs';
 import {profile} from './profil.mjs';
@@ -162,13 +163,30 @@ export function validate(p){
     check(cast.has(l.role)&&moods.includes(l.emotion)&&str(l.text,220)&&frame(l.start,p.frames-1)&&
       frame(l.end,p.frames)&&l.end>l.start,'Periksa pemeran, teks dan rentang dialog');
     if(l.voiceId!==undefined)check(validVoice(l.voiceId),'Voice ID rekaman tidak valid.');
+    if(l.lipSync!==undefined)check(typeof l.lipSync==='boolean','Mode bibir tidak valid');
+    if(l.spoken!==undefined)check(typeof l.spoken==='string'&&l.spoken.length<=500,'Teks ucap terlalu panjang');
     sound(l);
     check(Array.isArray(l.marks)&&l.marks.length<=10000&&l.marks.every(m=>
       frame(m.start,7200)&&frame(m.end,7200)&&m.end>m.start&&
-      ['REST','MID','MBP','FV','IE','OU','A'].includes(m.shape)),'Penanda bibir tidak valid');
+      shapes.includes(m.shape)),'Penanda bibir tidak valid');
   }
-  if(p.music!==null){sound(p.music);check(str(p.music.name,180)&&frame(p.music.start,p.frames-1),'Latar suara tidak valid')}
-  const total=p.lines.reduce((n,l)=>n+l.audio.length,p.music?.audio.length??0);
+  const flags=t=>check(['mute','solo'].every(k=>t[k]===undefined||typeof t[k]==='boolean'),
+    'Pengaturan bisu atau solo tidak valid');
+  if(p.mixer!==undefined){
+    check(Array.isArray(p.mixer?.voices)&&p.mixer.voices.length<=8&&num(p.mixer.duck,0,1),'Mixer tidak valid');
+    const seen=new Set();
+    for(const v of p.mixer.voices){
+      check(cast.has(v?.role)&&!seen.has(v.role)&&num(v.volume,0,2),'Jalur pemeran tidak valid');
+      seen.add(v.role);flags(v);
+    }
+  }
+  check(p.effects===undefined||Array.isArray(p.effects)&&p.effects.length<=16,'Maksimum 16 klip efek suara.');
+  let total=p.lines.reduce((n,l)=>n+l.audio.length,0);
+  for(const t of [...(p.music===null?[]:[p.music]),...(p.effects??[])]){
+    sound(t);flags(t);
+    check(str(t.name,180)&&frame(t.start,p.frames-1),'Nama atau waktu audio tidak valid');
+    total+=t.audio.length;
+  }
   check(total<=90000000,'Jumlah audio terlalu besar. Gunakan rekaman terkompresi atau pecah proyek.');
   return p;
 }
@@ -213,6 +231,8 @@ export function issues(p){
     end=Math.max(end,l.end);
     const voice=voiceFor(p,l.role);
     if(l.audio&&voice&&voice!==l.voiceId)list.push('Voice ID rekaman '+(l.voiceId?'berbeda':'belum dikonfirmasi')+' di frame '+l.start+'.');
+    if(l.audio&&(p.mixer?.voices??[]).some(v=>v.role===l.role&&v.mute))
+      list.push('Jalur pembicara dibisukan di frame '+l.start+'.');
     if(!l.audio)list.push('Dialog tanpa rekaman di frame '+l.start+'.');
     if(!p.objects.find(o=>o.id===l.role).visible)list.push('Pembicara tersembunyi di frame '+l.start+'.');
   }

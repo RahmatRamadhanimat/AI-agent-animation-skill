@@ -206,6 +206,80 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors,[])
             browser.close()
 
+    def test_v36_suara(self):
+        """Mixer luring, waveform, solo, ducking, ekspor dan koreksi bibir."""
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                   args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p = b.new_page(viewport={'width':1440,'height':900})
+            errors = []
+            p.set_default_timeout(90000)
+            p.on('pageerror', lambda e: errors.append(str(e)[:160]))
+            p.context.set_offline(True)
+            p.set_content(self.path.read_text(encoding='utf8'))
+            p.wait_for_function('window.isReady')
+            p.evaluate('studio.size(360)')
+            original = p.evaluate('studio.project()')
+            p.click('#audio-studio')
+            p.wait_for_selector('.au-graph')
+            self.assertEqual(p.locator('.au-graph svg').count(),4)
+            p.click('[data-mix="0"] [data-mode="mute"]')
+            p.click('#au-cancel')
+            self.assertEqual(p.evaluate('studio.project()'),original)
+            p.click('#audio-studio')
+            p.click('#au-auto')
+            p.click('[data-mix="1"] [data-mode="solo"]')
+            p.select_option('[data-cue="0"] select','ramah')
+            p.click('[data-cue="0"] [data-hint]')
+            p.wait_for_function('document.querySelector("#au-info").textContent.includes("Solo aktif")')
+            with p.expect_download() as dl:
+                p.click('#au-wav')
+            self.assertEqual(dl.value.path().stat().st_size,44+180*4000)
+            p.click('#au-apply')
+            p.wait_for_function("studio.project().mixer")
+            self.assertTrue(p.evaluate("""()=>{
+                const d=studio.project();
+                const a=new Float32Array(Uint8Array.from(atob(studio.sound()),c=>c.charCodeAt(0)).buffer);
+                return d.lines.every(l=>l.lipSync)&&d.lines[0].emotion==='penasaran'&&
+                    a.slice(0,84*2000).every(x=>x===0)&&a.slice(84*2000).some(x=>x!==0)&&
+                    studio.lips(d.lines[0].id).some(([k])=>k==='MBP');
+            }"""))
+            p.click('#undo')
+            self.assertEqual(p.evaluate('studio.project()'),original)
+            self.assertTrue(p.evaluate("""async()=>{
+                const {prepare,encodeBytes}=await import('gang/media.mjs');
+                const {wav,setMark,lips}=await import('gang/suara.mjs');
+                const {validate}=await import('gang/proyek.mjs');
+                const d=studio.project(),l=d.lines[0];
+                const src=Float32Array.from({length:8000},(_,i)=>i%2?.25:-.25);
+                const audio=encodeBytes(await wav(src).arrayBuffer());
+                Object.assign(l,{start:4,end:8,marks:[{start:0,end:4,shape:'MBP'}],volume:1,lipSync:true,audio});
+                setMark(l,1,'IE');
+                if(lips(l,src).map(m=>m[0]).join()!=='MBP,IE,MBP,MBP')return false;
+                if(lips(l,new Float32Array(8000)).some(m=>m[0]!=='REST'))return false;
+                d.volume=1;d.lines=[l];d.frames=24;d.shots=[d.shots[0]];
+                d.effects=[{name:'klik',audio,volume:.5,start:12}];
+                d.mixer={duck:.8,voices:[{role:l.role,volume:.5}]};
+                d.music={name:'latar',start:0,volume:1,
+                    audio:encodeBytes(await wav(Float32Array.from({length:48000},(_,i)=>i%2?.25:-.25)).arrayBuffer())};
+                validate(d);
+                const a=await prepare(d),at=f=>Math.abs(a.mix[f*2000]);
+                if(Math.abs(at(5)-.175)>.001||at(12)<=.25||Math.abs(at(22)-.25)>.001)return false;
+                d.mixer.voices[0].mute=true;d.effects[0].mute=true;
+                const muted=await prepare(d);
+                if(Math.abs(muted.mix[10001]-.25)>.001||
+                    JSON.stringify(a.lines[0].mouth)!==JSON.stringify(muted.lines[0].mouth))return false;
+                for(const fail of [d=>d.mixer.duck=2,d=>d.effects[0].start=24,d=>d.mixer.voices[0].role='missing',
+                    d=>d.mixer.voices[0].solo=2,d=>d.lines[0].lipSync='yes']){
+                    const bad=structuredClone(d);fail(bad);
+                    try{validate(bad);return false}catch{}
+                }
+                return true;
+            }"""))
+            self.assertEqual(errors,[])
+            b.close()
+
     def test_v35_kamera(self):
         """Pratinjau terpisah, riwayat, batas dialog dan kamera lintas rasio."""
         from playwright.sync_api import sync_playwright
