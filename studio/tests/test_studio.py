@@ -391,6 +391,136 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors, [])
             b.close()
 
+    def test_v34_material_dan_posisi(self):
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                   args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p = b.new_page(viewport={'width':1440,'height':900})
+            errors = []
+            p.on('pageerror',lambda e:errors.append(str(e)[:200]))
+            p.context.set_offline(True)
+            p.set_content(self.path.read_text(encoding='utf8'),timeout=90000)
+            p.wait_for_function('window.isReady',timeout=90000)
+            p.evaluate('studio.setQuality("low")')
+
+            # Periksa material hasil konstruksi, bukan sekadar nilai paint di JSON.
+            result = p.evaluate("""async()=>{
+              const T=await import('gang/lib/three/three.module.js');
+              const {buildExtraProp,EXTRA_PROP_IDS,PAINT_DEFAULTS}=await import('gang/dunia.mjs');
+              const {models}=await import('gang/model.mjs');
+              const bad=[];
+              for(const type of Object.keys(PAINT_DEFAULTS)){
+                const build=EXTRA_PROP_IDS.includes(type)?buildExtraProp:models;
+                for(const paint of [undefined,'#be135a']){
+                  const obj=build(T,type,paint);
+                  const colors=[];
+                  obj.traverse(n=>{
+                    if(n.isMesh)for(const m of [n.material].flat())colors.push('#'+m.color.getHexString());
+                  });
+                  if(!colors.includes(paint??PAINT_DEFAULTS[type]))bad.push(type);
+                }
+              }
+              return bad;
+            }""")
+            self.assertEqual(result,[])
+            p.click('[data-object="meja"]')
+            self.assertEqual(p.locator('#paint').count(),0)
+            p.evaluate("""async()=>{
+              const {key,starter}=await import('gang/proyek.mjs');
+              const project=starter(window.studioData,true);
+              project.set='Gang Melati';
+              project.frames=24;
+              const chair=(id,x)=>({id,name:id,type:'kursi-plastik',visible:true,
+                keys:[key(0,x,3.5,.12)]});
+              project.objects=[chair('kursi',-.22),{...chair('tetap',.33),locked:true}];
+              await studio.load(project);
+            }""")
+            self.assertEqual(p.input_value('#paint'),'#2563eb')
+            p.click('#grid-snap')
+            k=p.evaluate('studio.project().objects[0].keys[0]')
+            self.assertEqual(k['x']*2,round(k['x']*2))
+            self.assertEqual(p.evaluate('studio.project().objects[1].keys[0].x'),.33)
+            self.assertEqual(p.evaluate('studio.qc()'),[])
+            p.fill('#y','0')
+            p.dispatch_event('#y','change')
+            self.assertEqual(p.evaluate('studio.project().objects[0].keys[0].z'),0)
+            p.click('#undo')
+            self.assertEqual(p.evaluate('studio.project().objects[0].keys[0].z'),.12)
+            self.assertEqual(errors,[])
+            b.close()
+
+    def test_v34_world_builder(self):
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                   args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p = b.new_page(viewport={'width':1440,'height':900})
+            errors = []
+            p.on('pageerror', lambda e: errors.append(str(e)[:200]))
+            p.context.set_offline(True)
+            p.set_content(self.path.read_text(encoding='utf8'), timeout=90000)
+            p.wait_for_function('window.isReady===true', timeout=60000)
+
+            # 1. Terapkan Template Tata Dunia "Warung & Sandal"
+            p.click('[data-left="assets"]')
+            p.click('[data-world-tpl="warung-bagas"]')
+            p.click('#tpl-cancel')
+            self.assertEqual(p.evaluate('studio.project().set'), 'Kedai Sore')
+            p.click('[data-world-tpl="warung-bagas"]')
+            p.click('#tpl-replace')
+            self.assertEqual(p.evaluate('studio.project().set'), 'Gang Melati')
+            self.assertTrue(p.evaluate('studio.project().objects.some(o=>o.type==="sandal")'))
+            self.assertTrue(p.evaluate('studio.project().objects.some(o=>o.type==="warung")'))
+
+            # 2. Spawn properti ekstra "gerobak" dan ubah warna cat + taruh di lantai
+            p.click('[data-spawn-type="gerobak"]')
+            self.assertEqual(p.evaluate('studio.project().objects.at(-1).type'), 'gerobak')
+            p.fill('#paint', '#e11d48')
+            p.dispatch_event('#paint', 'change')
+            self.assertEqual(p.evaluate('studio.project().objects.at(-1).paint'), '#e11d48')
+            p.fill('#z', '0.5')
+            p.dispatch_event('#z', 'change')
+            p.click('#floor-snap')
+            self.assertEqual(p.evaluate('studio.project().objects.at(-1).keys[0].z'), 0)
+
+            p.fill('#y','3.5')
+            p.dispatch_event('#y','change')
+            p.click('#floor-snap')
+            self.assertEqual(p.evaluate('studio.project().objects.at(-1).keys[0].z'), .12)
+
+            # 3. Ganti lokasi ke Kamar Kos & pastikan render frame bersih
+            p.click('[data-tab="mix"]')
+            p.select_option('#set', 'Kamar Kos')
+            self.assertEqual(p.evaluate('studio.project().set'), 'Kamar Kos')
+            f = p.evaluate('studio.frame(0)')
+            self.assertGreater(len(f), 5000)
+            # Ulangi kasus angkot di depan Nara dan uji properti terkunci.
+            p.evaluate('''async()=>{
+              const {starter}=await import('gang/proyek.mjs');
+              const orig=starter(window.studioData);
+              orig.objects[2].locked=true;
+              orig.objects[2].keys.push({...orig.objects[2].keys[0],f:60,x:.04});
+              await studio.load(orig);
+            }''')
+            p.click('[data-left="assets"]')
+            before=p.evaluate('studio.project()')
+            p.click('[data-world-tpl="gang-sore"]')
+            p.click('#tpl-merge')
+            self.assertEqual(p.evaluate('studio.project().objects.slice(0,5)'),before['objects'])
+            p.click('#undo')
+            self.assertEqual(p.evaluate('studio.project()'),before)
+            p.click('[data-world-tpl="gang-sore"]')
+            p.click('#tpl-replace')
+            self.assertEqual(p.evaluate('studio.project().objects[2]'),before['objects'][2])
+            self.assertEqual(p.evaluate('studio.project().lines'),before['lines'])
+            self.assertFalse(p.evaluate('studio.project().objects.some(o=>o.id==="termos")'))
+            self.assertEqual(p.evaluate('studio.qc()'),[])
+            self.assertGreater(len(p.evaluate('studio.frame(95)')),5000)
+
+            self.assertEqual(errors, [])
+            b.close()
+
 
 if __name__ == '__main__':
     unittest.main()

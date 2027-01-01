@@ -1,10 +1,11 @@
 import {validVoice,voiceFor,fps,key,shot,starter,validate,poseAt,current,issues,types,looks,sets,moods,actions,aspects,aspectKeys,dimensions,easings,easingLabels,easeValue,extractFrame} from './proyek.mjs';
 import {prepare,play,stop,download,encodeBytes,decode,mp4} from './media.mjs';
-import {stage,createCharPreview} from './panggung.mjs';
+import {stage,createCharPreview,floorAt} from './panggung.mjs';
 import {saveAutosave,loadAutosave,clearAutosave,loadPrefs,savePrefs,formatTimeAgo} from './penyimpanan.mjs';
 import {ACCESSORIES,OUTFIT_PRESETS} from './aksesori.mjs';
 import {BUILTIN_CHARACTERS,loadLibrary,saveCharacter,deleteCharacter,exportCharacterJson,parseCharacterJson,randomizeLook,charToObject} from './karakter.mjs';
 import {ANIMATION_LIBRARY,ANIMATION_CATEGORIES,getAnimMeta} from './animasi.mjs';
+import {WORLD_TEMPLATES,EXTRA_PROPS,PAINT_DEFAULTS} from './dunia.mjs';
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)],data=window.studioData;
 const icons={
@@ -331,34 +332,69 @@ function buildAssetPalette(){
       '<button type="button" class="char-edit" data-edit-lib="'+i+'" title="Buka '+esc(c.name)+' di Character Creator">'+icon('pen')+'</button>'+
     '</div>';
   }).join('');
+  const propLabel=t=>{
+    const extra=EXTRA_PROPS.find(e=>e.id===t);
+    return extra?extra.label:(t[0].toUpperCase()+t.slice(1));
+  };
   const propCards=types.map(t=>
-    '<button type="button" class="asset-card" draggable="true" data-spawn-type="'+t+'" title="Seret ke panggung atau klik untuk menambah '+t+'">'+icon('cube')+'<span>'+t[0].toUpperCase()+t.slice(1)+'</span></button>'
+    '<button type="button" class="asset-card" draggable="true" data-spawn-type="'+t+'" title="Seret ke panggung atau klik untuk menambah '+esc(propLabel(t))+'">'+icon('cube')+'<span>'+esc(propLabel(t))+'</span></button>'
+  ).join('');
+  const tplCards=WORLD_TEMPLATES.map(tp=>
+    '<button type="button" class="anim-card" data-world-tpl="'+tp.id+'">'+
+      '<span class="anim-card-top"><strong>'+esc(tp.name)+'</strong><small>'+esc(tp.set)+'</small></span>'+
+      '<p>'+esc(tp.desc)+'</p>'+
+    '</button>'
   ).join('');
   $('#asset-palette').innerHTML=
     '<p class="palette-hint">Seret karakter atau properti langsung ke panggung 3D, atau klik untuk menambah di pusat adegan.</p>'+
     '<button type="button" id="new-char-btn" class="char-new-btn">'+icon('plus')+'Buat Karakter Baru</button>'+
     group('Perpustakaan Karakter <span>'+charLibrary.length+'</span>')+charCards+
-    group('Properti & Set')+'<div class="asset-grid">'+propCards+'</div>';
+    group('Template Tata Dunia <span>'+WORLD_TEMPLATES.length+'</span>')+tplCards+
+    group('Properti, Bangunan & Kendaraan <span>'+types.length+'</span>')+'<div class="asset-grid">'+propCards+'</div>';
 
-  const spawnAt=(kind,val,x=0,y=0)=>{
-    const oid=id();
-    tab='object';selected=oid;
-    if(kind==='lib'){
-      const entry=charLibrary[val];
-      if(!entry)return;
-      const obj=charToObject(entry,oid,x,y,0,0);
-      update(d=>d.objects.push(obj));
-      toast(entry.name+' ditambahkan ke adegan.');
-    }else if(kind==='actor'){
-      const prof=structuredClone(data.profiles[val]);prof.id=oid;
-      const nm=val?'Nara':'Jalu';
-      update(d=>d.objects.push({name:nm,id:oid,type:'tokoh',visible:true,keys:[key(0,+x.toFixed(2),+y.toFixed(2),0,0)],actor:prof}));
-      toast(nm+' ditambahkan di ('+x.toFixed(1)+', '+y.toFixed(1)+').');
-    }else{
-      const nm=val[0].toUpperCase()+val.slice(1);
-      update(d=>d.objects.push({name:nm,id:oid,type:val,visible:true,keys:[key(0,+x.toFixed(2),+y.toFixed(2),0,0)]}));
-      toast(nm+' ditambahkan di ('+x.toFixed(1)+', '+y.toFixed(1)+').');
+  all('[data-world-tpl]').forEach(b=>b.onclick=()=>{
+    const tp=WORLD_TEMPLATES.find(x=>x.id===b.dataset.worldTpl);
+    if(!tp)return;
+    const replaceable=p.objects.filter(o=>!o.actor&&!o.locked);
+    async function apply(replace){
+      modal.close();
+      const ok=await update(d=>{
+        // Satu transaksi agar undo mengembalikan seluruh set, termasuk animasi.
+        if(replace)d.objects=d.objects.filter(o=>o.actor||o.locked);
+        if(d.objects.length+tp.items.length>48)throw Error('Lebih dari 48 objek. Kurangi properti atau pilih Ganti.');
+        d.set=tp.set;d.look=tp.look;
+        for(const it of tp.items){
+          d.objects.push({
+            id:id(),name:it.name,type:it.type,visible:true,
+            keys:[key(0,it.x,it.y,Math.max(it.z,floorAt(tp.set,it.x,it.y)),it.yaw||0)],
+            ...(it.paint?{paint:it.paint}:{}),
+          });
+        }
+      });
+      if(ok)toast('Tata dunia “'+tp.name+'” diterapkan.');
     }
+    if(!replaceable.length)return apply(false);
+    pause();
+    dialog(tp.name,note('Gabungkan mempertahankan semua properti. Ganti menghapus '+replaceable.length+
+      ' properti beserta animasinya. Tokoh, dialog dan objek terkunci tetap disimpan.')+
+      button('tpl-merge','Gabungkan','plus','primary')+button('tpl-replace','Ganti properti','layers')+button('tpl-cancel','Batal'));
+    click('tpl-merge',()=>apply(false));
+    click('tpl-replace',()=>apply(true));
+    click('tpl-cancel',()=>modal.close());
+  });
+
+  const spawnAt=async(kind,val,x=0,y=0)=>{
+    const oid=id(),entry=charLibrary[val];
+    let obj;
+    if(kind==='lib'&&Number.isInteger(val)&&entry){
+      obj=charToObject(entry,oid,x,y,0,0);
+    }else if(kind==='type'&&types.includes(val)){
+      obj={name:propLabel(val),id:oid,type:val,visible:true,keys:[key(0,+x.toFixed(2),+y.toFixed(2))]};
+    }else return;
+    if(!await update(d=>d.objects.push(obj)))return;
+    choose(oid);
+    const pos=poseAt(obj,frame);
+    toast(obj.name+' ditambahkan di ('+pos.x.toFixed(1)+', '+pos.y.toFixed(1)+').');
   };
   click('new-char-btn',()=>{
     const base=structuredClone(BUILTIN_CHARACTERS[2]);
@@ -405,7 +441,9 @@ function buildAssetPalette(){
     const ndcX=2*(e.clientX-rect.left)/rect.width-1;
     const ndcY=1-2*(e.clientY-rect.top)/rect.height;
     const pt=view.gizmo.projectGround(ndcX,ndcY,0);
-    const info=JSON.parse(raw);
+    let info;
+    try{info=JSON.parse(raw)}catch{return}
+    if(!info||typeof info!=='object')return;
     spawnAt(info.kind,info.val,pt?Math.max(-12,Math.min(12,pt.x)):0,pt?Math.max(-12,Math.min(12,pt.y)):0);
   };
 }
@@ -462,16 +500,25 @@ all('[data-left]').forEach(b=>{
   };
 });
 
-function changeKey(fn,space=false){
+// Ikuti trotoar saat posisi mendatar berubah. Pertahankan tinggi pose melayang.
+function followFloor(set,prev,k){
+  if((prev.x!==k.x||prev.y!==k.y)&&prev.z===k.z&&prev.z<=floorAt(set,prev.x,prev.y)){
+    k.z=floorAt(set,k.x,k.y);
+  }
+}
+
+function changeKey(fn,space=false,step=.2){
   update(d=>{
     const o=d.objects.find(o=>o.id===selected);
     let k=o.keys.find(k=>k.f===frame);
     if(!k){k=poseAt(o,frame);o.keys.push(k);o.keys.sort((a,b)=>a.f-b.f)}
+    const before={...k};
     fn(k);
+    followFloor(d.set,before,k);
     if(space&&!o.locked&&!o.hold){
       validate(d);
       const {x,y}=k;
-      view.place(d,media,frame,[o.id]);
+      view.place(d,media,frame,[o.id],step);
       if(k.x!==x||k.y!==y)toast('Posisi digeser untuk menghindari tabrakan.');
     }
   });
@@ -538,7 +585,14 @@ function inspect(){
         (o.characterMeta?.voiceProfile?.tone
           ? note('Suara: '+o.characterMeta.voiceProfile.tone+' ('+o.characterMeta.voiceProfile.style+')'+(o.characterMeta.personality?' · '+o.characterMeta.personality:''))
           : '')+
-        '</div>':'')+
+        '</div>'
+        :'<div class="card"><div class="card-title"><span>Tata Dunia & Warna</span><span>'+esc(o.type)+'</span></div>'+
+          (PAINT_DEFAULTS[o.type]?field('paint','Warna cat',o.paint??PAINT_DEFAULTS[o.type],'color'):'')+
+          '<div class="kf-row">'+
+            '<button id="floor-snap" type="button">Taruh di lantai</button>'+
+            '<button id="grid-snap" type="button">Ratakan grid</button>'+
+          '</div>'+
+        '</div>')+
       (['kopi','kerupuk','termos','sandal'].includes(o.type)?
         sel('hand','Pegangan',o.hold?o.hold.actor+'/'+o.hold.side:'',[['','Lepas'],...actorList().flatMap(a=>
           [[a.id+'/L',a.name+' · kiri'],[a.id+'/R',a.name+' · kanan']])]):'')+
@@ -556,6 +610,11 @@ function inspect(){
     }));
     click('separate',()=>changeKey(()=>{},true));
     on('name',v=>update(d=>item(d).name=v.trim()));
+    if(!a){
+      on('paint',v=>update(d=>item(d).paint=v));
+      click('floor-snap',()=>changeKey(kv=>{kv.z=floorAt(p.set,kv.x,kv.y)},true));
+      click('grid-snap',()=>changeKey(kv=>{kv.x=Math.round(kv.x*2)/2;kv.y=Math.round(kv.y*2)/2},true,.5));
+    }
     if(a){
       for(const prop of ['top','pants','hair','skin','style','glasses','scale'])on(prop,v=>update(d=>{
         const actor=item(d).actor;
@@ -1056,6 +1115,9 @@ canvas.onpointerup=()=>{
   if(done.changed){
     try{
       validate(p);
+      const prev=done.before.objects.find(o=>o.id===done.objId);
+      const k=p.objects.find(o=>o.id===done.objId).keys.find(v=>v.f===frame);
+      followFloor(p.set,poseAt(prev,frame),k);
       view.place(p,media,frame,[done.objId]);
       validate(p);
     }catch(e){p=done.before;refresh();error(e);return}

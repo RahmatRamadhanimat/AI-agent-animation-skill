@@ -11,10 +11,16 @@ import {poseAt,cameraAt,fps,current,dimensions} from './proyek.mjs';
 import {createGizmo} from './gizmo.mjs';
 import {attachAccessories} from './aksesori.mjs';
 import {sampleAction,blendPoses,computeSmartLookAt,smartBlinkFrames} from './animasi.mjs';
+import {buildWorldSet,buildExtraProp,EXTRA_PROP_IDS} from './dunia.mjs';
 
 import {measure,compose,collisions,separate} from './ruang.mjs';
 
-export function floorAt(set,x,y){return 0}
+export function floorAt(set,x,y){
+  if(set==='Gang Melati'&&Math.abs(x)<=14&&y>=1.2&&y<=6.4)return .12;
+  if(set==='Jalan Raya'&&Math.abs(x)<=24&&((y>=2.3&&y<=8.1)||(y>=-7.3&&y<=-3.1)))return .16;
+  if(set==='Taman Kota'&&Math.abs(x)<=18&&y>=-.9&&y<=1.3)return .015;
+  return 0;
+}
 
 function release(object){
   const resources=new Set();
@@ -121,29 +127,15 @@ export function stage(canvas){
       if(env)release(env);
       scenery=null;
       env=new T.Group();set.add(env);name=p.set;
-      if(name==='Kedai Sore')kedai(env);
-      else{
-        const ground=new T.Mesh(new T.BoxGeometry(48,38,.1),new T.MeshStandardMaterial({
-          color:name==='Lapangan'?'#51a89a':'#a3a8ba'}));
-        ground.position.z=-.05;ground.receiveShadow=true;env.add(ground);
-        if(name==='Lapangan'){
-          for(const x of [-7,-4,3,6]){
-            const tree=models(T,'pohon');tree.position.set(x,3.7,0);env.add(tree);
-          }
-          for(const y of [-3,2]){
-            const stripe=new T.Mesh(new T.BoxGeometry(13,.06,.004),new T.MeshBasicMaterial({color:'#fbf5cb'}));
-            stripe.position.y=y;env.add(stripe);
-          }
-        }
-      }
+      buildWorldSet(T,env,name,kedai,models);
     }
-    const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.accessories||[],o.accColor||''])]));
+    const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.accessories||[],o.accColor||'',o.paint||''])]));
     for(const [id,item] of actors)if(wanted.get(id)!==item.sig){release(item.root);actors.delete(id)}
     for(const o of p.objects){
       if(!actors.has(o.id)){
         const rig=o.type==='tokoh'?spawn(kit,ct,o.actor):null;
         if(rig)attachAccessories(T,rig,o.accessories||[],o.accColor||'#ef4444',o.actor);
-        const root=rig?rig.root:models(T,o.type);
+        const root=rig?rig.root:(EXTRA_PROP_IDS.includes(o.type)?buildExtraProp(T,o.type,o.paint):models(T,o.type,o.paint));
         if(!rig)set.add(root);
         actors.set(o.id,{sig:wanted.get(o.id),root,rig,face:rig&&attachFace(rig)});
       }
@@ -345,7 +337,7 @@ export function stage(canvas){
   }
 
   // Jangan menggeser objek saat impor, pemutaran atau undo.
-  function place(p,track,f,ids){
+  function place(p,track,f,ids,step=.2){
     if(!ids.length)return;
     sync(p);
     const items=arrange(p,track,f,{layout:true});
@@ -354,12 +346,15 @@ export function stage(canvas){
       const item=items.find(it=>it.object.id===id);
       if(!item)continue;
       const o=item.object;
-      const z=poseAt(o,f).z;
-      const {x,y,shifted}=separate(item,occupied,(x,y)=>Math.max(z,floorAt(p.set,x,y)));
+      const pos=poseAt(o,f);
+      const grounded=pos.z<=floorAt(p.set,pos.x,pos.y);
+      const ground=(x,y)=>Math.max(grounded?0:pos.z,floorAt(p.set,x,y));
+      const {x,y,shifted}=separate(item,occupied,ground,step);
       if(x||y){
         const k=o.keys.find(v=>v.f===f)??(o.keys.length===1?o.keys[0]:null);
         if(!k)throw Error('Buat pose sebelum menggeser '+o.name+'.');
         k.x=+(k.x+x).toFixed(4);k.y=+(k.y+y).toFixed(4);
+        if(grounded)k.z=ground(k.x,k.y);
       }
       occupied.push(shifted);
     }
