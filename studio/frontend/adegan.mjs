@@ -1,3 +1,4 @@
+import {defaults,moodsFX,effectsFX,validateFilm} from './film.mjs';
 import {openMixer} from './mixer.mjs';
 import {setMark,shapes,wav,suggestEmotion} from './suara.mjs';
 import {planDialogue,kinds,styles,shotLabel} from './sinematik.mjs';
@@ -536,6 +537,113 @@ function jumpKey(dir){
   else toast(dir<0?'Sudah di keyframe pertama.':'Sudah di keyframe terakhir.');
 }
 
+function vfxDialog(){
+  pause();
+  let c=structuredClone(p.cinema??defaults(p.look)),f=frame,applied=false;
+  let index=Math.max(0,c.cues.findLastIndex(k=>k.start<=f&&f<k.end));
+  dialog('Cahaya & VFX',
+    '<div class="physics vfx"><div class="phys-view">'+
+    '<div class="director-screen"><canvas id="fx-canvas" aria-label="Hasil efek"></canvas></div>'+
+    '<div class="phys-strip">'+button('fx-prev','','left','sm')+
+    '<input id="fx-range" type="range" min="0" max="'+(p.frames-1)+'" aria-label="Frame efek">'+
+    button('fx-next','','right','sm')+'<b id="fx-time"></b></div>'+
+    '<div id="fx-lights"></div>'+group('Tambah efek di kursor')+
+    '<div class="fx-row">'+Object.entries(effectsFX).map(([k,v])=>button('fx-add-'+k,v,'','sm')).join('')+
+    button('fx-hit','Dari benturan','','sm')+'</div><div id="fx-tracks"></div>'+
+    '<div id="fx-status" role="status"></div></div>'+
+    '<div class="phys-settings">'+group('Tampilan adegan')+
+    num('fx-bloom','Pendar',c.bloom,0,2,.05)+num('fx-softness','Lembut bayangan',c.softness,0,6,.1)+
+    num('fx-shake','Guncangan',c.shake,0,1,.05)+'<div id="fx-fields"></div>'+
+    button('fx-apply','Terapkan','check','primary')+button('fx-cancel','Batal')+
+    (p.cinema?button('fx-off','Pulihkan cahaya biasa dan hapus efek','trash'):'')+'</div></div>');
+  const screen=$('#fx-canvas'),status=$('#fx-status');
+  function preview(at){
+    f=Math.max(0,Math.min(p.frames-1,at));
+    view.draw({...p,cinema:c},media,f,{exportMode:true});
+    screen.width=canvas.width;screen.height=canvas.height;
+    screen.getContext('2d').drawImage(canvas,0,0);
+    $('#fx-range').value=f;
+    $('#fx-time').textContent='F'+f+' / '+(p.frames-1);
+    $('#fx-prev').disabled=!f;$('#fx-next').disabled=f===p.frames-1;
+    $('#fx-tracks').style.setProperty('--at',100*f/p.frames+'%');
+    const key=c.lights.findLast(k=>k.at<=f);
+    $('#fx-lights').innerHTML='<div class="fx-row">'+c.lights.map(k=>
+      '<button class="sm" data-light="'+k.at+'" aria-pressed="'+(k===key)+'">F'+k.at+' · '+moodsFX[k.mood]+'</button>').join('')+'</div>'+
+      '<div class="fx-edit">'+sel('fx-mood','Cahaya',key.mood,Object.entries(moodsFX))+
+      button('fx-set','Pasang di F'+f,'','sm')+(key.at===f&&f?button('fx-delete','','trash','sm'):'')+'</div>';
+    $('#fx-delete')?.setAttribute('aria-label','Hapus titik cahaya');
+    all('[data-light]').forEach(b=>b.onclick=()=>preview(+b.dataset.light));
+    click('fx-set',()=>edit(()=>{
+      c.lights=c.lights.filter(k=>k.at!==f);
+      c.lights.push({at:f,mood:$('#fx-mood').value});c.lights.sort((a,b)=>a.at-b.at);
+    }));
+    click('fx-delete',()=>edit(()=>c.lights=c.lights.filter(k=>k.at!==f)));
+  }
+  function edit(fn,at=f){
+    const prev=structuredClone(c),old=index;
+    status.textContent='';
+    try{fn();validateFilm(c,p.frames)}
+    catch(e){c=prev;index=old;status.textContent=e.message;at=f}
+    fields();preview(at);
+  }
+  function fields(){
+    for(const name of ['bloom','softness','shake']){
+      $('#fx-'+name).value=c[name];
+      on('fx-'+name,v=>edit(()=>c[name]=v));
+    }
+    const k=c.cues[index];
+    $('#fx-tracks').innerHTML=c.cues.map((t,i)=>
+      '<button data-cue="'+i+'" aria-pressed="'+(i===index)+'"><span>'+effectsFX[t.kind]+'</span>'+
+      '<i><b style="left:'+100*t.start/p.frames+'%;width:'+100*(t.end-t.start)/p.frames+'%"></b></i>'+
+      '<small>'+t.start+' – '+(t.end-1)+'</small></button>').join('');
+    all('[data-cue]').forEach(b=>b.onclick=()=>{
+      index=+b.dataset.cue;const t=c.cues[index];
+      fields();preview(t.start+(t.kind==='portal'?Math.floor((t.end-t.start)/2):0));
+    });
+    $('#fx-fields').innerHTML=k?group(effectsFX[k.kind]+' · klip '+(index+1))+
+      num('fx-start','Mulai',k.start,0,k.end-1)+num('fx-last','Frame terakhir',k.end-1,k.start,p.frames-1)+
+      num('fx-scale','Skala',k.scale,.1,6,.05)+k.point.map((v,i)=>num('fx-axis'+i,['X · samping','Y · kedalaman','Z · tinggi'][i],v,-40,40,.05)).join('')+
+      num('fx-seed','Pola acak',k.seed,0,99999)+button('fx-remove','Lepas efek','trash'):
+      note('Tambahkan efek di frame pilihan. Dua titik cahaya menghasilkan transisi otomatis.');
+    if(!k)return;
+    for(const name of ['start','scale','seed'])on('fx-'+name,v=>edit(()=>k[name]=v));
+    on('fx-last',v=>edit(()=>k.end=v+1));
+    k.point.forEach((_,i)=>on('fx-axis'+i,v=>edit(()=>k.point[i]=v)));
+    click('fx-remove',()=>edit(()=>{c.cues.splice(index,1);index=Math.max(0,index-1)}));
+  }
+  function add(kind,start=f,point=[0,0,kind==='portal'?1.2:0]){
+    const end=Math.min(p.frames,start+({bolt:9,burst:24,portal:60}[kind]??96));
+    edit(()=>{
+      index=c.cues.length;
+      c.cues.push({kind,start,end,point,scale:1,seed:(start*31+index*67+19)%100000});
+    },start+(kind==='portal'?Math.floor((end-start)/2):0));
+  }
+  for(const kind of Object.keys(effectsFX))click('fx-add-'+kind,()=>add(kind));
+  click('fx-hit',()=>{
+    const e=view.inspectPhysics(p,media,f).events.find(v=>v.frame>=f);
+    const b=e&&view.inspectPhysics(p,media,e.frame).bodies.find(v=>v.id===e.object);
+    if(!b){status.textContent='Tidak ada benturan simulasi dari frame ini hingga akhir.';return}
+    add('burst',e.frame,[b.position[0],b.position[1],b.bottom+.07]);
+  });
+  $('#fx-prev').setAttribute('aria-label','Frame sebelumnya');
+  $('#fx-next').setAttribute('aria-label','Frame berikutnya');
+  $('#fx-hit').title='Buat ledakan di benturan fisika berikutnya';
+  $('#fx-range').oninput=e=>preview(+e.target.value);
+  click('fx-prev',()=>preview(f-1));click('fx-next',()=>preview(f+1));
+  click('fx-cancel',()=>modal.close());
+  async function save(off){
+    const old=frame;frame=f;
+    if(await update(d=>{if(off)delete d.cinema;else d.cinema=structuredClone(c)})){
+      applied=true;modal.close();
+    }else frame=old;
+  }
+  click('fx-apply',()=>save(false));
+  click('fx-off',()=>save(true));
+  modal.addEventListener('close',()=>{if(!applied)refresh()},{once:true});
+  fields();preview(f);
+}
+click('vfx-studio',vfxDialog);
+
 function physicsDialog(){
   pause();
   let draft=structuredClone(p),active=selected,f=frame,applied=false;
@@ -981,7 +1089,8 @@ function inspect(){
         sel('set','Lokasi',p.set,sets)+
       '</div>'+
       '<div class="card"><div class="card-title"><span>Cahaya & Efek</span></div>'+
-        sel('look','Suasana',p.look,looks)+
+        button('open-vfx','Cahaya & VFX','sun','wide key')+
+        (p.cinema?note('Cahaya mengikuti linimasa VFX.'):sel('look','Suasana',p.look,looks))+
         num('exposure','Eksposur',p.exposure,.2,2.5,.05)+
         num('vignette','Vinyet',p.vignette,0,1,.05)+
         field('subtitles','Subtitle',p.subtitles,'checkbox')+
@@ -1002,6 +1111,7 @@ function inspect(){
       on('gain',v=>update(d=>d.music.volume=v,true));
       click('delAudio',()=>update(d=>d.music=null,true));
     }
+    click('open-vfx',vfxDialog);
     click('mixer-open',audioStudio);
     click('voice-plan',()=>download(new Blob([JSON.stringify(window.studio.voicePlan(),null,2)],{type:'application/json'}),'pemeran.json'));
     click('bg',()=>importAudio(null));

@@ -1,6 +1,40 @@
-# Rex Studio 3.7
+# Rex Studio 3.8
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
+
+## Cahaya & VFX v3.8
+
+Buka **VFX** dari linimasa atau **Cahaya & VFX** dari pengaturan adegan. Gunakan penggeser untuk meninjau draf dengan kualitas ekspor. **Terapkan** menyimpan seluruh perubahan sebagai satu langkah yang bisa diurungkan. **Batal** menutup draf. Untuk kembali ke pencahayaan awal, gunakan **Pulihkan cahaya biasa dan hapus efek**. Tombol ini langsung menyimpan perubahan dan bisa diurungkan.
+
+![Dua tokoh menyaksikan portal terbuka di tengah hujan](../docs/studio-v380.jpg)
+
+### Coba Gerbang Hujan
+
+Unduh [Gerbang-Hujan.json](../examples/studio/Gerbang-Hujan.json) dalam bentuk mentah dan buka dengan ikon folder. [Video contoh](../docs/gerbang-v380.mp4) memuat 84 frame pada 24 fps. Adegan mengandung kilatan petir dan ledakan.
+
+1. Geser dari F0 ke F30. Warna lampu utama, lampu tepi, cahaya sekitar dan latar berubah dari senja ke malam. Pilih **Hangat** lalu tekan **Pasang di F30** untuk mengubah titik tersebut. Klik penanda untuk kembali ke suatu titik. Titik awal selalu ada. Tambahkan dua titik dengan suasana sama untuk menahannya selama beberapa detik.
+2. Pilih jalur **Portal** untuk melihat bagian tengah klip. Atur posisi X ke samping, Y ke kedalaman dan Z ke atas dalam meter. Coba ubah **Pendar** ke 0, lalu kembalikan ke 1,2. **Lembut bayangan** mengatur radius penyaringan bayangan. **Pola acak** mengubah susunan partikel atau cabang petir secara konsisten.
+3. Periksa F53 saat ledakan menerangi Jalu. Turunkan **Guncangan** ke 0 untuk mematikan goyangan kamera. Tombol **Periksa** di editor memperhitungkan guncangan dalam batas aman tokoh. Periksa juga apakah efek menutupi wajah atau mengganggu keterbacaan teks.
+4. Untuk membuat ledakan dari simulasi, buka [Kopi Terbang](../examples/studio/Kopi-Terbang.json), geser ke F0 lalu tekan **Dari benturan**. Ledakan dimulai saat cangkir menyentuh lantai di F31. Klip menyimpan salinan waktu benturan dan posisi dasar benda. Sesuaikan lagi jika simulasi berubah. Atur efek suara secara terpisah di panel Audio.
+
+### Data agen dan batas render
+
+Proyek lama tetap memakai pencahayaan biasa selama properti opsional `cinema` belum ditambahkan. Format proyek tetap `rex-1`. Berikut contoh nilai `cinema` untuk proyek dengan minimal 60 frame.
+
+```json
+{
+  "lights": [{"at": 0, "mood": "sore"}, {"at": 30, "mood": "malam"}],
+  "bloom": 1.2, "softness": 3.6, "shake": 0.62,
+  "cues": [
+    {"kind": "portal", "start": 17, "end": 59, "point": [0, 0.32, 1.12], "scale": 0.91, "seed": 19}
+  ]
+}
+```
+
+- **Cahaya** memakai 1–64 titik `at` yang meningkat dari frame 0. Pilih `sore`, `akrab`, `tegang` atau `malam`. Nilai `bloom` berada di rentang 0–2, `softness` 0–6 dan `shake` 0–1.
+- **Klip** mendukung hingga 24 entri `portal`, `rain`, `bolt`, `embers` atau `burst`. Frame pertama ikut dirender. Nilai `end` di JSON adalah frame pertama setelah klip sehingga F17–F58 di panel disimpan sebagai 17 dan 59. Gunakan koordinat −40 hingga 40, skala 0,1–6 dan bilangan bulat 0–99999 untuk `seed`.
+- **Render** memakai modul [mood-lighting](../skills/mood-lighting/) dan [advanced-vfx](../skills/advanced-vfx/), bayangan PCF dan pendar dua radius sebelum vinyet serta subtitle. Satu lampu tambahan mengikuti efek terkuat di tiap frame. Kualitas rendah pada kanvas utama menghemat kerja GPU dengan menonaktifkan bayangan. Panel VFX dan ekspor menggunakan kualitas tinggi. Hasil warna bisa sedikit berbeda antarperangkat.
+- **Audio** di contoh berupa efek suara sintetis yang tertanam di JSON. Klip visual baru tidak otomatis menghasilkan suara.
 
 ## Physics & Collision Studio v3.7
 

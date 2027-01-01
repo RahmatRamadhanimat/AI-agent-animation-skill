@@ -1,3 +1,4 @@
+import {film,shakeAt} from './film.mjs';
 import {articulate} from './ruas.mjs';
 import {holding,drop,ragdoll,detour,crossings} from './dinamika.mjs';
 import * as T from 'three';
@@ -57,6 +58,7 @@ export function stage(canvas){
   sun.castShadow=true;sun.shadow.mapSize.set(768,768);sun.shadow.normalBias=.008;
   Object.assign(sun.shadow.camera,{top:5,bottom:-5,left:-6,right:6,near:.2,far:20});
   scene.add(sun,rim,fill);
+  const cinema=film(set,scene,sun,rim,fill,r);
 
   // Grid bantu penempatan 3D (hanya tampil di editor, disembunyikan saat ekspor)
   const grid=new T.GridHelper(16,32,0x7c5cff,0x444963);
@@ -352,6 +354,7 @@ export function stage(canvas){
       }else faults.push(['follow/'+shot.f,'Target kamera disembunyikan']);
     }
     cam.fov=camera.fov??cam.userData.baseFov;
+    camera.shake=shakeAt(p,f);
     compose(cam,camera,shot,items,['9:16','4:5'].includes(currentAspect),
       audit?(item,type,msg)=>faults.push([item.object.id+'/'+type,item.object.name+' '+msg]):null);
     if(audit)return {items,faults};
@@ -379,6 +382,7 @@ export function stage(canvas){
     r.toneMappingExposure=p.exposure*(night?.65:1);
     scene.background=new T.Color(night?'#213153':'#92d2ea');
     scene.fog=(!exportMode&&quality==='low')?null:new T.FogExp2(night?'#182748':warm?'#86524d':'#d8e4ec',.052);
+    cinema.arrange(p,f);
   }
 
   let lastDraw;
@@ -396,6 +400,7 @@ export function stage(canvas){
       const w=canvas.width,h=canvas.height;
       ctx.imageSmoothingEnabled=quality!=='low';
       ctx.drawImage(r.domElement,0,0,w,h);
+      if(p.cinema?.bloom)cinema.bloom(ctx,w,h,p.cinema.bloom);
       if(p.vignette){
         const g=ctx.createRadialGradient(w*.5,h*.46,.17*Math.min(w,h),w*.5,h*.5,.68*Math.max(w,h));
         g.addColorStop(0,'#0000');g.addColorStop(1,'rgba(7,6,22,'+p.vignette+')');

@@ -1,3 +1,4 @@
+import {validateFilm} from './film.mjs';
 import {shapes} from './suara.mjs';
 import {kinds} from './sinematik.mjs';
 import {catalog} from './aset.mjs';
@@ -95,6 +96,7 @@ export function voiceFor(p,id){
 
 export function validate(p){
   check(p?.version==='rex-1'&&p.fps===fps&&frame(p.frames,24*300)&&p.frames>=24,'Perlu proyek rex-1, 24 fps, 1–300 detik');
+  validateFilm(p.cinema,p.frames);
   if(p.aspect!==undefined)check(aspectKeys.includes(p.aspect),'Rasio aspek tidak valid');
   if(p.smartAnim!==undefined)check(typeof p.smartAnim==='boolean','Pengaturan Smart Animation tidak valid');
   check(str(p.title,80)&&sets.includes(p.set)&&looks.includes(p.look)&&

@@ -42,11 +42,12 @@ def build(dest):
         for skill,mod in [('asset-library','model'),('asset-library','aset'),('facial-expression','wajah'),
                           ('character-physics','fisika'),('character-physics','ruas'),
                           ('collision-guard','bentur'),('world-interaction','kendali'),
+                          ('mood-lighting','cahaya'),('advanced-vfx','efek'),
                           ('cinematic-camera','kamera'),('cinematic-director','sutradara')]:
             name=mod+'.mjs'
             shutil.copy2(SKILLS/skill/'scripts'/name,src)
             modules.append(name)
-        for name in ('adegan.mjs','proyek.mjs','panggung.mjs','media.mjs','gizmo.mjs','penyimpanan.mjs','aksesori.mjs','karakter.mjs','ruang.mjs','animasi.mjs','dunia.mjs','sinematik.mjs','suara.mjs','mixer.mjs','dinamika.mjs'):
+        for name in ('adegan.mjs','proyek.mjs','panggung.mjs','media.mjs','gizmo.mjs','penyimpanan.mjs','aksesori.mjs','karakter.mjs','ruang.mjs','animasi.mjs','dunia.mjs','sinematik.mjs','suara.mjs','mixer.mjs','dinamika.mjs','film.mjs'):
             shutil.copy2(HERE/'frontend'/name,src)
             modules.append(name)
         shutil.copy2(HERE/'vendor/mp4-muxer.mjs',src)

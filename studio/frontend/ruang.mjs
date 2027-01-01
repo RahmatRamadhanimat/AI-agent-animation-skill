@@ -127,6 +127,11 @@ export function compose(cam,c,shot,items,vertical,report){
     cam.projectionMatrix.elements[9]-=shift(b.min.y,b.max.y,low,high);
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   }
+  if(c.shake){
+    cam.projectionMatrix.elements[8]+=c.shake[0];
+    cam.projectionMatrix.elements[9]+=c.shake[1];
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  }
   if(!report)return;
   for(const {actor,points} of targets){
     const [l,r,b,t]=limits;

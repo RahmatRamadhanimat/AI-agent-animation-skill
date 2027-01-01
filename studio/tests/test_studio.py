@@ -206,6 +206,76 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors,[])
             browser.close()
 
+    def test_v38_sinema(self):
+        """Draf, riwayat, pemutaran acak, pemulihan cahaya dan validasi VFX."""
+        import json
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b=pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                 args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p=b.new_page(viewport={'width':1440,'height':950})
+            p.context.set_offline(True)
+            p.set_default_timeout(90000)
+            errors=[]
+            p.on('pageerror',lambda e:errors.append(str(e)[:160]))
+            p.set_content(self.path.read_text(encoding='utf8'))
+            p.wait_for_function('window.isReady')
+            p.evaluate('studio.size(360);window.beforeFX=studio.frame(0)')
+            p.click('#vfx-studio')
+            p.click('#fx-add-portal')
+            p.click('#fx-cancel')
+            self.assertTrue(p.evaluate('!studio.project().cinema && beforeFX===studio.frame(0)'))
+            p.click('#vfx-studio')
+            p.click('#fx-add-rain')
+            p.click('#fx-next')
+            p.select_option('#fx-mood','malam')
+            p.click('#fx-set')
+            p.fill('#fx-scale','9')
+            p.press('#fx-scale','Tab')
+            self.assertIn('rentang',p.inner_text('#fx-status'))
+            p.click('#fx-apply')
+            p.wait_for_function('!!studio.project().cinema')
+            c=p.evaluate('studio.project().cinema')
+            self.assertEqual(c['lights'][1],dict(at=1,mood='malam'))
+            self.assertEqual(c['cues'][0]['scale'],1)
+            p.click('#undo')
+            p.wait_for_function('!studio.project().cinema')
+            self.assertTrue(p.evaluate('beforeFX===studio.frame(0)'))
+            p.click('#redo')
+            p.wait_for_function('!!studio.project().cinema')
+            self.assertEqual(c,p.evaluate('studio.project().cinema'))
+            p.click('#vfx-studio')
+            p.click('#fx-off')
+            p.wait_for_function('!studio.project().cinema')
+            self.assertTrue(p.evaluate('beforeFX===studio.frame(0)'))
+            demo=json.loads((STUDIO.parent/'examples/studio/Gerbang-Hujan.json').read_text())
+            p.evaluate('d=>studio.load(d)',demo)
+            result=p.evaluate("""async()=>{
+              const {validate}=await import('gang/proyek.mjs');
+              const d=studio.project();
+              const bad=[c=>c.lights[0].at=1,c=>c.lights[1].at=0,c=>c.shake=2,
+                c=>c.cues[1].end=85,c=>c.cues[0].start=-1,c=>c.cues[0].point[1]=NaN,
+                c=>c.cues[1].kind='toString',c=>c.cues[1].seed=-1,c=>c.cues[0].scale=0];
+              const rejected=bad.every(change=>{
+                const copy=structuredClone(d);change(copy.cinema);
+                try{validate(copy);return false}catch{return true}
+              });
+              const one=studio.frame(38),two=studio.frame(53);
+              studio.frame(16);studio.frame(83);
+              return [rejected,one!==two,one===studio.frame(38),two===studio.frame(53),studio.qc()];
+            }""")
+            self.assertEqual(result,[True,True,True,True,[]])
+            cup=json.loads((STUDIO.parent/'examples/studio/Kopi-Terbang.json').read_text())
+            p.evaluate('d=>studio.load(d)',cup)
+            p.click('#vfx-studio')
+            p.click('#fx-hit')
+            p.click('#fx-apply')
+            p.wait_for_function('!!studio.project().cinema')
+            hit=p.evaluate('studio.project().cinema.cues[0]')
+            self.assertEqual((hit['kind'],hit['start']),('burst',31))
+            self.assertEqual(errors,[])
+            b.close()
+
     def test_v37_meja(self):
         """Cangkir tidak boleh menembus permukaan tipis pada kecepatan tinggi."""
         from playwright.sync_api import sync_playwright
