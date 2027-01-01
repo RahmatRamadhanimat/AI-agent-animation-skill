@@ -1,4 +1,5 @@
 // Koordinat dunia Three.js (Y ke atas). Ukur mesh setelah pose diterapkan.
+import {checkSide} from './kamera.mjs';
 import * as T from 'three';
 
 export function measure(root,object,rig){
@@ -79,11 +80,11 @@ function blocker(person,items,cam){
 
 export function compose(cam,c,shot,items,vertical,report){
   const people=items.filter(it=>it.face);
-  const wide=shot.framing==='full'||shot.d>=3;
+  const wide=shot.framing==='full'||(c.axis?c.subjects.length>1:shot.d>=3);
   const auto=shot.framing!=='manual';
-  const focus=wide?people:people.sort((a,b)=>Math.abs(a.root.position.x-c.tx)-Math.abs(b.root.position.x-c.tx)).slice(0,1);
+  const focus=c.subjects?people.filter(a=>c.subjects.includes(a.object.id)):wide?people:people.sort((a,b)=>Math.abs(a.root.position.x-c.tx)-Math.abs(b.root.position.x-c.tx)).slice(0,1);
   const limits=vertical?[-.84,.68,-.56,.76]:[-.84,.84,-.84,.84];
-  const center=new T.Vector3(c.tx,c.tz,0);
+  const center=new T.Vector3(c.tx,c.tz,-(c.ty??0));
   const eye=new T.Vector3(c.x,c.z,-c.y);
   const axis=new T.Vector3(0,1,0);
   function place(angle){
@@ -95,6 +96,10 @@ export function compose(cam,c,shot,items,vertical,report){
     let clear=false;
     for(const angle of [15,-15,30,-30,48,-48,70,-70]){
       place(angle*Math.PI/180);
+      if(c.axis){
+        const {x,y,z}=cam.position;
+        try{checkSide(c.axis.a,c.axis.b,[x,-z,y],c.axis.side)}catch{continue}
+      }
       if(!focus.some(a=>blocker(a,items,cam))){clear=true;break}
     }
     if(!clear)place(0);

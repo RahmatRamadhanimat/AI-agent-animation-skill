@@ -13,6 +13,7 @@ import {attachAccessories} from './aksesori.mjs';
 import {sampleAction,blendPoses,computeSmartLookAt,smartBlinkFrames} from './animasi.mjs';
 import {buildWorldSet,buildExtraProp,EXTRA_PROP_IDS} from './dunia.mjs';
 
+import {directedCamera} from './sinematik.mjs';
 import {measure,compose,collisions,separate} from './ruang.mjs';
 
 export function floorAt(set,x,y){
@@ -114,6 +115,7 @@ export function stage(canvas){
     cam.aspect=ratio;
     // Sesuaikan FOV agar adegan vertikal/persegi tetap nyaman tanpa memotong karakter di tepi
     cam.fov=ratio>=1.5?35:Math.min(70,Math.max(35,Math.round(35*(1.6/Math.sqrt(ratio)))));
+    cam.userData.baseFov=cam.fov;
     cam.updateProjectionMatrix();
   }
 
@@ -246,7 +248,24 @@ export function stage(canvas){
     const items=measures(p);
     if(layout)return items;
     const faults=[];
-    compose(cam,cameraAt(p,f),current(p.shots,f),items,['9:16','4:5'].includes(currentAspect),
+    const shot=current(p.shots,f);
+    let camera=cameraAt(p,f);
+    if(shot.director){
+      const end=p.shots[p.shots.indexOf(shot)+1]?.f??p.frames;
+      const planned=directedCamera(shot,f,end,items,cam.aspect);
+      if(planned.warning)faults.push(['axis/'+shot.f,planned.warning]);
+      else camera=planned;
+    }else if(shot.follow){
+      const subject=items.find(it=>it.object.id===shot.follow);
+      if(subject){
+        const loc=subject.root.position;
+        camera.x+=loc.x;camera.tx+=loc.x;camera.y+=loc.y;camera.ty=loc.y;
+        camera.z+=loc.z;camera.tz+=loc.z;
+        camera.subjects=[shot.follow];
+      }else faults.push(['follow/'+shot.f,'Target kamera disembunyikan']);
+    }
+    cam.fov=camera.fov??cam.userData.baseFov;
+    compose(cam,camera,shot,items,['9:16','4:5'].includes(currentAspect),
       audit?(item,type,msg)=>faults.push([item.object.id+'/'+type,item.object.name+' '+msg]):null);
     if(audit)return {items,faults};
 

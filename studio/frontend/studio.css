@@ -595,3 +595,24 @@ dialog::backdrop{background:#05060bbf;backdrop-filter:blur(3px)}
   #names{width:96px}
   .grid{grid-template-columns:repeat(2,1fr)}
 }
+
+/* Pratinjau mandiri sebelum mengganti jalur kamera. */
+#modal:has(.director){width:min(940px,95vw)}
+.director{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px}
+.director-screen{display:flex;justify-content:center;align-items:center;height:clamp(190px,32vh,340px);background:var(--bg-deep);border-radius:9px;overflow:hidden}
+#director-preview{max-width:100%;max-height:100%;object-fit:contain}
+#director-transport{display:flex;align-items:center;justify-content:space-between;margin:10px 0 5px}
+#shot-label,#director-list span{color:var(--accent-text);font:12px monospace}
+#shot-range{width:100%;margin:4px 0 12px;accent-color:var(--accent-hi)}
+#director-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:145px;overflow:auto}
+#director-list button{display:flex;align-items:center;gap:10px;justify-content:flex-start;min-width:0;background:var(--panel);border-color:var(--edge-strong)}
+#director-list b{font-weight:500;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#director-list button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent-hi)}
+.director-settings{min-width:0}
+.director-settings .group{margin:0 0 10px}
+#director-edit{border-top:1px solid var(--edge-strong);padding-top:14px;margin-top:14px}
+#director-status{color:var(--accent-text)}
+@media(max-width:760px){
+  .director{grid-template-columns:minmax(0,1fr)}
+  #director-list{grid-template-columns:100%;max-height:98px}
+}

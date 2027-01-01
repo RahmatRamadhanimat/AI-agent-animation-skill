@@ -1,3 +1,4 @@
+import {planDialogue,kinds,styles,shotLabel} from './sinematik.mjs';
 import {validVoice,voiceFor,fps,key,shot,starter,validate,poseAt,current,issues,types,looks,sets,moods,actions,aspects,aspectKeys,dimensions,easings,easingLabels,easeValue,extractFrame} from './proyek.mjs';
 import {prepare,play,stop,download,encodeBytes,decode,mp4} from './media.mjs';
 import {stage,createCharPreview,floorAt} from './panggung.mjs';
@@ -533,6 +534,112 @@ function jumpKey(dir){
   else toast(dir<0?'Sudah di keyframe pertama.':'Sudah di keyframe terakhir.');
 }
 
+function directorOptions(dir){
+  const names=dir.roles.map(id=>p.objects.find(o=>o.id===id).name);
+  return kinds.map(k=>[k,shotLabel(k,names)]);
+}
+
+function directorDialog(){
+  pause();
+  const draft={style:'dialog',lead:3,minimum:12,side:1};
+  let shots=[],index=0,applied=false;
+  dialog('Sutradara kamera',
+    '<div class="director">'+
+      '<section class="director-view">'+
+        '<div class="director-screen"><canvas id="director-preview" aria-label="Pratinjau kamera"></canvas></div>'+
+        '<div id="director-transport">'+button('shot-back','Sebelumnya','left','sm')+
+        '<span id="shot-label"></span>'+button('shot-next','Berikutnya','right','sm')+'</div>'+
+        '<input id="shot-range" type="range" min="0" max="'+(p.frames-1)+'" aria-label="Frame pratinjau">'+
+        '<div id="director-list"></div>'+
+      '</section>'+
+      '<section class="director-settings">'+
+        group('Susunan dialog')+
+        sel('dir-style','Gaya',draft.style,styles)+
+        sel('dir-side','Sisi sumbu','1',[['1','Depan'],['-1','Sebaliknya']])+
+        num('dir-min','Durasi minimum',draft.minimum,1,96)+num('dir-lead','Antisipasi',draft.lead,0,24)+
+        note('Waktu dalam frame. Ganti gaya atau waktu untuk menyusun ulang seluruh draf.')+
+        '<div id="director-edit"></div>'+
+        '<div class="note" id="director-status" role="status"></div>'+
+        button('apply-director','Terapkan kamera','check','primary')+
+        button('cancel-director','Batal')+
+      '</section>'+
+    '</div>');
+  const screen=$('#director-preview'),range=$('#shot-range');
+  const end=i=>shots[i+1]?.f??p.frames;
+  const status=$('#director-status');
+  function preview(f){
+    const n=shots.findLastIndex(s=>s.f<=f);
+    if(n<0)return;
+    if(index!==n){index=n;controls()}
+    range.value=String(f);
+    $('#shot-label').textContent=(index+1)+' / '+shots.length+' · F'+f;
+    const draftProject={...p,shots};
+    view.draw(draftProject,media,f,{exportMode:true});
+    screen.width=canvas.width;screen.height=canvas.height;
+    screen.getContext('2d').drawImage(canvas,0,0);
+    $('#shot-back').disabled=index===0;
+    $('#shot-next').disabled=index===shots.length-1;
+    all('[data-shot-preview]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.shotPreview===index)));
+  }
+  function jump(i){
+    if(i<0||i>=shots.length)return;
+    preview(Math.floor((shots[i].f+end(i)-1)/2));
+    $('[data-shot-preview="'+i+'"]').scrollIntoView({block:'nearest'});
+  }
+  function controls(){
+    const shot=shots[index],dir=shot.director;
+    $('#director-edit').innerHTML=group('Bidikan '+(index+1))+
+      sel('dir-kind','Sudut',dir.kind,directorOptions(dir))+
+      num('dir-push','Maju (%)',Math.round(dir.dolly*1000)/10,-30,30,.5);
+    on('dir-kind',kind=>{
+      dir.kind=kind;shot.name=directorOptions(dir).find(([k])=>k===kind)[1];
+      list();preview(+range.value);
+    });
+    on('dir-push',v=>{
+      if(!Number.isFinite(v)||Math.abs(v)>30){controls();return}
+      dir.dolly=v/100;preview(+range.value);
+    });
+  }
+  function list(){
+    $('#director-list').innerHTML=shots.map((s,i)=>
+      '<button type="button" data-shot-preview="'+i+'"><span>'+s.f+'–'+(end(i)-1)+'</span><b>'+esc(s.name)+'</b></button>').join('');
+    all('[data-shot-preview]').forEach(el=>el.onclick=()=>jump(+el.dataset.shotPreview));
+  }
+  function generate(){
+    try{
+      shots=planDialogue(p,draft);
+      validate({...p,shots});
+      index=-1;list();jump(Math.min(1,shots.length-1));
+      status.textContent=shots.length+' bidikan akan mengganti '+p.shots.length+' bidikan lama. Dialog dan pose tetap. Bisa diurungkan sekali klik.';
+      $('#apply-director').disabled=false;
+    }catch(e){
+      shots=[];list();screen.width=screen.width;
+      $('#shot-back').disabled=$('#shot-next').disabled=true;
+      $('#director-edit').innerHTML='';
+      $('#apply-director').disabled=true;$('#shot-label').textContent='Belum ada draf';
+      status.textContent=e.message;
+    }
+  }
+  click('shot-back',()=>jump(index-1));
+  click('shot-next',()=>jump(index+1));
+  range.oninput=()=>preview(+range.value);
+  for(const [id,k] of [['dir-style','style'],['dir-side','side'],['dir-min','minimum'],['dir-lead','lead']]){
+    on(id,v=>{draft[k]=k==='style'?v:Number(v);generate()});
+  }
+  click('cancel-director',()=>modal.close());
+  click('apply-director',async()=>{
+    if(!shots.length)return;
+    // update menggambar frame aktif. Hindari dua render tambahan saat modal ditutup.
+    const oldFrame=frame;
+    frame=+range.value;
+    if(await update(d=>d.shots=structuredClone(shots))){
+      applied=true;modal.close();toast('Kamera diterapkan. Gunakan Undo untuk memulihkan susunan sebelumnya.');
+    }else frame=oldFrame;
+  });
+  modal.addEventListener('close',()=>{if(!applied)seek(frame)},{once:true});
+  generate();
+}
+
 function inspect(){
   const el=$('#inspect'),o=object(),c=shotNow(),l=lineNow();
   all('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
@@ -672,17 +779,30 @@ function inspect(){
       for(const kv of copy.keys)kv.x+=.58;
       selected=copy.id;update(d=>d.objects.push(copy));
     });
-    click('remove',()=>confirmBox('Hapus '+o.name+'?','Dialog milik tokoh ini ikut dihapus. Kamu bisa mengurungkan perubahan.',()=>{
-      update(d=>{for(const v of d.objects)if(v.hold?.actor===o.id)delete v.hold;d.objects=d.objects.filter(v=>v.id!==o.id);d.lines=d.lines.filter(v=>v.role!==o.id)},true);
+    click('remove',()=>confirmBox('Hapus '+o.name+'?','Dialog tokoh ini ikut dihapus dan kamera yang mengikutinya kembali ke mode bebas. Kamu bisa mengurungkan perubahan.',()=>{
+      update(d=>{for(const v of d.objects)if(v.hold?.actor===o.id)delete v.hold;
+        for(const s of d.shots){
+          if(s.follow===o.id)delete s.follow;
+          if(s.director?.roles.includes(o.id))delete s.director;
+        }
+        d.objects=d.objects.filter(v=>v.id!==o.id);d.lines=d.lines.filter(v=>v.role!==o.id)},true);
     }));
   }else if(tab==='camera'){
     el.innerHTML=
+      button('plan-camera','Sutradara dialog','camera','wide key')+
       '<div class="card"><div class="card-title"><span>Kamera Aktif</span><span>Frame '+c.f+'</span></div>'+
         sel('framing','Bingkai',c.framing||'auto',[['auto','Otomatis'],['full','Seluruh tubuh'],['manual','Manual']])+
         field('name','Nama',c.name)+num('at','Frame awal',c.f,0,p.frames-1)+
-        num('cx','Sasaran X',c.x,-30,30,.1)+num('cz','Tinggi Z',c.z,-10,30,.05)+
+        (c.director?
+          sel('active-kind','Sudut',c.director.kind,directorOptions(c.director))+
+          num('active-dolly','Gerak (%)',c.director.dolly*100,-30,30,.5)+
+          button('detach','Ganti ke kamera bebas')+ '</div>':
+        sel('follow','Ikuti tokoh',c.follow||'',[['','Posisi tetap'],...actorList().map(a=>[a.id,a.name])])+
+        num('cx',c.follow?'Offset X':'Sasaran X',c.x,-30,30,.1)+num('cz','Tinggi Z',c.z,-10,30,.05)+
         num('dist','Jarak',c.d,.75,30,.1)+num('angle','Sudut (°)',c.angle,-180,180,5)+
         num('push','Gerak maju',c.push,-2,2,.05)+
+        num('arc','Orbit (°)',c.arc??0,-180,180,1)+
+        field('smooth','Gerak halus',!!c.smooth,'checkbox')+
       '</div>'+
       '<div class="card"><div class="card-title"><span>Preset Framing</span></div>'+
         '<div class="preset-grid">'+
@@ -691,18 +811,30 @@ function inspect(){
           '<button type="button" data-cam="cu">Close-Up</button>'+
           '<button type="button" data-cam="two">Berdua</button>'+
         '</div>'+
-      '</div>'+
+      '</div>')+
       button('split','Potong di frame '+frame,'cut')+
       button('delshot','Hapus bidikan','trash','wide danger')+
       note('Seret batas kanan klip kamera di linimasa untuk menggeser waktu potong.');
-    for(const [k,n] of Object.entries({framing:'framing',name:'name',at:'f',cx:'x',cz:'z',dist:'d',angle:'angle',push:'push'}))
+    for(const [k,n] of Object.entries({framing:'framing',name:'name',at:'f',cx:'x',cz:'z',dist:'d',angle:'angle',push:'push',arc:'arc',smooth:'smooth'}))
       on(k,v=>update(d=>{
         d.shots.find(s=>s.f===c.f)[n]=v;
         d.shots.sort((a,b)=>a.f-b.f);
         if(n==='f'&&Number.isInteger(v)&&v>=0&&v<p.frames)frame=v;
       }));
+    click('plan-camera',directorDialog);
+    const changeShot=fn=>update(d=>fn(d.shots.find(s=>s.f===c.f)));
+    on('active-kind',v=>changeShot(s=>{
+      s.director.kind=v;s.name=directorOptions(s.director).find(([k])=>k===v)[1];
+    }));
+    on('active-dolly',v=>changeShot(s=>s.director.dolly=v/100));
+    click('detach',()=>changeShot(s=>{delete s.director}));
+    on('follow',v=>changeShot(s=>{
+      if(v){s.follow=v;s.x=0;s.z=1.03}
+      else delete s.follow;
+    }));
     all('[data-cam]').forEach(b=>b.onclick=()=>update(d=>{
       const s=d.shots.find(v=>v.f===c.f);
+      delete s.follow;delete s.arc;
       const o=d.objects.find(v=>v.id===selected);
       const k=o?poseAt(o,frame):{x:0,z:0};
       if(b.dataset.cam==='wide')Object.assign(s,{x:0,z:.95,d:5.4,angle:0,push:.05});
@@ -1167,7 +1299,7 @@ function cut(){
   pause();tab='camera';
   if(shotNow().f===frame){refresh();return}
   update(d=>{
-    d.shots.push({...shotNow(),f:frame,name:'Kamera '+(d.shots.length+1)});
+    d.shots.push({...structuredClone(shotNow()),f:frame,name:'Kamera '+(d.shots.length+1)});
     d.shots.sort((a,b)=>a.f-b.f);
   });
 }
@@ -1642,6 +1774,7 @@ refreshLibrary();
 // Public API (100% compatible with v3.0 & v3.1 tools & tests)
 window.setAnimationTime=s=>seek(s*fps);
 window.studio={
+  planDialogue:options=>planDialogue(p,options),
   load,
   project:()=>structuredClone(p),
   qc,

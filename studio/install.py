@@ -39,11 +39,12 @@ def build(dest):
         modules=['gerak.mjs','profil.mjs','kedai.mjs','lib/avatar.js','lib/codetex.js',
                  'lib/hair.js','lib/kit.js','lib/three/three.module.js','lib/three/three.core.js',
                  'lib/three/addons/geometries/RoundedBoxGeometry.js']
-        for skill,mod in [('asset-library','model'),('asset-library','aset'),('facial-expression','wajah')]:
+        for skill,mod in [('asset-library','model'),('asset-library','aset'),('facial-expression','wajah'),
+                          ('cinematic-camera','kamera'),('cinematic-director','sutradara')]:
             name=mod+'.mjs'
             shutil.copy2(SKILLS/skill/'scripts'/name,src)
             modules.append(name)
-        for name in ('adegan.mjs','proyek.mjs','panggung.mjs','media.mjs','gizmo.mjs','penyimpanan.mjs','aksesori.mjs','karakter.mjs','ruang.mjs','animasi.mjs','dunia.mjs'):
+        for name in ('adegan.mjs','proyek.mjs','panggung.mjs','media.mjs','gizmo.mjs','penyimpanan.mjs','aksesori.mjs','karakter.mjs','ruang.mjs','animasi.mjs','dunia.mjs','sinematik.mjs'):
             shutil.copy2(HERE/'frontend'/name,src)
             modules.append(name)
         shutil.copy2(HERE/'vendor/mp4-muxer.mjs',src)

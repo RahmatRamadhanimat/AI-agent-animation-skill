@@ -1,6 +1,41 @@
-# Rex Studio 3.4
+# Rex Studio 3.5
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
+
+## Sutradara Kamera v3.5
+
+Coba dengan adegan bawaan **Kopi Bikin Melek**. Buka **Kamera → Sutradara dialog**. Pada frame 50, lihat Jalu dari balik bahu Nara. Lompat ke frame 120 untuk melihat reaksi Jalu ketika mendengar harga kopi.
+
+![Draf enam bidikan dengan pratinjau dialog Jalu dan Nara](../docs/studio-v350.jpg)
+
+1. Pilih **Percakapan** untuk memadukan bidikan lewat bahu dengan reaksi wajah, **Ekspresi** untuk mengutamakan wajah atau **Lewat bahu** untuk menempatkan kamera dekat lawan bicara. Bila tokoh membelakangi kamera, coba sisi **Sebaliknya**. Pilihan ini berlaku di seluruh draf.
+2. Atur **Durasi minimum** dan **Antisipasi** dalam frame. Pada 24 fps, 12 frame berarti setengah detik. Antisipasi 3 memindahkan potongan tiga frame sebelum awal ucapan. Mode Percakapan memberi waktu dua kali lipat untuk ekspresi kaget, kesal, sedih atau jahil. Klip yang terlalu dekat dapat berbagi bidikan.
+3. Pilih satu bidikan atau geser pengatur waktu. Ubah **Sudut** dan **Maju (%)** untuk bidikan itu. Nilai negatif menjauhkan kamera. Mengganti gaya, sisi atau waktu global menyusun ulang seluruh draf.
+4. **Batal** mempertahankan proyek. **Terapkan kamera** mengganti seluruh jalur kamera dalam satu langkah. **Undo** mengembalikan jalur lama. Waktu dialog, suara, pose dan properti tetap. Jika waktu dialog berubah, susun ulang draf bila perlu.
+5. Klik **Periksa** setelah menerapkan dan tinjau hasilnya. Wajah yang terhalang atau tokoh yang berhimpit dapat memerlukan pemindahan properti atau penyesuaian posisi. Dalam format tegak, kamera berdua memakai sudut lebih tinggi. Kamera lewat bahu mengutamakan wajah pembicara sehingga bahu di depan bisa berada di luar bingkai.
+
+Penyusunan otomatis memerlukan **dua tokoh yang berbicara**, keduanya terlihat, dengan klip dialog yang tidak bertumpuk. Tokoh tambahan boleh hadir tanpa dialog. Untuk adegan lain, pilih kamera bebas. Gunakan **Ikuti tokoh** untuk mengunci sasaran ke posisi tokoh, **Orbit (°)** untuk mengitari sasaran dan **Gerak halus** untuk memperlambat awal dan akhir pergerakan. Beralih dari bidikan sutradara ke kamera bebas memakai posisi dasar bidikan.
+
+### Integrasi agen
+
+Setelah `window.isReady`, coba kode berikut di konsol Studio. Simpan salinan proyek terlebih dahulu bila ingin mempertahankan jalur kamera lama.
+
+```js
+const proyek = studio.project()
+const shots = studio.planDialogue({style: 'dialog', minimum: 12, lead: 3, side: 1})
+console.table(shots.map(({f, name}) => ({f, name})))
+```
+
+Panggilan di atas mengembalikan draf saja. Setelah memeriksanya, jalankan langkah berikut untuk memuat versi baru.
+
+```js
+await studio.load({...proyek, shots})
+console.log(studio.qc())
+```
+
+- Pilihan `style` adalah `dialog`, `faces` dan `shoulder`. Nilai `side` adalah `1` atau `-1`. Rentang `minimum` 1–96 dan `lead` 0–24 frame.
+- Setiap bidikan otomatis menyimpan `director` dengan `roles` berisi dua ID tokoh dalam urutan tetap, `side`, `kind` dan `dolly` antara −0,3 dan 0,3. Contoh `over-a` melihat tokoh B dari bahu A. Editor menghitung sudut dari posisi tokoh saat frame digambar.
+- Bidikan bebas mendukung `follow` berupa ID tokoh, `arc` antara −180 dan 180 derajat dan `smooth` berupa boolean. Jangan gabungkan `follow` dan `director`. Proyek lama dapat dibuka tanpa menyusun ulang kamera. Gunakan Studio 3.5 atau lebih baru untuk merender bidang tambahan ini.
 
 ## World Builder v3.4
 

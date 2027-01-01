@@ -206,6 +206,83 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors,[])
             browser.close()
 
+    def test_v35_kamera(self):
+        """Pratinjau terpisah, riwayat, batas dialog dan kamera lintas rasio."""
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                   args=['--enable-webgl', '--enable-unsafe-swiftshader'])
+            p = b.new_page(viewport={'width': 1440, 'height': 900})
+            p.set_default_timeout(60000)
+            errors = []
+            p.on('pageerror', lambda e: errors.append(str(e)[:180]))
+            p.context.set_offline(True)
+            p.set_content(self.path.read_text(encoding='utf8'), timeout=90000)
+            p.wait_for_function('window.isReady===true')
+            p.evaluate('studio.size(360)')
+            original = p.evaluate('studio.project()')
+            draft = p.evaluate('studio.planDialogue()')
+            self.assertEqual([s['f'] for s in draft], [0, 21, 81, 110, 131, 168])
+            self.assertEqual([s['director']['kind'] for s in draft],
+                             ['pair','over-b','over-a','reaction-a','reaction-b','pair'])
+            p.click('[data-tab="camera"]')
+            p.click('#plan-camera')
+            self.assertEqual(p.locator('[data-shot-preview]').count(), 6)
+            self.assertTrue(p.evaluate("document.querySelector('#director-preview').toDataURL().length>5000"))
+            p.select_option('#dir-style', 'faces')
+            p.click('#shot-next')
+            p.select_option('#dir-kind', 'pair')
+            p.click('#cancel-director')
+            self.assertEqual(p.evaluate('studio.project()'), original)
+            p.click('#plan-camera')
+            p.click('#apply-director')
+            p.wait_for_function('studio.project().shots[0].director')
+            edited = {**original, 'shots': draft}
+            self.assertEqual(p.evaluate('studio.project()'), edited)
+            p.click('#undo')
+            self.assertEqual(p.evaluate('studio.project()'), original)
+            p.click('#redo')
+            self.assertEqual(p.evaluate('studio.project()'), edited)
+            p.click('#detach')
+            role = draft[0]['director']['roles'][0]
+            p.select_option('#follow', role)
+            p.fill('#arc','35')
+            p.press('#arc','Enter')
+            p.check('#smooth')
+            self.assertTrue(p.evaluate('''role=>studio.project().shots.some(
+                s=>s.follow===role&&s.arc===35&&s.smooth&&!s.director)''',role))
+            self.assertTrue(p.evaluate("""async()=>{
+                const {validate,cameraAt}=await import('gang/proyek.mjs');
+                const {planDialogue}=await import('gang/sinematik.mjs');
+                const d=studio.project(),s=d.shots.find(x=>x.follow);
+                const end=d.shots[d.shots.indexOf(s)+1].f;
+                if(cameraAt(d,s.f).x===cameraAt(d,end-1).x)return false;
+                for(const change of [
+                    d=>d.shots[0].director.roles.reverse().fill('missing'),
+                    d=>d.shots[0].director.dolly=2,
+                    d=>d.shots[1].arc=181,d=>d.shots[1].follow='missing'
+                ]){
+                    const bad=structuredClone(d);change(bad);
+                    try{validate(bad);return false}catch{}
+                }
+                for(const change of [
+                    d=>d.lines=[],d=>d.lines[1].start=d.lines[0].end-1,
+                    d=>d.objects.find(o=>o.id===d.lines[0].role).visible=false
+                ]){
+                    const bad=structuredClone(d);change(bad);
+                    try{planDialogue(bad);return false}catch{}
+                }
+                return true
+            }"""))
+            for ratio in ['16:9', '9:16', '1:1', '4:5']:
+                p.evaluate('d=>studio.load(d)', {**edited, 'aspect': ratio})
+                self.assertEqual(p.evaluate('studio.qc()'), [], ratio)
+            self.assertTrue(p.evaluate('''()=>{
+                const a=studio.frame(95);return a!==studio.frame(110)&&a===studio.frame(95)
+            }'''))
+            self.assertEqual(errors, [])
+            b.close()
+
     def test_v31_fitur(self):
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:

@@ -1,3 +1,4 @@
+import {kinds} from './sinematik.mjs';
 import {catalog} from './aset.mjs';
 import {profile} from './profil.mjs';
 import {ACCESSORY_IDS} from './aksesori.mjs';
@@ -141,8 +142,19 @@ export function validate(p){
     check(!hands.has(hand),'Tangan ini sudah memegang benda lain.');
     hands.add(hand);
   }
-  for(const c of p.shots)check(c.framing===undefined||['auto','full','manual'].includes(c.framing),'Pilihan kamera tidak valid');
   check(sorted(p.shots,p.frames),'Kamera pertama harus pada frame 0 dan urutan harus unik');
+  for(const c of p.shots){
+    if(c.arc!==undefined)check(num(c.arc,-180,180),'Orbit kamera harus antara -180° dan 180°');
+    if(c.smooth!==undefined)check(typeof c.smooth==='boolean','Kurva gerak tidak valid');
+    if(c.follow!==undefined)check(cast.has(c.follow),'Target kamera tidak ditemukan');
+    if(c.director!==undefined){
+      const d=c.director;
+      check(!c.follow&&Array.isArray(d?.roles)&&d.roles.length===2&&d.roles[0]!==d.roles[1]&&
+        d.roles.every(id=>cast.has(id))&&kinds.includes(d.kind)&&[1,-1].includes(d.side)&&
+        num(d.dolly,-.3,.3),'Periksa kedua pemeran dan arahan kamera di frame '+c.f);
+    }
+  }
+  for(const c of p.shots)check(c.framing===undefined||['auto','full','manual'].includes(c.framing),'Pilihan kamera tidak valid');
   for(const c of p.shots)check(str(c.name,32)&&num(c.x,-30,30)&&num(c.z,-10,30)&&num(c.angle,-180,180)&&
     num(c.d,.75,30)&&num(c.push,-2,2)&&c.d-c.push>=.5,'Kamera tidak valid atau terlalu dekat');
   for(const l of p.lines){
@@ -176,7 +188,10 @@ export function poseAt(o,f){
 }
 export function cameraAt(p,f){
   const c=current(p.shots,f),end=p.shots[p.shots.indexOf(c)+1]?.f??p.frames;
-  const d=c.d-c.push*(f-c.f)/Math.max(1,end-c.f-1),a=c.angle*Math.PI/180;
+  const r=(f-c.f)/Math.max(1,end-c.f-1);
+  const t=c.smooth?r*r*(3-2*r):r;
+  const d=c.d-(c.smooth?c.push*t:c.push*(f-c.f)/Math.max(1,end-c.f-1));
+  const a=(c.angle+(c.arc??0)*t)*Math.PI/180;
   return {x:c.x+d*Math.sin(a),y:-d*Math.cos(a),z:c.z+d*.135,tx:c.x,tz:c.z};
 }
 export function extractFrame(msg){

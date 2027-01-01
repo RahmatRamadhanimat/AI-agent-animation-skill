@@ -10,17 +10,15 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
 
-## V3.4 · Rex Studio opsional
+## V3.5 · Rex Studio opsional
 
-**World Builder** menambahkan 10 properti dan empat templat. Coba **Aset → Gang Sore** lalu pilih **Gabungkan** atau **Ganti properti**. Keduanya mempertahankan tokoh, dialog dan benda yang dikunci.
+**Sutradara Kamera** menyusun bidikan dari waktu dialog dua tokoh. Buka **Kamera → Sutradara dialog** dan coba adegan bawaan. Pilih sudut berdua, lewat bahu atau reaksi wajah. Pratinjau draf sebelum menerapkan. Satu kali **Undo** memulihkan susunan sebelumnya.
+
+![Rex Studio 3.5 menampilkan Jalu dari balik bahu Nara dan enam bidikan dialog](docs/studio-v350.jpg)
+
+**[Tonton Kopi Bikin Melek dengan enam bidikan (16:9, 7,5 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.5.0/docs/kopi-v350.mp4)** · [Panduan kamera dan format JSON](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio) · [World Builder v3.4](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio#world-builder-v34)
 
 **Mode bawaan tetap AI Agent.** Baca [AGENTS.md](AGENTS.md) atau pilih skill di bawah. Semua perintah lama tetap bisa berjalan tanpa folder `studio/`.
-
-Studio mencari ruang kosong saat menempatkan properti ke grid. Objek yang dipindahkan dari trotoar ke jalan mengikuti tinggi permukaan. Pilih **Periksa** untuk melihat peringatan tabrakan atau tokoh yang tertutup sebelum ekspor.
-
-![Rex Studio 3.4 menampilkan Nara di Gang Sore, pilihan templat dan linimasa](docs/studio-v340.jpg)
-
-**[Tonton Kopi Bikin Melek (9:16, 7,5 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.3.1/docs/kopi-v331.mp4)** · [Panduan Studio dan format JSON](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio)
 
 - **AI Agent** — minta agen membuat atau merender adegan langsung dari proyekmu.
 - **Studio** — atur karakter, properti, pose, kamera, ekspresi, subtitle dan audio secara visual. Periksa adegan lalu ekspor MP4.
