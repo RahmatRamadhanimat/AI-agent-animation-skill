@@ -125,6 +125,87 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors,[])
             b.close()
 
+    def test_stabilitas(self):
+        """Periksa jalur yang sebelumnya lolos walau pembicara tidak terlihat."""
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                         args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p = browser.new_page(viewport={'width':1440,'height':900})
+            errors = []
+            p.on('pageerror', lambda e: errors.append(str(e)[:200]))
+            p.context.set_offline(True)
+            p.set_content(self.path.read_text(encoding='utf8'), timeout=90000)
+            p.wait_for_function('window.isReady', timeout=90000)
+            p.evaluate('studio.setQuality("low")')
+            result = p.evaluate("""async()=>{
+              const {poseAt,issues}=await import('gang/proyek.mjs');
+              const {parseCharacterJson,exportCharacterJson,charToObject}=await import('gang/karakter.mjs');
+              const original=studio.project(), checks={};
+              const a=original.objects[0].keys[0];
+              checks.scales=[1,8,.1].every(scale=>{
+                const keys=[{...a,scale,easing:'elastic'},{...a,scale:scale===.1?8:.1,f:24}];
+                return Array.from({length:25},(_,f)=>poseAt({keys},f).scale).every(x=>x>=.1&&x<=8);
+              });
+              const bagas=studio.library().find(x=>x.name==='Bagas');
+              bagas.voiceProfile.voiceId='demoBagas001';
+              const model=charToObject(parseCharacterJson(exportCharacterJson(bagas)),'jalu');
+              const project=structuredClone(original);
+              project.objects[0].characterMeta=model.characterMeta;
+              checks.voice=issues(project).some(m=>m.includes('Voice ID'));
+              for(const cue of project.lines)if(cue.role==='jalu')cue.voiceId='demoBagas001';
+              project.aspect='9:16';
+              await studio.load(project);
+              checks.id=studio.voicePlan()[0].voiceId;
+              checks.auto=studio.qc();
+              project.shots[0].framing='manual';
+              await studio.load(project);
+              checks.crop=studio.qc().some(m=>m.includes('area aman'));
+              const test=structuredClone(original);
+              test.frames=24;test.shots=[{...test.shots[0],framing:'manual'}];test.lines=[];
+              test.objects=[test.objects[0],{id:'bus',type:'angkot',name:'Angkot',visible:true,
+                keys:[{...a,x:-.85,y:-1.9,z:0}]}];
+              await studio.load(test);
+              checks.blocked=studio.qc().some(m=>m.includes('tertutup'));
+              test.objects[1].keys[0].y=-.12;
+              await studio.load(test);
+              checks.collision=studio.qc().some(m=>m.includes('bertabrakan'));
+              test.objects[1]={...original.objects[3],hold:{actor:'jalu',side:'R'}};
+              test.objects[0].keys[0].action='sapa';
+              await studio.load(test);
+              studio.size(360);
+              const snapshot=studio.frame(12);
+              studio.frame(1);
+              checks.seek=snapshot===studio.frame(12);
+              return checks;
+            }""")
+            self.assertEqual(result,dict(scales=True,voice=True,id='demoBagas001',auto=[],
+                                         crop=True,blocked=True,collision=True,seek=True))
+            # Gunakan waktu audio terkendali. Putaran berikut harus menggambar frame 1.
+            frames = p.evaluate("""()=>{
+              let now=0, callback;
+              const old=window.requestAnimationFrame;
+              window.requestAnimationFrame=cb=>{callback=cb};
+              window.AudioContext=class {
+                get currentTime(){return now}
+                resume(){}
+                createBuffer(){return {copyToChannel(){}}}
+                createBufferSource(){return {connect(){},start(){},stop(){}}}
+              };
+              const click=id=>document.getElementById(id).click();
+              click('loop');click('play');
+              const frames=[];
+              for(const t of [.25,1.01,1.06,2.02,2.07]){
+                now=t;const fn=callback;callback=null;fn?.();
+                frames.push(document.querySelector('#frame').textContent.split(' ')[1]);
+              }
+              click('play');window.requestAnimationFrame=old;
+              return frames;
+            }""")
+            self.assertEqual(frames,['6','0','1','0','1'])
+            self.assertEqual(errors,[])
+            browser.close()
+
     def test_v31_fitur(self):
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:

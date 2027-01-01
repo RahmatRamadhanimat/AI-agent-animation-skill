@@ -10,13 +10,17 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
 
-## V3.0 · Rex Studio opsional
+## V3.4 · Rex Studio opsional
+
+**World Builder** menyediakan empat templat adegan dengan pilihan untuk menggabungkan atau mengganti properti. Objek terkunci dan dialog tetap tersimpan.
 
 **Mode bawaan tetap AI Agent.** Baca [AGENTS.md](AGENTS.md) atau pilih skill di bawah. Semua perintah lama tetap bisa berjalan tanpa folder `studio/`.
 
+**Yang berubah di v3.3.1** — Studio dapat menyesuaikan kamera untuk Shorts, memeriksa penghalang wajah dan benturan, serta mencocokkan Voice ID rekaman dengan pemeran. Putar ulang, skala elastis, dan pemulihan setelah undo juga diperbaiki.
+
 ![Rex Studio menampilkan Jalu dan Nara, dialog, linimasa kamera dan bentuk gelombang audio](docs/studio-v30.jpg)
 
-**[Tonton Kopi Bikin Melek](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.0.0/docs/kopi-v30.mp4)** · [Panduan Studio dan format JSON](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/v3.0.0/studio)
+**[Tonton Kopi Bikin Melek (contoh v3.0)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.0.0/docs/kopi-v30.mp4)** · [Panduan Studio dan format JSON](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio)
 
 - **AI Agent** — minta agen membuat atau merender adegan langsung dari proyekmu.
 - **Studio** — atur karakter, properti, pose, kamera, ekspresi, subtitle dan audio secara visual. Periksa adegan lalu ekspor MP4.
@@ -169,7 +173,7 @@ Buka [demo lokal](http://127.0.0.1:8765/) dan pilih **Putar dengan suara**. [Aud
 
 ![Jalu memesan kopi, mendengar harga dan langsung terbelalak](docs/kopi-v22.jpg)
 
-**[Tonton Kopi Bikin Melek](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v2.2.0/docs/kopi-v22.mp4)** · [Panduan dan perintah](docs/v22.md) · [Dialog dan klip](examples/v22)
+**[Tonton Kopi Bikin Melek (contoh v3.0)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v2.2.0/docs/kopi-v22.mp4)** · [Panduan dan perintah](docs/v22.md) · [Dialog dan klip](examples/v22)
 
 Jalu minta kopi supaya matanya melek. Nara cukup menyebut harganya. Demo 7,5 detik ini memakai dua suara sintetis Indonesia, empat baris dialog dan ekspresi yang mengikuti reaksi masing-masing tokoh.
 
