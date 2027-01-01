@@ -135,13 +135,23 @@ export function validate(p){
       if(k.blend!==undefined)check(frame(k.blend,48),'Durasi transisi harus 0–48 frame');
     }
   }
-  const hands=new Set();
+  for(const o of p.objects)if(o.physics!==undefined){
+    const d=o.physics;
+    check(d&&frame(d.start,p.frames-1)&&num(d.gravity,.5,30)&&
+      Array.isArray(d.velocity)&&d.velocity.length===(o.actor?2:3)&&d.velocity.every(v=>num(v,-30,30))&&
+      (o.actor?num(d.spin,-18,18):num(d.bounce,0,.95)),'Periksa waktu, gravitasi dan kecepatan fisika '+o.name);
+  }
+  const hands=new Map();
   for(const o of p.objects)if(o.hold!==undefined){
     check(['kopi','kerupuk','termos','sandal'].includes(o.type)&&cast.has(o.hold?.actor)&&
       ['L','R'].includes(o.hold.side),'Periksa properti, tokoh dan tangan yang memegangnya.');
     const hand=o.hold.actor+o.hold.side;
-    check(!hands.has(hand),'Tangan ini sudah memegang benda lain.');
-    hands.add(hand);
+    const start=o.hold.start===undefined?0:o.hold.start,end=o.physics?.start??p.frames-1;
+    check(frame(start,end),'Frame ambil harus sebelum atau saat pelepasan.');
+    if(!hands.has(hand))hands.set(hand,[]);
+    const intervals=hands.get(hand);
+    check(!intervals.some(([a,b])=>a<=end&&b>=start),'Tangan ini sudah memegang benda lain.');
+    intervals.push([start,end]);
   }
   check(sorted(p.shots,p.frames),'Kamera pertama harus pada frame 0 dan urutan harus unik');
   for(const c of p.shots){

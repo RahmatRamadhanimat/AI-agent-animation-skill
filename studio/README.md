@@ -1,6 +1,46 @@
-# Rex Studio 3.6
+# Rex Studio 3.7
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
+
+## Physics & Collision Studio v3.7
+
+Pilih **Fisika** di linimasa. Di inspektor objek, tombol **Fisika dan benturan** membuka panel yang sama. Semua pengaturan berlaku pada draf. **Terapkan fisika** menyimpan perubahan sebagai satu langkah yang bisa diurungkan. **Batal** mempertahankan adegan awal. Proyek lama tetap memakai pose dan pegangan yang sudah ada.
+
+![Cangkir memantul di depan kedai saat Jalu terpental dan Nara terkejut](../docs/studio-v370.jpg)
+
+### Coba Kopi Terbang
+
+Buka [proyek contoh](../examples/studio/Kopi-Terbang.json) lewat ikon folder. Unduh berkas JSON mentah dari GitHub terlebih dahulu. Proyek ini menggunakan properti kedai, dua tokoh dan efek suara pendek. Satu detik terdiri atas 24 frame.
+
+1. Pilih **Cangkir** di panel Fisika. Dari frame 0 sampai 14, cangkir mengikuti tangan kanan Jalu. Setelah frame 14, cangkir bergerak dari posisi telapak dengan kecepatan X 1,48 m/s dan kecepatan naik 2,18 m/s.
+2. Klik **F31** untuk memeriksa pantulan pertama. Gunakan panah di samping penggeser untuk melihat satu frame sebelum dan sesudah benturan. Pantulan 55% mempertahankan 55% kecepatan tegak lurus permukaan sesudah kontak. Atur 0% untuk menghentikan pantulan.
+3. Pilih **Jalu** dan geser waktu dari frame 39 hingga 65. Ragdoll membuat lengan dan kaki ikut bergerak saat Jalu terpental. Kecepatan maju negatif melempar tokoh ke belakang. Putaran diukur dalam radian per detik.
+4. Coba ubah gravitasi, lalu klik **Batal** untuk kembali ke contoh. Efek suara dalam contoh mengikuti waktu benturan awal. Jika lintasan berubah, pindahkan awal efek di **Audio** mengikuti frame kontak baru.
+
+### Membuat simulasi
+
+- **Benda** — pilih properti, aktifkan **Gravitasi**, tentukan frame awal, kecepatan X, Y dan naik dalam meter per detik, serta pantulan. Z positif mengarah ke atas. Cangkir, kerupuk, termos dan sandal juga mendukung pegangan kiri atau kanan. **Ambil** memasang benda ke tangan pada frame itu. **Lepas** adalah frame terakhir benda masih menempel. Tanpa gravitasi, pegangan berlanjut sampai akhir. Satu tangan tidak bisa memegang dua benda pada frame yang sama.
+- **Tokoh** — aktifkan **Ragdoll** pada frame benturan. Gunakan ruang yang cukup dan lantai datar. Setelah frame awal, simulasi mengambil alih posisi serta gerak tubuh hingga akhir klip. Menonaktifkan fisika membuka kembali animasi asli.
+- **Rapikan benda statis** mencoba memindahkan properti yang bertumpuk pada frame pratinjau. Benda besar didahulukan. Tokoh, objek terkunci, benda yang dipegang, objek bersimulasi dan properti dengan beberapa pose tidak dipindahkan. Tinjau hubungan dengan perabot penopang setelah koreksi.
+- **Hindari perabot** memerlukan tokoh tanpa ragdoll dengan minimal dua pose. Studio menyisipkan titik belok di antara pose awal dan akhir di lantai. Batas waktu tetap. Sediakan cukup waktu untuk berbelok dan sesuaikan arah hadap bila perlu.
+- Klik **Periksa** setelah menerapkan. Studio memeriksa tumpang tindih per bagian mesh dan memperingatkan lintasan cepat yang melewati penghalang statis di antara dua sampel. Periksa kontak visual, gerak tangan, jalur tokoh lain dan batas kamera sebelum ekspor.
+
+### Batas simulasi dan data agen
+
+Gerak benda memakai kotak sejajar sumbu, empat langkah per frame dan penghalang statis. Orientasi benda tetap sejak lepas. Benda bergerak tidak saling memberi impuls. Ragdoll bekerja pada bidang vertikal searah hadap dengan kontak lantai. Perabot dan tokoh lain tidak menahan ragdoll. Rute memakai denah perabot statis, tanpa prediksi lintasan tokoh lain atau dinding dekorasi. Benturan yang terdeteksi bisa berupa peringatan dari kotak pembatas. Tinjau pratinjau untuk memastikan kontak sebenarnya.
+
+Bidang tambahan pada objek `rex-1` bersifat opsional. Gunakan Studio 3.7 atau lebih baru untuk merender simulasi. Contoh untuk cangkir di tangan kanan Jalu
+
+```json
+{
+  "hold": {"actor": "jalu", "side": "R", "start": 0},
+  "physics": {"start": 14, "gravity": 9.81, "velocity": [1.48, 0, 2.18], "bounce": 0.55}
+}
+```
+
+Tokoh memakai `physics.velocity` berisi dua angka untuk gerak maju dan naik serta `spin` sebagai pengganti `bounce`. Gunakan nomor frame mulai 0. Gravitasi 0,5–30 m/s², kecepatan −30 hingga 30 m/s per komponen, pantulan 0–0,95, putaran −18 hingga 18 rad/s.
+
+Setelah `window.isReady`, gunakan `studio.physics(frame)` untuk membaca `bodies`, `contacts`, `events` dan `failures`. Kontak menunjukkan tumpang tindih saat itu. Peristiwa memuat waktu benturan di seluruh simulasi. `studio.corrected(frame)` memberi salinan proyek beserta daftar `changes`. `studio.rerouted('jalu')` memberi salinan beserta jumlah `turns`. Setelah meninjau hasil, muat dengan `await studio.load(hasil.project)` dan jalankan `studio.qc()`.
 
 ## Audio & Voice Studio v3.6
 

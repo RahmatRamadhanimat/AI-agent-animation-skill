@@ -536,6 +536,120 @@ function jumpKey(dir){
   else toast(dir<0?'Sudah di keyframe pertama.':'Sudah di keyframe terakhir.');
 }
 
+function physicsDialog(){
+  pause();
+  let draft=structuredClone(p),active=selected,f=frame,applied=false;
+  const visible=draft.objects.filter(o=>o.visible);
+  if(!visible.length){toast('Tampilkan setidaknya satu tokoh atau benda.');return}
+  if(!visible.some(o=>o.id===active))active=visible[0].id;
+  const find=()=>draft.objects.find(o=>o.id===active);
+  const name=id=>draft.objects.find(o=>o.id===id)?.name??'latar';
+  dialog('Physics & Collision Studio',
+    '<div class="physics"><div class="phys-view">'+
+      '<div class="director-screen"><canvas id="phys-canvas" aria-label="Pratinjau gerak"></canvas></div>'+
+      '<div class="phys-strip">'+button('phys-prev','', 'left','sm')+
+      '<input id="phys-range" type="range" min="0" max="'+(p.frames-1)+'" aria-label="Frame simulasi">'+
+      button('phys-next','','right','sm')+'<b id="phys-time"></b></div>'+
+      '<div id="phys-readout"></div>'+group('Kontak dan benturan')+
+      '<div id="phys-events"></div><div id="phys-info" role="status"></div></div>'+
+      '<div class="phys-settings">'+sel('phys-object','Objek',active,visible.map(o=>[o.id,o.name]))+
+      '<div id="phys-fields"></div>'+
+      '<div class="phys-actions">'+button('phys-fix','Rapikan benda statis','grid','wide')+
+      button('phys-route','Hindari perabot','move','wide')+'</div>'+
+      note('Koreksi berlaku pada draf. Periksa kembali sepanjang linimasa setelah menerapkan.')+
+      button('phys-apply','Terapkan fisika','check','primary')+button('phys-cancel','Batal')+'</div></div>');
+  const screen=$('#phys-canvas'),info=$('#phys-info');
+  function preview(at){
+    f=Math.min(p.frames-1,Math.max(0,at));
+    const {bodies,events,contacts,failures}=view.inspectPhysics(draft,media,f);
+    view.draw(draft,media,f,{exportMode:true});
+    screen.width=canvas.width;screen.height=canvas.height;
+    screen.getContext('2d').drawImage(canvas,0,0);
+    $('#phys-time').textContent='F'+f+' / '+(p.frames-1);
+    $('#phys-range').value=f;
+    $('#phys-prev').disabled=!f;$('#phys-next').disabled=f===p.frames-1;
+    const it=bodies.find(b=>b.id===active);
+    const mode=it?.heldBy?'Dipegang '+name(it.heldBy):f>=find().physics?.start?'Simulasi':'Pose';
+    $('#phys-readout').innerHTML=it?'<b>'+esc(mode)+'</b><span>Dasar '+it.bottom.toFixed(2)+' m</span><span>Puncak '+it.top.toFixed(2)+' m</span>':'Objek tidak terlihat';
+    const unique=[...new Map(events.filter(e=>e.object===active).map(e=>[e.frame,e])).values()];
+    $('#phys-events').innerHTML=unique.slice(0,36).map(e=>
+      '<button data-contact="'+e.frame+'"><b>F'+e.frame+'</b> '+esc(e.target)+' · '+e.speed.toFixed(1)+' m/s</button>').join('')||note('Belum ada benturan simulasi untuk objek ini.');
+    all('[data-contact]').forEach(b=>b.onclick=()=>preview(+b.dataset.contact));
+    $('#phys-apply').disabled=!!failures.length;
+    info.textContent=failures.length?failures[0].message+' · F'+failures[0].f:
+      contacts.length?contacts.slice(0,3).map(pair=>pair.map(name).join(' × ')).join(', '):
+      'Tidak ada objek bertumpuk di frame ini.';
+    info.classList.toggle('warning',!!(failures.length||contacts.length));
+  }
+  function change(fn){
+    const prev=structuredClone(draft.objects);
+    try{
+      const msg=fn(find());
+      validate(draft);view.sync(draft);fields();preview(f);
+      if(typeof msg==='string'&&!$('#phys-apply').disabled)info.textContent=msg;
+    }catch(e){
+      draft.objects=prev;view.sync(draft);fields();preview(f);info.textContent=e.message;
+      info.classList.add('warning');
+    }
+  }
+  function fields(){
+    const o=find(),d=o.physics,a=!!o.actor;
+    const canHold=['kopi','kerupuk','termos','sandal'].includes(o.type);
+    $('#phys-route').hidden=!a;
+    $('#phys-route').disabled=!!(o.locked||d||o.keys.length<2);
+    $('#phys-fields').innerHTML=o.locked?note('Buka kunci objek untuk mengubah geraknya.'):
+      (canHold?sel('phys-hand','Pegangan',o.hold?o.hold.actor+'/'+o.hold.side:'',
+        [['','Tanpa tangan'],...draft.objects.filter(v=>v.actor&&v.visible).flatMap(v=>['L','R'].map(side=>
+          [v.id+'/'+side,v.name+(side==='L'?' · kiri':' · kanan')]))])+
+        (o.hold?num('phys-pick','Ambil',o.hold.start??0,0,d?.start??p.frames-1):''):'')+
+      field('phys-enabled',a?'Ragdoll':'Gravitasi',!!d,'checkbox')+
+      (d?num('phys-start',a?'Mulai jatuh':o.hold?'Lepas':'Frame awal',d.start,0,p.frames-1)+
+        num('phys-gravity','Gravitasi (m/s²)',d.gravity,.5,30,.01)+
+        d.velocity.map((v,i)=>num('phys-v'+i,(a?['Maju','Naik']:['X','Y','Naik'])[i]+' (m/s)',v,-30,30,.1)).join('')+
+        (a?num('phys-spin','Putar (rad/s)',d.spin,-18,18,.1):num('phys-bounce','Pantulan (%)',d.bounce*100,0,95,1))+
+        button('phys-jump','Ke frame '+d.start,'timeline','wide key'):
+        note(a?'Aktifkan ragdoll untuk jatuh searah hadap. Dua pose atau lebih dapat dialihkan mengitari perabot.':
+          'Aktifkan gravitasi untuk menjatuhkan atau melempar benda dari posisi pada frame awal.'));
+    on('phys-enabled',v=>change(o=>{
+      if(!v)delete o.physics;
+      else o.physics={start:Math.max(f,o.hold?.start??0),gravity:9.81,...(a?
+        {velocity:[-.75,.9],spin:4.5}:{velocity:[0,0,0],bounce:.36})};
+    }));
+    on('phys-hand',v=>change(o=>{
+      if(!v)delete o.hold;
+      else{const [actor,side]=v.split('/');o.hold={actor,side,start:o.hold?.start??0}}
+    }));
+    on('phys-pick',v=>change(o=>o.hold.start=v));
+    for(const k of ['start','gravity','spin','bounce'])
+      on('phys-'+k,v=>change(o=>o.physics[k]=k==='bounce'?v/100:v));
+    d?.velocity.forEach((_,i)=>on('phys-v'+i,v=>change(o=>o.physics.velocity[i]=v)));
+    click('phys-jump',()=>preview(d.start));
+  }
+  on('phys-object',v=>{active=v;fields();preview(f)});
+  click('phys-fix',()=>change(()=>{
+    const moved=view.correct(draft,media,f);
+    return moved.length?'Digeser di draf · '+moved.map(m=>m.name).join(', '):'Tidak ada benda statis yang perlu digeser.';
+  }));
+  click('phys-route',()=>change(()=>{
+    const n=view.reroute(draft,media,active);
+    return n?n+' titik belok ditambahkan.':'Tidak ada perabot di lintasan datar.';
+  }));
+  click('phys-prev',()=>preview(f-1));
+  click('phys-next',()=>preview(f+1));
+  $('#phys-range').oninput=e=>preview(+e.target.value);
+  click('phys-cancel',()=>modal.close());
+  click('phys-apply',async()=>{
+    const oldFrame=frame,oldSelected=selected,oldTab=tab;
+    frame=f;selected=active;tab='object';
+    if(await update(d=>d.objects=draft.objects)){
+      applied=true;modal.close();toast('Fisika diterapkan. Klik Periksa untuk memeriksa semua frame.');
+    }else{frame=oldFrame;selected=oldSelected;tab=oldTab}
+  });
+  modal.addEventListener('close',()=>{if(!applied)refresh()},{once:true});
+  view.sync(draft);fields();preview(frame);
+}
+click('physics-studio',physicsDialog);
+
 function audioStudio(){
   pause();
   return openMixer({project:p,frame,modal,dialog,esc,icon,apply:draft=>update(d=>{
@@ -713,6 +827,7 @@ function inspect(){
       (['kopi','kerupuk','termos','sandal'].includes(o.type)?
         sel('hand','Pegangan',o.hold?o.hold.actor+'/'+o.hold.side:'',[['','Lepas'],...actorList().flatMap(a=>
           [[a.id+'/L',a.name+' · kiri'],[a.id+'/R',a.name+' · kanan']])]):'')+
+      button('open-physics',o.physics?'Fisika · F'+o.physics.start:'Fisika dan benturan','cube','wide key')+
       button('separate','Cari ruang kosong','move')+
       button('remove','Hapus objek','trash','wide danger');
 
@@ -725,6 +840,7 @@ function inspect(){
       if(!v)delete item(d).hold;
       else{const [actor,side]=v.split('/');item(d).hold={actor,side}}
     }));
+    click('open-physics',physicsDialog);
     click('separate',()=>changeKey(()=>{},true));
     on('name',v=>update(d=>item(d).name=v.trim()));
     if(!a){
@@ -1801,6 +1917,9 @@ refreshLibrary();
 // Public API (100% compatible with v3.0 & v3.1 tools & tests)
 window.setAnimationTime=s=>seek(s*fps);
 window.studio={
+  physics:f=>view.inspectPhysics(p,media,f??frame),
+  corrected:(f=frame)=>{const project=structuredClone(p);return {project,changes:view.correct(project,media,f)}},
+  rerouted:id=>{const project=structuredClone(p);return {project,turns:view.reroute(project,media,id)}},
   planDialogue:options=>planDialogue(p,options),
   load,
   project:()=>structuredClone(p),

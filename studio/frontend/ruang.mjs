@@ -21,7 +21,7 @@ function overlap(a,b){
 }
 
 function intersects(a,b){
-  if(a.object.hold?.actor===b.object.id||b.object.hold?.actor===a.object.id)return false;
+  if(a.heldBy===b.object.id||b.heldBy===a.object.id)return false;
   if(!overlap(a.box,b.box))return false;
   return a.parts.some(x=>overlap(x,b.box)&&b.parts.some(y=>overlap(x,y)));
 }

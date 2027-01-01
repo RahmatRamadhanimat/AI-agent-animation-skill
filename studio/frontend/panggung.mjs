@@ -1,3 +1,5 @@
+import {articulate} from './ruas.mjs';
+import {holding,drop,ragdoll,detour,crossings} from './dinamika.mjs';
 import * as T from 'three';
 import {createAvatarKit} from './lib/avatar.js';
 import {HAIR} from './lib/hair.js';
@@ -85,7 +87,7 @@ export function stage(canvas){
   let env,name,quality='high',showGrid=false,currentAspect='16:9',currentWidth=768;
   let lastSelectedId=null,scenery;
   const backdrop={id:'@set',name:'latar'};
-  function measures(p){
+  function measures(p,f){
     set.updateMatrixWorld(true);
     if(!scenery){
       scenery=measure(env,backdrop);
@@ -95,7 +97,7 @@ export function stage(canvas){
     const items=[];
     for(const o of p.objects)if(o.visible){
       const it=actors.get(o.id);
-      if(it.root.visible)items.push(measure(it.root,o,it.rig));
+      if(it.root.visible)items.push({...measure(it.root,o,it.rig),heldBy:holding(o,f)?o.hold.actor:null});
     }
     return [...items,scenery];
   }
@@ -131,15 +133,16 @@ export function stage(canvas){
       env=new T.Group();set.add(env);name=p.set;
       buildWorldSet(T,env,name,kedai,models);
     }
-    const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.accessories||[],o.accColor||'',o.paint||''])]));
+    const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.accessories||[],o.accColor||'',o.paint||'',!!(o.actor&&o.physics)])]));
     for(const [id,item] of actors)if(wanted.get(id)!==item.sig){release(item.root);actors.delete(id)}
     for(const o of p.objects){
       if(!actors.has(o.id)){
         const rig=o.type==='tokoh'?spawn(kit,ct,o.actor):null;
+        const body=rig&&o.physics?articulate(T,rig):null;
         if(rig)attachAccessories(T,rig,o.accessories||[],o.accColor||'#ef4444',o.actor);
         const root=rig?rig.root:(EXTRA_PROP_IDS.includes(o.type)?buildExtraProp(T,o.type,o.paint):models(T,o.type,o.paint));
         if(!rig)set.add(root);
-        actors.set(o.id,{sig:wanted.get(o.id),root,rig,face:rig&&attachFace(rig)});
+        actors.set(o.id,{sig:wanted.get(o.id),root,rig,body,face:rig&&attachFace(rig)});
       }
       actors.get(o.id).root.visible=o.visible;
     }
@@ -165,7 +168,72 @@ export function stage(canvas){
     showGrid=Boolean(v);
     grid.visible=showGrid;
   }
-  function arrange(p,track,f,{exportMode=false,selectedId=lastSelectedId,audit=false,layout=false}={}){
+  let signature='',plans=new Map(),failures=[];
+  function simulate(p,track){
+    if(!p.objects.some(o=>o.physics)){
+      signature='';plans.clear();failures=[];return;
+    }
+    const sig=JSON.stringify([p.frames,p.set,p.smartAnim,p.objects,p.lines.map(l=>[l.start,l.end,l.emotion,l.role])]);
+    if(signature===sig)return;
+    signature=sig;plans.clear();failures=[];
+    // Simulasikan tubuh sebelum mengambil posisi lepas dari telapak.
+    const moving=p.objects.filter(o=>o.visible&&o.physics).sort((a,b)=>Number(!!b.actor)-Number(!!a.actor));
+    for(const o of moving){
+      const f=o.physics.start;
+      const items=arrange(p,track,f,{layout:true,baking:true});
+      const item=items.find(i=>i.object===o);
+      try{
+        if(!item)throw Error('Pemegang '+o.name+' disembunyikan');
+        plans.set(o.id,o.actor?ragdoll(p,o,actors.get(o.id),(x,y)=>floorAt(p.set,x,y)):drop(p,item,items));
+      }catch(e){failures.push({id:o.id,f,message:e.message})}
+    }
+  }
+
+  function inspectPhysics(p,track,f){
+    if(!Number.isInteger(f)||f<0||f>=p.frames)throw Error('Frame di luar proyek.');
+    const items=arrange(p,track,f,{layout:true});
+    const bodies=items.filter(i=>i.object!==backdrop).map(i=>({
+      id:i.object.id,position:i.root.position.toArray(),bottom:i.box.min.y,top:i.box.max.y,heldBy:i.heldBy??null
+    }));
+    return {bodies,contacts:collisions(items).map(pair=>pair.map(i=>i.object.id)),
+      events:[...plans.values()].flatMap(v=>v.events).sort((a,b)=>a.frame-b.frame).map(e=>({...e})),
+      failures:failures.map(v=>({...v}))};
+  }
+
+  function correct(p,track,f){
+    sync(p);
+    const items=arrange(p,track,f,{layout:true});
+    const fixed=[],moving=[],changes=[];
+    for(const item of items){
+      const o=item.object;
+      if(o===backdrop||o.locked||o.actor||o.physics||o.hold||o.keys.length!==1)fixed.push(item);
+      else moving.push(item);
+    }
+    // Pertahankan perabot besar, cari ruang untuk benda yang lebih kecil.
+    const size=i=>i.box.getSize(new T.Vector3()).lengthSq();
+    for(const item of moving.sort((a,b)=>size(b)-size(a))){
+      const o=item.object,k=o.keys[0];
+      const ground=(x,y)=>Math.max(k.z<=floorAt(p.set,k.x,k.y)?0:k.z,floorAt(p.set,x,y));
+      const {x,y,shifted}=separate(item,fixed,ground);
+      if(x||y){
+        const z=ground(k.x+x,k.y+y);
+        k.x+=x;k.y+=y;k.z=z;
+        changes.push({id:o.id,name:o.name,x,y});
+      }
+      fixed.push(shifted);
+    }
+    return changes;
+  }
+
+  function reroute(p,track,id){
+    const o=p.objects.find(a=>a.id===id);
+    if(!o?.actor||o.locked||!o.visible||o.physics)throw Error('Pilih tokoh yang terlihat, tidak terkunci dan tanpa ragdoll.');
+    sync(p);
+    return detour(o,arrange(p,track,0,{layout:true}));
+  }
+
+  function arrange(p,track,f,{exportMode=false,selectedId=lastSelectedId,audit=false,layout=false,baking=false}={}){
+    if(!baking)simulate(p,track);
     lastSelectedId=selectedId;
     const targetAspect=p.aspect||'16:9';
     if(targetAspect!==currentAspect)resize(currentWidth,targetAspect);
@@ -181,6 +249,10 @@ export function stage(canvas){
       if(!o.visible)continue;
       const item=actors.get(o.id),k=poseAt(o,f);
       const ks=k.scale??1;
+      item.root.visible=true;
+      if(item.body)for(const link of item.body.links){
+        link.joint.rotation.x=0;link.shoe.rotation.x=0;
+      }
       if(!item.rig){
         item.root.position.set(k.x,k.y,Math.max(k.z,floorAt(p.set,k.x,k.y)));
         item.root.rotation.z=T.MathUtils.degToRad(k.yaw);
@@ -230,24 +302,39 @@ export function stage(canvas){
       });
       item.rig.root.position.z=ground;
       item.rig.root.scale.setScalar(o.actor.scale*ks);
+      if(o.physics&&f>o.physics.start)plans.get(o.id)?.apply(item.root,f);
       if(audit||layout)continue;
       const blinks=smart?smartBlinkFrames(o.actor.seed,p.frames):[];
       const eyeLook=isListening?lookAt*0.75:k.yaw/160;
       item.face(sampleFace(track,o.id,f,{mood,look:eyeLook,blinks}));
     }
+    // Ayun sebelum pelepasan dan turunkan tangan sesudahnya.
+    for(const o of p.objects)if(o.hold&&o.physics&&o.visible){
+      const a=p.objects.find(v=>v.id===o.hold.actor);
+      if(!a.visible||f<(o.hold.start??0)||f>(a.physics?.start??Infinity))continue;
+      const t=(f-o.physics.start)/(f<o.physics.start?9:7);
+      if(Math.abs(t)>=1)continue;
+      const arm=actors.get(a.id).rig['arm_'+o.hold.side];
+      const w=.5+.5*Math.cos(t*Math.PI);
+      arm.rotation.x+=(-1.32-arm.rotation.x)*w;
+    }
     // Hitung kembali titik kontak saat berpindah frame.
-    for(const o of p.objects)if(o.hold&&o.visible){
+    for(const o of p.objects)if(holding(o,f)&&o.visible){
       const owner=actors.get(o.hold.actor),prop=actors.get(o.id).root;
       prop.visible=owner.root.visible;
-      const arm=owner.rig['arm_'+o.hold.side];
-      const wrist=arm.localToWorld(new T.Vector3(0,-.1,-.325));
+      const name='arm_'+o.hold.side;
+      const elbow=owner.body?.links.find(l=>l.name===name)?.joint;
+      const arm=elbow||owner.rig[name];
+      const wrist=arm.localToWorld(new T.Vector3(0,-.1,elbow?-.1375:-.325));
       prop.position.copy(set.worldToLocal(wrist));
       prop.rotation.z=owner.root.rotation.z;
     }
+    for(const o of p.objects)if(!o.actor&&o.visible&&o.physics&&f>o.physics.start)
+      plans.get(o.id)?.apply(actors.get(o.id).root,f);
     for(const fn of after)fn(f);
-    const items=measures(p);
+    const items=measures(p,f);
     if(layout)return items;
-    const faults=[];
+    const faults=failures.filter(v=>v.f===f).map(v=>['fisika/'+v.id,v.message]);
     const shot=current(p.shots,f);
     let camera=cameraAt(p,f);
     if(shot.director){
@@ -341,12 +428,16 @@ export function stage(canvas){
 
   function check(p,track){
     const warnings=new Map();
+    let prev=null;
     try{
       for(let f=0;f<p.frames;f++){
         const {items,faults}=arrange(p,track,f,{audit:true});
         for(const [a,b] of collisions(items)){
           faults.push([a.object.id+'/'+b.object.id,a.object.name+' bertabrakan dengan '+b.object.name]);
         }
+        for(const [a,b] of crossings(prev,items))
+          faults.push([a.object.id+'/sweep/'+b.object.id,a.object.name+' melintasi '+b.object.name+' di antara frame']);
+        prev=items;
         for(const [id,msg] of faults)if(!warnings.has(id))warnings.set(id,msg+' di frame '+f+'.');
       }
       return [...warnings.values()];
@@ -388,7 +479,7 @@ export function stage(canvas){
   }
 
   return {
-    resize,sync,draw,check,pick,place,
+    resize,sync,draw,check,pick,place,inspectPhysics,correct,reroute,
     setQuality,getQuality:()=>quality,
     setGrid,getGrid:()=>showGrid,
     gizmo,

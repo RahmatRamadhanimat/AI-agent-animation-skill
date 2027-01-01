@@ -10,13 +10,13 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
 
-## V3.6 · Rex Studio opsional
+## V3.7 · Rex Studio opsional
 
-**Audio & Voice Studio** memisahkan suara tiap tokoh, latar dan efek. Klik **Audio** di linimasa untuk menyeimbangkan rekaman, meredam latar saat dialog dan mengunduh WAV. Gunakan **Sinkronkan semua dialog** untuk menyesuaikan gerak bibir dengan ucapan Indonesia. Tinjau saran ekspresi per kalimat sebelum menerapkannya.
+**Physics & Collision Studio** menambahkan gravitasi, pantulan, lemparan dari tangan dan ragdoll. Buka **Fisika** di linimasa untuk meninjau waktu benturan, merapikan benda statis atau membuat tokoh berbelok mengitari perabot. Tinjau draf sebelum menerapkannya.
 
-![Rex Studio 3.6 dengan gelombang audio Jalu dan Nara serta pengaturan ekspresi](docs/studio-v360.jpg)
+![Rex Studio 3.7 menampilkan Jalu terpental dan cangkir memantul di depan Nara](docs/studio-v370.jpg)
 
-**[Tonton Kopi Bikin Melek dengan gerak bibir Indonesia (7,5 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.6.0/docs/kopi-v360.mp4)** · [Panduan audio dan format JSON](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio) · [Sutradara Kamera v3.5](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio#sutradara-kamera-v35)
+**[Tonton Kopi Terbang (3,75 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.7.0/docs/kopi-v370.mp4)** · [Proyek contoh](examples/studio/Kopi-Terbang.json) · [Panduan fisika dan format JSON](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio) · [Audio & Voice Studio](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio#audio--voice-studio-v36)
 
 **Mode bawaan tetap AI Agent.** Baca [AGENTS.md](AGENTS.md) atau pilih skill di bawah. Semua perintah lama tetap bisa berjalan tanpa folder `studio/`.
 

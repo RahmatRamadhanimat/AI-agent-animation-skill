@@ -206,6 +206,129 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors,[])
             browser.close()
 
+    def test_v37_meja(self):
+        """Cangkir tidak boleh menembus permukaan tipis pada kecepatan tinggi."""
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b=pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                 args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p=b.new_page()
+            p.context.set_offline(True)
+            p.set_default_timeout(90000)
+            p.set_content(self.path.read_text(encoding='utf8'))
+            p.wait_for_function('window.isReady')
+            result=p.evaluate("""async()=>{
+              const {validate}=await import('gang/proyek.mjs');
+              const d=studio.project(),[a,n,table,cup,jug]=d.objects;
+              const physics={start:1,gravity:9.81,velocity:[0,0,-30],bounce:0};
+              cup.physics=physics;
+              cup.keys[0].z=2;
+              d.objects=[table,cup];d.frames=24;d.lines=[];d.shots=d.shots.slice(0,1);
+              studio.size(360);
+              await studio.load(d);
+              const frames=Array.from({length:24},(_,i)=>studio.physics(i));
+              const safe=frames.every(({bodies,failures})=>!failures.length&&
+                bodies[1].bottom>=bodies[0].top-.0001);
+              const last=frames.at(-1).bodies;
+              const landed=Math.abs(last[1].bottom-last[0].top)<.0001;
+              d.objects.push(a,jug);
+              cup.hold={actor:a.id,side:'R',start:0};
+              jug.hold={actor:a.id,side:'R',start:2};
+              validate(d);
+              let denied=0;
+              for(const fn of [d=>d.objects[3].hold.start=1,d=>d.objects[1].physics.start=24,
+                 d=>d.objects[1].physics.velocity=[0,0],d=>d.objects[1].physics.gravity=0]){
+                const bad=structuredClone(d);fn(bad);
+                try{validate(bad)}catch{denied++}
+              }
+              return {safe,landed,denied};
+            }""")
+            self.assertEqual(result,dict(safe=True,landed=True,denied=4))
+            b.close()
+
+    def test_v37_fisika(self):
+        """Pelepasan dari telapak, pantulan, ragdoll dan draf koreksi."""
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                   args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p = b.new_page(viewport={'width':1366,'height':900})
+            p.set_default_timeout(90000)
+            errors = []
+            p.on('pageerror', lambda e: errors.append(str(e)[:180]))
+            p.context.set_offline(True)
+            p.set_content(self.path.read_text(encoding='utf8'))
+            p.wait_for_function('window.isReady')
+            p.evaluate('studio.size(360)')
+            original = p.evaluate('studio.project()')
+            scene = {**original, 'frames':72, 'lines':[], 'set':'Kosong',
+                     'shots':original['shots'][:1]}
+            actor, _, table, cup, jug = original['objects']
+            actor['keys'][0].update(x=-1.29,y=-.62,yaw=64)
+            actor['physics'] = dict(start=39,gravity=9.81,velocity=[-.84,1.05],spin=4.7)
+            cup['hold'] = dict(actor='jalu',side='R',start=3)
+            cup['physics'] = dict(start=14,gravity=9.81,velocity=[1.48,0,2.18],bounce=.55)
+            scene['objects'] = [actor,cup]
+            p.evaluate('d=>studio.load(d)',scene)
+            result=p.evaluate("""()=>{
+              const state=f=>studio.physics(f);
+              const cup=f=>state(f).bodies[1];
+              const before=studio.frame(8),after=studio.frame(65);
+              const events=state(0).events;
+              return {
+                hand:!cup(2).heldBy&&cup(3).heldBy==='jalu'&&!!cup(14).heldBy&&!cup(15).heldBy,
+                launch:cup(16).bottom>cup(14).bottom,
+                contact:events.some(e=>e.object==='kopi'&&e.target==='lantai'),
+                rest:Math.abs(cup(71).bottom)<.002,
+                fall:state(70).bodies[0].top<state(39).bodies[0].top-.3,
+                floor:Array.from({length:72},(_,f)=>state(f).bodies.every(v=>v.bottom>-.012)).every(Boolean),
+                seek:before!==after&&before===studio.frame(8)&&after===studio.frame(65)
+              }
+            }""")
+            self.assertTrue(all(result.values()),result)
+            p.click('#physics-studio')
+            p.select_option('#phys-object','kopi')
+            p.locator('[data-contact]').first.click()
+            p.click('#phys-enabled')
+            p.click('#phys-cancel')
+            self.assertEqual(p.evaluate('studio.project()'),scene)
+            p.click('#physics-studio')
+            p.click('#phys-enabled')
+            p.click('#phys-apply')
+            self.assertFalse(p.evaluate('!!studio.project().objects[0].physics'))
+            p.click('#undo')
+            self.assertEqual(p.evaluate('studio.project()'),scene)
+            # Koreksi hanya boleh menggeser properti bebas.
+            del cup['hold'],cup['physics']
+            cup['keys'][0].update(x=0,y=0,z=0)
+            jug['keys'][0].update(x=0,y=0,z=0)
+            jug['locked']=True
+            scene['objects']=[cup,jug]
+            p.evaluate('d=>studio.load(d)',scene)
+            fix=p.evaluate('studio.corrected()')
+            self.assertEqual([c['id'] for c in fix['changes']],['kopi'])
+            self.assertEqual(fix['project']['objects'][1],jug)
+            self.assertEqual(p.evaluate('studio.project()'),scene)
+            p.evaluate('d=>studio.load(d)',fix['project'])
+            self.assertFalse(p.evaluate('studio.physics(0).contacts.length'))
+            # Lintasan cepat melewati meja, lalu melewati sisi meja setelah koreksi.
+            del actor['physics']
+            actor['keys'][0].update(x=-2.2,y=0,yaw=90)
+            actor['keys'].append(dict(actor['keys'][0],x=2.2,f=60))
+            scene['objects']=[actor,table]
+            p.evaluate('d=>studio.load(d)',scene)
+            route=p.evaluate("studio.rerouted('jalu')")
+            self.assertGreater(route['turns'],0)
+            p.evaluate('d=>studio.load(d)',route['project'])
+            self.assertFalse(p.evaluate("Array.from({length:61},(_,i)=>studio.physics(i).contacts.length).some(Boolean)"))
+            cup['keys'][0].update(x=-2,y=0,z=.72)
+            cup['keys'].append(dict(cup['keys'][0],x=2,f=1))
+            scene['objects']=[cup,table]
+            p.evaluate('d=>studio.load(d)',scene)
+            self.assertTrue(p.evaluate("studio.qc().some(m=>m.includes('melintasi'))"))
+            self.assertEqual(errors,[])
+            b.close()
+
     def test_v36_suara(self):
         """Mixer luring, waveform, solo, ducking, ekspor dan koreksi bibir."""
         from playwright.sync_api import sync_playwright
