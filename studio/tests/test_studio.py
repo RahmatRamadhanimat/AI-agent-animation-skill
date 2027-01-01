@@ -206,6 +206,72 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors,[])
             browser.close()
 
+    def test_v39_akting(self):
+        """Arah tatapan, jeda pendengar, tangan bebas, kamera dan draf dua pemeran."""
+        import json
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b=pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                 args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p=b.new_page(viewport={'width':1440,'height':950})
+            errors=[]
+            p.on('pageerror',lambda e:errors.append(str(e)[:160]))
+            p.set_default_timeout(90000)
+            p.context.set_offline(True)
+            p.set_content(self.path.read_text(encoding='utf8'))
+            p.wait_for_function('window.isReady')
+            p.evaluate('studio.size(360);window.beforeAct=studio.frame(0)')
+            p.click('#acting-studio')
+            p.click('#act-pair')
+            p.click('#act-add')
+            p.select_option('#act-gesture','geleng')
+            p.click('#act-cancel')
+            self.assertTrue(p.evaluate("!studio.acting('jalu',0)&&beforeAct===studio.frame(0)"))
+            p.click('#acting-studio')
+            p.click('#act-pair')
+            p.click('#act-add')
+            p.select_option('#act-target','kopi')
+            p.select_option('#act-gesture','kedip')
+            p.click('#act-apply')
+            p.wait_for_function("!!studio.acting('jalu',0)")
+            self.assertEqual(p.evaluate("studio.acting('jalu',12).face.blink"),1)
+            self.assertEqual(p.evaluate("studio.acting('nara',0).target"),'jalu')
+            p.click('#undo')
+            p.wait_for_function("!studio.acting('jalu',0)")
+            self.assertTrue(p.evaluate("beforeAct===studio.frame(0)"))
+            p.click('#redo')
+            p.wait_for_function("studio.acting('jalu',0)?.target==='kopi'")
+            demo=json.loads((STUDIO.parent/'examples/studio/Harga-Bikin-Melek.json').read_text())
+            p.evaluate('d=>studio.load(d)',demo)
+            result=p.evaluate("""async()=>{
+              const {validate}=await import('gang/proyek.mjs');
+              const {forgetTarget}=await import('gang/lakon.mjs');
+              const d=studio.project(),j=f=>studio.acting('jalu',f),n=f=>studio.acting('nara',f);
+              const invalid=[a=>a.partner='jalu',a=>a.partner='meja',a=>a.delay=-1,
+                a=>a.intensity=Infinity,a=>a.hand='X',a=>a.beats[0].target='missing',
+                a=>a.beats[1].start=13,a=>a.beats[0].end=181,a=>a.beats[0].gesture='constructor'];
+              const rejected=invalid.every(fn=>{
+                const y=structuredClone(d);fn(y.objects[0].acting);
+                try{validate(y);return false}catch{return true}
+              });
+              const at=studio.frame(121);
+              studio.frame(5);studio.frame(164);
+              const checks=[rejected,at===studio.frame(121),j(39).yaw>0,n(39).yaw<0,
+                j(7).face.lookY>0,j(121).face.blink===0,n(29).response===0,n(35).response>0,
+                d.lines.every(l=>studio.lips(l.id).every(([shape],i)=>{
+                  const f=l.start+i,listener=l.role==='jalu'?n(f):j(f);
+                  return studio.acting(l.role,f).face.shape===shape&&listener.face.gap===0;
+                })),studio.qc().length===0];
+              for(const o of d.objects)forgetTarget(o,'kopi');
+              d.objects.find(o=>o.id==='kopi').hold={actor:'jalu',side:'R'};
+              await studio.load(d);
+              checks.push(!j(65).arms.R&&j(65).arms.L.forward<0);
+              return checks;
+            }""")
+            self.assertEqual(result,[True]*11)
+            self.assertEqual(errors,[])
+            b.close()
+
     def test_v38_sinema(self):
         """Draf, riwayat, pemutaran acak, pemulihan cahaya dan validasi VFX."""
         import json

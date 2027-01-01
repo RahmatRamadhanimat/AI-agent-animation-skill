@@ -1,3 +1,4 @@
+import {actingAt} from './lakon.mjs';
 import {film,shakeAt} from './film.mjs';
 import {articulate} from './ruas.mjs';
 import {holding,drop,ragdoll,detour,crossings} from './dinamika.mjs';
@@ -294,21 +295,31 @@ export function stage(canvas){
       const speakNod=cue?0.052*Math.sin(t*11):0;
       const mood=cue?.emotion??(k.action==='kaget'?'kaget':k.mood);
 
+      const act=actingAt(p,track,o,f,poseAt);
+      if(act)a.lean+=act.lean;
       pose(item.rig,t,a,{
-        head:animPose.head+lookAt,
-        nod:animPose.nod+listenNod+speakNod-(mood==='kaget'?.085:0),
+        head:animPose.head+(act?act.yaw:lookAt),
+        nod:animPose.nod+(act?act.pitch:listenNod+speakNod-(mood==='kaget'?.085:0)),
         waveL:animPose.waveL,
         waveR:animPose.waveR,
         seat:animPose.seat,
         breath:smart?animPose.breath:0,
       });
+      if(act){
+        item.rig.neck.rotation.y=act.tilt;
+        for(const [side,w] of Object.entries(act.arms)){
+          const arm=item.rig['arm_'+side];
+          arm.rotation.x+=w.forward;
+          arm.rotation.y+=(side==='L'?-1:1)*w.outward;
+        }
+      }
       item.rig.root.position.z=ground;
       item.rig.root.scale.setScalar(o.actor.scale*ks);
       if(o.physics&&f>o.physics.start)plans.get(o.id)?.apply(item.root,f);
       if(audit||layout)continue;
       const blinks=smart?smartBlinkFrames(o.actor.seed,p.frames):[];
       const eyeLook=isListening?lookAt*0.75:k.yaw/160;
-      item.face(sampleFace(track,o.id,f,{mood,look:eyeLook,blinks}));
+      item.face(act?.face??sampleFace(track,o.id,f,{mood,look:eyeLook,blinks}));
     }
     // Ayun sebelum pelepasan dan turunkan tangan sesudahnya.
     for(const o of p.objects)if(o.hold&&o.physics&&o.visible){

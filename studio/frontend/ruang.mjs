@@ -12,7 +12,7 @@ export function measure(root,object,rig){
     parts.push(b);
   });
   const face=rig?.neck.localToWorld(new T.Vector3(0,-.14,.16));
-  return {object,root,box,parts,face};
+  return {object,root,box,parts,face,neck:rig?.neck};
 }
 
 function overlap(a,b){
@@ -107,6 +107,15 @@ export function compose(cam,c,shot,items,vertical,report){
   cam.zoom=1;
   cam.updateProjectionMatrix();
   const targets=focus.map(actor=>{
+    if(shot.framing==='portrait'&&actor.neck){
+      // Ukur rambut dan aksesori dalam ruang leher. Lengan yang naik tidak mengubah zoom.
+      const points=[];
+      actor.neck.traverseVisible(n=>{
+        if(n.isMesh)for(const v of corners(n.geometry.boundingBox))points.push(v.applyMatrix4(n.matrixWorld));
+      });
+      for(const x of [-.24,.24])points.push(actor.neck.localToWorld(new T.Vector3(x,0,-.18)));
+      return {actor,points};
+    }
     const bounds=actor.box.clone();
     // Bidikan dekat mempertahankan kepala, rambut dan bahu.
     if(!wide)bounds.min.y=Math.max(bounds.min.y,actor.face.y-.43*actor.root.scale.x);

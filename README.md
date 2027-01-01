@@ -10,13 +10,13 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
 
-## V3.8 · Rex Studio opsional
+## V3.9 · Rex Studio opsional
 
-Di taman yang mulai gelap, petir menyambar dan sebuah portal terbuka di antara Jalu dan Nara. Buka **VFX** di linimasa untuk mengatur peralihan cahaya, menambahkan hujan, petir, portal, bara atau ledakan, lalu periksa geraknya satu frame demi satu frame. Tombol **Dari benturan** menempatkan ledakan pada waktu dan posisi benturan simulasi berikutnya.
+**Jalu minta kopi yang bikin melek. Nara cukup menyebut harganya.** Di panel **Akting**, pilih lawan bicara, atur jeda reaksi, lalu arahkan tatapan Jalu dari cangkir ke Nara. Gunakan bingkai **Wajah & bahu** untuk menangkap ekspresi saat ia mendengar harga kopi.
 
-![Panel Cahaya dan VFX dengan portal di taman, jalur efek, serta titik cahaya dari senja hingga malam](docs/studio-v380.jpg)
+![Jalu terkejut mendengar harga kopi. Panel Akting memperlihatkan dialog, sasaran mata dan isyarat kedua tangan.](docs/studio-v390.jpg)
 
-**[Tonton Gerbang Hujan (3,5 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.8.0/docs/gerbang-v380.mp4)** · [Proyek contoh](examples/studio/Gerbang-Hujan.json) · [Panduan Cahaya & VFX](studio/README.md#cahaya--vfx-v38) · [Fisika](studio/README.md#physics--collision-studio-v37) · [Audio](studio/README.md#audio--voice-studio-v36)
+**[Tonton Harga Bikin Melek (7,5 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.9.0/docs/akting-v390.mp4)** · [Proyek contoh](examples/studio/Harga-Bikin-Melek.json) · [Panduan Akting](studio/README.md#akting-tokoh-v39) · [Cahaya & VFX](studio/README.md#cahaya--vfx-v38) · [Fisika](studio/README.md#physics--collision-studio-v37) · [Audio](studio/README.md#audio--voice-studio-v36)
 
 **Mode bawaan tetap AI Agent.** Baca [AGENTS.md](AGENTS.md) atau pilih skill di bawah. Semua perintah lama tetap bisa berjalan tanpa folder `studio/`.
 

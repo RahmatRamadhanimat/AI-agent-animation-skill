@@ -1,6 +1,51 @@
-# Rex Studio 3.8
+# Rex Studio 3.9
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
+
+## Akting tokoh v3.9
+
+**Advanced Character Acting Studio** mengatur perhatian tokoh selama percakapan. Buka **Akting** di linimasa atau **Akting tokoh** di inspektor. Tombol putar di panel menggunakan suara proyek. Kamu bisa mengubah akting sambil mempertahankan rekaman dan bentuk bibir tiap suku kata.
+
+![Panel Akting menampilkan frame 121 ketika Jalu mendengar harga kopi](../docs/studio-v390.jpg)
+
+### Coba Harga Bikin Melek
+
+Buka [proyek JSON](../examples/studio/Harga-Bikin-Melek.json) melalui ikon folder. Unduh berkas mentah terlebih dahulu. [Video hasil render](../docs/akting-v390.mp4) memakai empat rekaman bawaan Jalu dan Nara. Satu detik berisi 24 frame.
+
+1. Pilih Jalu. Klik **Kedip** di jalur isyarat. Jalu mengantuk dan menatap kopi. Saat meminta kopi pada F24 ia sudah mengangkat pandangan ke Nara.
+2. Klik dialog **Tujuh puluh ribu.** di F84. Pilih Nara untuk melihat tangan yang menjelaskan harga. Kembali ke Jalu dan geser ke F109–F121. Mata Jalu membesar sebelum suara **Hah?!** masuk pada F116. Coba ganti **Terperanjat** dengan **Geleng** dan putar ulang bagian yang sama.
+3. Di inspektor kamera, pilih **Bingkai → Wajah & bahu** untuk adegan reaksi. Kamera menghitung ruang dari kepala, rambut dan bahu sehingga tangan yang terangkat tidak mengubah pembesaran gambar. Pada bidikan ini lengan dan kaki dapat keluar dari bingkai.
+4. Klik **Terapkan akting** untuk menyimpan draf semua tokoh sebagai satu langkah. **Batal** menutup draf. Setelah menerapkan, gunakan **Periksa** untuk mencari benturan dan masalah batas aman. Simpan salinan JSON jika ingin memakai kembali pengaturan tokohnya.
+
+### Mengarahkan dialog sendiri
+
+- **Arahkan berdua** memasangkan tokoh pilihan dengan lawan bicara. Jika ada lebih dari dua tokoh, aktifkan untuk satu tokoh, pilih lawan bicara yang diinginkan, lalu klik **Arahkan berdua**. Pendengar memberi respons singkat setelah jeda yang dipilih. Tokoh yang disembunyikan tidak menjadi sasaran aktif.
+- **Isyarat di frame ini** muncul saat kursor berada di luar isyarat tokoh tersebut. Isyarat baru berakhir paling lambat setelah 24 frame, di akhir dialog aktif atau sebelum isyarat berikutnya. Klik isyarat untuk melompat ke tengah dan mengubah waktu, sasaran, ekspresi atau gestur. Geser waktu isyarat manual jika memindahkan dialog. Reaksi otomatis mengikuti waktu dialog.
+- **Tangan** menentukan sisi yang diutamakan. Gestur lengan percakapan bekerja saat diam atau duduk. Jika telapak memegang benda, gestur memakai tangan bebas. Gerak jalan, aksi khusus dan simulasi jatuh tetap diutamakan. Tinjau jangkauan tangan terhadap perabot, terutama saat memperbesar intensitas.
+- **Lepas akting tokoh** menghapus pengaturan tokoh itu dalam draf. Tokoh lain mempertahankan pengaturannya. Tanpa properti `acting`, Studio memakai perilaku proyek lama, termasuk pengaturan Smart Animation.
+
+### Data untuk agen
+
+Tambahkan nilai berikut sebagai properti `acting` pada objek tokoh Jalu untuk mencoba satu reaksi. Contoh ini memerlukan tokoh `nara` dan durasi sedikitnya 135 frame.
+
+```json
+{
+  "partner": "nara", "intensity": 1.06, "hand": "R", "delay": 5,
+  "beats": [
+    {"start": 109, "end": 135, "target": "nara", "mood": "kaget", "gesture": "kaget"}
+  ]
+}
+```
+
+| Properti | Nilai dan pengaruh |
+| --- | --- |
+| `partner`, `target` | ID lawan bicara dan sasaran tiap isyarat. Gunakan `null` untuk arah tubuh. Sasaran juga boleh berupa properti berpose kunci tanpa pegangan atau simulasi. |
+| `intensity`, `hand`, `delay` | Intensitas 0,1–1,5. Sisi `L` atau `R`. Jeda respons pendengar 0–12 frame. |
+| `beats` | Hingga 128 isyarat berurutan per tokoh, tanpa tumpang tindih. `start` termasuk, `end` tidak termasuk. Panel menampilkan frame terakhir yang terlihat. |
+| `mood` | `netral`, `ramah`, `penasaran`, `kaget`, `kesal`, `jahil`, `sedih`. |
+| `gesture` | `diam`, `angguk`, `geleng`, `jelas`, `tanya`, `kaget`, `kedip`, `tawa`. |
+
+Gunakan `studio.acting('jalu', 121)` untuk membaca pose tambahan, tatapan, respons dan keadaan wajah pada satu frame. Hasilnya `null` jika akting tidak aktif, tokoh tersembunyi atau simulasi jatuh sedang berlangsung. Untuk sudut reaksi, gunakan `"framing": "portrait"` pada shot. Arah tatapan mengikuti posisi pose dan sudut leher dibatasi. Putar tubuh dengan pose kunci jika sasaran berada di belakang tokoh.
 
 ## Cahaya & VFX v3.8
 

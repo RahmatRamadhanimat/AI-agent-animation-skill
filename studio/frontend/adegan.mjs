@@ -1,3 +1,5 @@
+import {openActing} from './panel-akting.mjs';
+import {actingAt,forgetTarget} from './lakon.mjs';
 import {defaults,moodsFX,effectsFX,validateFilm} from './film.mjs';
 import {openMixer} from './mixer.mjs';
 import {setMark,shapes,wav,suggestEmotion} from './suara.mjs';
@@ -270,6 +272,9 @@ async function update(change,sound=false){
   const next=structuredClone(p);
   try{
     change(next);
+    for(const old of p.objects)if(!next.objects.some(o=>o.id===old.id)){
+      for(const other of next.objects)forgetTarget(other,old.id);
+    }
     for(const o of p.objects)if(o.locked){
       const edited=next.objects.find(a=>a.id===o.id);
       if(!edited||JSON.stringify({...edited,locked:true,visible:o.visible})!==JSON.stringify(o))
@@ -536,6 +541,19 @@ function jumpKey(dir){
   if(target)seek(target.f);
   else toast(dir<0?'Sudah di keyframe pertama.':'Sudah di keyframe terakhir.');
 }
+
+function actingDialog(){
+  pause();
+  if(!p.objects.some(o=>o.actor&&o.visible)){toast('Tampilkan tokoh sebelum mengatur akting.');return}
+  openActing({p,media,frame,selected,view,canvas,modal,dialog,esc,icon,button,sel,num,group,note,click,on,refresh,
+    apply:async(draft,f)=>{
+      const old=frame;
+      frame=f;
+      if(await update(d=>d.objects=draft.objects))return true;
+      frame=old;return false;
+    }});
+}
+click('acting-studio',actingDialog);
 
 function vfxDialog(){
   pause();
@@ -889,7 +907,7 @@ function inspect(){
         '<div class="vector">'+['x','y','z'].map(axis=>'<label><i>'+axis.toUpperCase()+'</i><input aria-label="Posisi '+axis+'" type="number" step=".05" id="'+axis+'" value="'+(+k[axis].toFixed(3))+'"></label>').join('')+'</div>'+
         num('yaw','Rotasi (°)',k.yaw,-360,360,5)+
         num('kscale','Skala pose',k.scale??1,.1,8,.05)+
-        (a?sel('action','Gerakan',k.action,ANIMATION_LIBRARY.map(m=>[m.id,m.label]))+sel('mood','Ekspresi',k.mood,moods):'')+
+        (a?sel('action','Gerakan',k.action,ANIMATION_LIBRARY.map(m=>[m.id,m.label]))+sel('mood','Ekspresi',k.mood,moods)+button('open-act','Akting tokoh','person','wide key'):'')+
       '</div>'+
       '<div class="card"><div class="card-title"><span>Keyframe & Easing</span><span>'+o.keys.length+' key</span></div>'+
         '<div class="kf-row">'+
@@ -1005,6 +1023,7 @@ function inspect(){
     click('prevkey',()=>jumpKey(-1));
     click('nextkey',()=>jumpKey(1));
     click('mark',()=>exact?update(d=>item(d).keys=item(d).keys.filter(kv=>kv.f!==frame)):changeKey(()=>{}));
+    click('open-act',actingDialog);
     click('copypose',()=>{poseClip={...k};delete poseClip.f;toast('Pose frame '+frame+' disalin.');inspect()});
     click('pastepose',()=>{if(!poseClip)return;changeKey(kv=>Object.assign(kv,poseClip));toast('Pose ditempel di frame '+frame+'.')});
     click('duplicate',()=>{
@@ -1026,7 +1045,7 @@ function inspect(){
     el.innerHTML=
       button('plan-camera','Sutradara dialog','camera','wide key')+
       '<div class="card"><div class="card-title"><span>Kamera Aktif</span><span>Frame '+c.f+'</span></div>'+
-        sel('framing','Bingkai',c.framing||'auto',[['auto','Otomatis'],['full','Seluruh tubuh'],['manual','Manual']])+
+        sel('framing','Bingkai',c.framing||'auto',[['auto','Otomatis'],['full','Seluruh tubuh'],['portrait','Wajah & bahu'],['manual','Manual']])+
         field('name','Nama',c.name)+num('at','Frame awal',c.f,0,p.frames-1)+
         (c.director?
           sel('active-kind','Sudut',c.director.kind,directorOptions(c.director))+
@@ -2027,6 +2046,11 @@ refreshLibrary();
 // Public API (100% compatible with v3.0 & v3.1 tools & tests)
 window.setAnimationTime=s=>seek(s*fps);
 window.studio={
+  acting:(id,f=frame)=>{
+    const actor=p.objects.find(o=>o.id===id&&o.actor);
+    if(!actor||!Number.isInteger(f)||f<0||f>=p.frames)throw Error('Tokoh atau frame akting tidak valid.');
+    return actingAt(p,media,actor,f,poseAt);
+  },
   physics:f=>view.inspectPhysics(p,media,f??frame),
   corrected:(f=frame)=>{const project=structuredClone(p);return {project,changes:view.correct(project,media,f)}},
   rerouted:id=>{const project=structuredClone(p);return {project,turns:view.reroute(project,media,id)}},

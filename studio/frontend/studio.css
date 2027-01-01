@@ -730,3 +730,32 @@ dialog::backdrop{background:#05060bbf;backdrop-filter:blur(3px)}
 #fx-tracks [aria-pressed=true] b{background:#50ddca}
 #fx-tracks small{text-align:right;font:11px monospace}
 #fx-status{color:#ffbb80;font-size:12px}
+
+/* Akting tokoh */
+#modal:has(.acting){width:min(1040px,96vw)}
+.acting{grid-template-columns:minmax(0,1fr) 302px}
+.acting .phys-view{min-width:0}
+.acting .director-screen{height:clamp(205px,33vh,352px)}
+#act-canvas{max-width:100%;max-height:100%;object-fit:contain}
+#act-range{flex:1;min-width:20px}
+#act-time{font:12px monospace;color:var(--accent-text)}
+#act-state{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#101220;padding:10px 12px;border-radius:8px;flex-wrap:wrap;color:#c1c8e4;font-size:12px}
+#act-state b{color:#57e3bf}
+#act-state span{display:flex;align-items:center;gap:6px}
+#act-lines,#act-tracks{position:relative;max-height:116px;overflow:auto}
+#act-lines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:10px}
+#act-lines button{display:grid;text-align:left;justify-content:stretch;gap:4px;background:#212536;padding:7px 10px;font-size:11px}
+#act-lines b{color:#baa7fe;font-size:11px}
+#act-lines span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acting button[aria-pressed=true]{background:#243f5b;color:#fff}
+#act-lines button[aria-pressed=true] b{color:#7bf6d9}
+#act-tracks button{width:100%;display:grid;grid-template-columns:88px minmax(0,1fr) 72px;text-align:left;height:28px;padding:0 8px;font-size:12px}
+#act-tracks i{position:relative;height:8px;background:#101320;border-radius:4px}
+#act-tracks i:after{content:"";position:absolute;left:var(--frame);height:18px;top:-5px;border-left:2px solid white}
+#act-tracks b{position:absolute;top:0;height:100%;background:#8d83ed;border-radius:4px;min-width:2px}
+#act-tracks [aria-pressed=true] b{background:#50ddca}
+#act-tracks small{font:11px monospace;text-align:right}
+#act-error{color:#ffbd85;font-size:12px}
+#act-options select,#act-cue select,#act-role{min-width:0}
+#act-cue{margin:6px 0}
+@media(max-width:760px){.acting{grid-template-columns:minmax(0,1fr)}}

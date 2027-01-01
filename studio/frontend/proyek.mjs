@@ -1,3 +1,4 @@
+import {validateActing} from './lakon.mjs';
 import {validateFilm} from './film.mjs';
 import {shapes} from './suara.mjs';
 import {kinds} from './sinematik.mjs';
@@ -143,6 +144,7 @@ export function validate(p){
       Array.isArray(d.velocity)&&d.velocity.length===(o.actor?2:3)&&d.velocity.every(v=>num(v,-30,30))&&
       (o.actor?num(d.spin,-18,18):num(d.bounce,0,.95)),'Periksa waktu, gravitasi dan kecepatan fisika '+o.name);
   }
+  validateActing(p,moods);
   const hands=new Map();
   for(const o of p.objects)if(o.hold!==undefined){
     check(['kopi','kerupuk','termos','sandal'].includes(o.type)&&cast.has(o.hold?.actor)&&
@@ -167,7 +169,7 @@ export function validate(p){
         num(d.dolly,-.3,.3),'Periksa kedua pemeran dan arahan kamera di frame '+c.f);
     }
   }
-  for(const c of p.shots)check(c.framing===undefined||['auto','full','manual'].includes(c.framing),'Pilihan kamera tidak valid');
+  for(const c of p.shots)check(c.framing===undefined||['auto','full','portrait','manual'].includes(c.framing),'Pilihan kamera tidak valid');
   for(const c of p.shots)check(str(c.name,32)&&num(c.x,-30,30)&&num(c.z,-10,30)&&num(c.angle,-180,180)&&
     num(c.d,.75,30)&&num(c.push,-2,2)&&c.d-c.push>=.5,'Kamera tidak valid atau terlalu dekat');
   for(const l of p.lines){
