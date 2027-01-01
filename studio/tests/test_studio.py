@@ -325,6 +325,10 @@ class Studio(unittest.TestCase):
             # 1. Terapkan Template Tata Dunia "Warung & Sandal"
             p.click('[data-left="assets"]')
             p.click('[data-world-tpl="warung-bagas"]')
+            p.click('#tpl-cancel')
+            self.assertEqual(p.evaluate('studio.project().set'), 'Kedai Sore')
+            p.click('[data-world-tpl="warung-bagas"]')
+            p.click('#tpl-replace')
             self.assertEqual(p.evaluate('studio.project().set'), 'Gang Melati')
             self.assertTrue(p.evaluate('studio.project().objects.some(o=>o.type==="sandal")'))
             self.assertTrue(p.evaluate('studio.project().objects.some(o=>o.type==="warung")'))
@@ -340,12 +344,39 @@ class Studio(unittest.TestCase):
             p.click('#floor-snap')
             self.assertEqual(p.evaluate('studio.project().objects.at(-1).keys[0].z'), 0)
 
+            p.fill('#y','3.5')
+            p.dispatch_event('#y','change')
+            p.click('#floor-snap')
+            self.assertEqual(p.evaluate('studio.project().objects.at(-1).keys[0].z'), .12)
+
             # 3. Ganti lokasi ke Kamar Kos & pastikan render frame bersih
             p.click('[data-tab="mix"]')
             p.select_option('#set', 'Kamar Kos')
             self.assertEqual(p.evaluate('studio.project().set'), 'Kamar Kos')
             f = p.evaluate('studio.frame(0)')
             self.assertGreater(len(f), 5000)
+            # Ulangi kasus angkot di depan Nara dan uji properti terkunci.
+            p.evaluate('''async()=>{
+              const {starter}=await import('gang/proyek.mjs');
+              const orig=starter(window.studioData);
+              orig.objects[2].locked=true;
+              orig.objects[2].keys.push({...orig.objects[2].keys[0],f:60,x:.04});
+              await studio.load(orig);
+            }''')
+            p.click('[data-left="assets"]')
+            before=p.evaluate('studio.project()')
+            p.click('[data-world-tpl="gang-sore"]')
+            p.click('#tpl-merge')
+            self.assertEqual(p.evaluate('studio.project().objects.slice(0,5)'),before['objects'])
+            p.click('#undo')
+            self.assertEqual(p.evaluate('studio.project()'),before)
+            p.click('[data-world-tpl="gang-sore"]')
+            p.click('#tpl-replace')
+            self.assertEqual(p.evaluate('studio.project().objects[2]'),before['objects'][2])
+            self.assertEqual(p.evaluate('studio.project().lines'),before['lines'])
+            self.assertFalse(p.evaluate('studio.project().objects.some(o=>o.id==="termos")'))
+            self.assertEqual(p.evaluate('studio.qc()'),[])
+            self.assertGreater(len(p.evaluate('studio.frame(95)')),5000)
 
             self.assertEqual(errors, [])
             b.close()

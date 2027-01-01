@@ -36,8 +36,8 @@ export const WORLD_TEMPLATES = [
     items: [
       { type: 'warung', name: 'Warung Sari', x: -0.2, y: 3.1, z: 0, yaw: 0, paint: '#0f766e' },
       { type: 'meja', name: 'Meja Warung', x: -0.6, y: 1.0, z: 0, yaw: 0 },
-      { type: 'kursi-plastik', name: 'Kursi Biru', x: -1.35, y: 1.0, z: 0, yaw: 90, paint: '#2563eb' },
-      { type: 'kursi-plastik', name: 'Kursi Merah', x: 0.2, y: 1.0, z: 0, yaw: -90, paint: '#dc2626' },
+      { type: 'kursi-plastik', name: 'Kursi Biru', x: -1.79, y: 1.0, z: 0, yaw: 90, paint: '#2563eb' },
+      { type: 'kursi-plastik', name: 'Kursi Merah', x: 0.57, y: 1.0, z: 0, yaw: -90, paint: '#dc2626' },
       { type: 'sandal', name: 'Sandal Jepit', x: 0.15, y: -0.35, z: 0, yaw: 28, paint: '#0284c7' },
       { type: 'skuter', name: 'Skuter', x: 2.85, y: 1.5, z: 0, yaw: -35, paint: '#ef4444' },
       { type: 'tempat-sampah', name: 'Tong Sampah', x: 2.3, y: 2.6, z: 0, yaw: 0, paint: '#16a34a' },
@@ -52,9 +52,9 @@ export const WORLD_TEMPLATES = [
     items: [
       { type: 'kos', name: 'Kos Melati', x: -2.6, y: 3.8, z: 0, yaw: 0, paint: '#f59e0b' },
       { type: 'warung', name: 'Warung Ujung', x: 2.5, y: 3.9, z: 0, yaw: 0, paint: '#0d9488' },
-      { type: 'angkot', name: 'Angkot Biru', x: 1.1, y: 0.4, z: 0, yaw: 8, paint: '#0284c7' },
+      { type: 'angkot', name: 'Angkot Biru', x: 3.95, y: -0.45, z: 0, yaw: -12, paint: '#0284c7' },
       { type: 'gerobak', name: 'Gerobak Bakso', x: -1.9, y: 1.4, z: 0, yaw: 12, paint: '#dc2626' },
-      { type: 'tiang', name: 'Tiang Listrik', x: 0.0, y: 2.8, z: 0, yaw: 0 },
+      { type: 'tiang', name: 'Tiang Listrik', x: -0.48, y: 2.45, z: 0, yaw: 0 },
       { type: 'pagar', name: 'Pagar Gang', x: -5.1, y: 2.9, z: 0, yaw: 0, paint: '#78350f' },
     ],
   },
@@ -82,7 +82,7 @@ export const WORLD_TEMPLATES = [
       { type: 'kasur', name: 'Kasur Kos', x: -1.55, y: 1.65, z: 0, yaw: 0, paint: '#3b82f6' },
       { type: 'meja', name: 'Meja Belajar', x: 1.45, y: 1.85, z: 0, yaw: 0 },
       { type: 'tv', name: 'TV Kamar', x: 0.05, y: 2.1, z: 0, yaw: 0, paint: '#1e293b' },
-      { type: 'rak', name: 'Rak Buku', x: 2.45, y: 1.7, z: 0, yaw: -90 },
+      { type: 'rak', name: 'Rak Buku', x: 2.85, y: 1.38, z: 0, yaw: -90 },
       { type: 'sandal', name: 'Sandal Kamar', x: -0.65, y: 0.55, z: 0, yaw: -18, paint: '#e11d48' },
     ],
   },
@@ -269,12 +269,12 @@ export function buildWorldSet(T, env, name, kedaiFn, modelsFn) {
     // Pagar & pohon latar
     for (const x of [-6.8, 6.8]) {
       const tr = modelsFn(T, 'pohon');
-      tr.position.set(x, 4.4, 0.1);
+      tr.position.set(x, 4.4, 0.12);
       env.add(tr);
     }
     for (const x of [-4.5, 4.5]) {
       const lp = modelsFn(T, 'lampu');
-      lp.position.set(x, 1.5, 0.1);
+      lp.position.set(x, 1.5, 0.12);
       env.add(lp);
     }
     return;
@@ -289,10 +289,10 @@ export function buildWorldSet(T, env, name, kedaiFn, modelsFn) {
     // Lampu jalan & pohon tepi
     for (let x = -12; x <= 12; x += 6) {
       const lp = modelsFn(T, 'lampu');
-      lp.position.set(x, 2.7, 0.12);
+      lp.position.set(x, 2.7, 0.16);
       env.add(lp);
       const tr = modelsFn(T, 'pohon');
-      tr.position.set(x + 3, 6.2, 0.12);
+      tr.position.set(x + 3, 6.2, 0.16);
       env.add(tr);
     }
     return;

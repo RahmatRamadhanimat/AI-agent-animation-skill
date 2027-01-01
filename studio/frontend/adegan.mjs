@@ -1,6 +1,6 @@
-import {fps,key,shot,starter,validate,poseAt,current,issues,types,looks,sets,moods,actions,aspects,aspectKeys,dimensions,easings,easingLabels,easeValue,extractFrame} from './proyek.mjs';
+import {validVoice,voiceFor,fps,key,shot,starter,validate,poseAt,current,issues,types,looks,sets,moods,actions,aspects,aspectKeys,dimensions,easings,easingLabels,easeValue,extractFrame} from './proyek.mjs';
 import {prepare,play,stop,download,encodeBytes,decode,mp4} from './media.mjs';
-import {stage,createCharPreview} from './panggung.mjs';
+import {stage,createCharPreview,floorAt} from './panggung.mjs';
 import {saveAutosave,loadAutosave,clearAutosave,loadPrefs,savePrefs,formatTimeAgo} from './penyimpanan.mjs';
 import {ACCESSORIES,OUTFIT_PRESETS} from './aksesori.mjs';
 import {BUILTIN_CHARACTERS,loadLibrary,saveCharacter,deleteCharacter,exportCharacterJson,parseCharacterJson,randomizeLook,charToObject} from './karakter.mjs';
@@ -144,20 +144,21 @@ function scheduleAutosave(){
   clearTimeout(autoTimer);
   autoTimer=setTimeout(async()=>{
     setStatus('Menyimpan…',true);
-    const ts=await saveAutosave(p);
+    const snapshot=p,ts=await saveAutosave(snapshot);
+    if(p!==snapshot)return;
     if(ts){
       dirty=false;
       lastSavedText='Otomatis '+formatTimeAgo(ts);
       setStatus(lastSavedText,false);
     }else{
-      setStatus('Siap luring',false);
+      setStatus('Gagal menyimpan · unduh JSON',true);
     }
   },1400);
 }
 setInterval(async()=>{
   if(!dirty||busy)return;
-  const ts=await saveAutosave(p);
-  if(ts){dirty=false;lastSavedText='Otomatis '+formatTimeAgo(ts);setStatus(lastSavedText,false)}
+  const snapshot=p,ts=await saveAutosave(snapshot);
+  if(ts&&p===snapshot){dirty=false;lastSavedText='Otomatis '+formatTimeAgo(ts);setStatus(lastSavedText,false)}
 },30000);
 
 // Aspect ratio visual sync
@@ -206,12 +207,12 @@ function playback(){
   if(clock){pause();inspect();return}
   if(frame===p.frames-1)frame=0;
   clock=play(media.mix,frame);$('#play').innerHTML=icon('pause');
-  const playing=clock;
+  let playing=clock;
   function tick(){
     if(clock!==playing)return;
     const f=clock();
     if(f>=p.frames){
-      if(loopPlay){frame=0;clock=play(media.mix,0);requestAnimationFrame(tick);return}
+      if(loopPlay){frame=0;playing=clock=play(media.mix,0);draw();requestAnimationFrame(tick);return}
       seek(p.frames-1);return;
     }
     if(f!==frame){frame=f;draw()}
@@ -256,14 +257,26 @@ async function replace(next,{record=true,sound=true,autosave=true}={}){
     const track=sound?await prepare(next):media;
     if(record)pushHistory(p);
     p=next;media=track;refresh();
-    if(autosave&&record)scheduleAutosave();
+    if(autosave)scheduleAutosave();
+    else{clearTimeout(autoTimer);dirty=false}
   }finally{busy=false}
 }
 
 async function update(change,sound=false){
   const next=structuredClone(p);
-  try{change(next);await replace(next,{sound})}
-  catch(e){refresh();error(e)}
+  try{
+    change(next);
+    for(const o of p.objects)if(o.locked){
+      const edited=next.objects.find(a=>a.id===o.id);
+      if(!edited||JSON.stringify({...edited,locked:true,visible:o.visible})!==JSON.stringify(o))
+        throw Error('Buka kunci '+o.name+' sebelum mengubahnya.');
+    }
+    validate(next);
+    const fresh=next.objects.filter(o=>!o.hold&&!o.locked&&!p.objects.some(a=>a.id===o.id));
+    view.place(next,media,frame,fresh.map(o=>o.id));
+    await replace(next,{sound});
+    return true;
+  }catch(e){refresh();error(e);return false}
 }
 
 async function history(from,to){
@@ -342,24 +355,32 @@ function buildAssetPalette(){
   all('[data-world-tpl]').forEach(b=>b.onclick=()=>{
     const tp=WORLD_TEMPLATES.find(x=>x.id===b.dataset.worldTpl);
     if(!tp)return;
-    update(d=>{
-      d.set=tp.set;
-      d.look=tp.look;
-      // Pertahankan tokoh & dialog; ganti properti dengan tata dunia template
-      d.objects=d.objects.filter(o=>o.type==='tokoh');
-      for(const it of tp.items){
-        if(d.objects.length>=48)break;
-        d.objects.push({
-          id:id(),
-          name:it.name,
-          type:it.type,
-          visible:true,
-          keys:[key(0,it.x,it.y,it.z,it.yaw||0)],
-          ...(it.paint?{paint:it.paint}:{}),
-        });
-      }
-    });
-    toast('Tata dunia "'+tp.name+'" diterapkan.');
+    const replaceable=p.objects.filter(o=>!o.actor&&!o.locked);
+    async function apply(replace){
+      modal.close();
+      const ok=await update(d=>{
+        // Satu transaksi agar undo mengembalikan seluruh set, termasuk animasi.
+        if(replace)d.objects=d.objects.filter(o=>o.actor||o.locked);
+        if(d.objects.length+tp.items.length>48)throw Error('Lebih dari 48 objek. Kurangi properti atau pilih Ganti.');
+        d.set=tp.set;d.look=tp.look;
+        for(const it of tp.items){
+          d.objects.push({
+            id:id(),name:it.name,type:it.type,visible:true,
+            keys:[key(0,it.x,it.y,Math.max(it.z,floorAt(tp.set,it.x,it.y)),it.yaw||0)],
+            ...(it.paint?{paint:it.paint}:{}),
+          });
+        }
+      });
+      if(ok)toast('Tata dunia “'+tp.name+'” diterapkan.');
+    }
+    if(!replaceable.length)return apply(false);
+    pause();
+    dialog(tp.name,note('Gabungkan mempertahankan semua properti. Ganti menghapus '+replaceable.length+
+      ' properti beserta animasinya. Tokoh, dialog dan objek terkunci tetap disimpan.')+
+      button('tpl-merge','Gabungkan','plus','primary')+button('tpl-replace','Ganti properti','layers')+button('tpl-cancel','Batal'));
+    click('tpl-merge',()=>apply(false));
+    click('tpl-replace',()=>apply(true));
+    click('tpl-cancel',()=>modal.close());
   });
 
   const spawnAt=(kind,val,x=0,y=0)=>{
@@ -484,12 +505,18 @@ all('[data-left]').forEach(b=>{
   };
 });
 
-function changeKey(fn){
+function changeKey(fn,space=false){
   update(d=>{
     const o=d.objects.find(o=>o.id===selected);
     let k=o.keys.find(k=>k.f===frame);
     if(!k){k=poseAt(o,frame);o.keys.push(k);o.keys.sort((a,b)=>a.f-b.f)}
     fn(k);
+    if(space&&!o.locked&&!o.hold){
+      validate(d);
+      const {x,y}=k;
+      view.place(d,media,frame,[o.id]);
+      if(k.x!==x||k.y!==y)toast('Posisi digeser untuk menghindari tabrakan.');
+    }
   });
 }
 
@@ -506,6 +533,7 @@ function inspect(){
   const el=$('#inspect'),o=object(),c=shotNow(),l=lineNow();
   all('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   if(tab==='object'){
+    if(o?.locked){el.innerHTML=note(o.name+' terkunci. Buka kunci di daftar Adegan sebelum mengedit.');return}
     if(!o){el.innerHTML=note('Tambahkan karakter atau properti ke panggung.')+button('first','Tambah objek','plus');click('first',add);return}
     const k=poseAt(o,frame),exact=o.keys.some(v=>v.f===frame),a=o.actor;
     const easeType=k.easing||'smooth';
@@ -562,17 +590,26 @@ function inspect(){
           '</div>'+
           note('Warna cat berlaku pada bangunan, kendaraan & properti ekstra.')+
         '</div>')+
+      (['kopi','kerupuk','termos','sandal'].includes(o.type)?
+        sel('hand','Pegangan',o.hold?o.hold.actor+'/'+o.hold.side:'',[['','Lepas'],...actorList().flatMap(a=>
+          [[a.id+'/L',a.name+' · kiri'],[a.id+'/R',a.name+' · kanan']])]):'')+
+      button('separate','Cari ruang kosong','move')+
       button('remove','Hapus objek','trash','wide danger');
 
-    for(const fld of ['x','y','z','yaw',...(a?['action','mood']:[])])on(fld,v=>changeKey(kv=>kv[fld]=v));
+    for(const fld of ['x','y','z','yaw',...(a?['action','mood']:[])])on(fld,v=>changeKey(kv=>kv[fld]=v,['x','y','z','yaw'].includes(fld)));
     on('kscale',v=>changeKey(kv=>kv.scale=v));
     on('kblend',v=>changeKey(kv=>kv.blend=Math.max(0,Math.min(48,Math.round(v)))));
     on('easing',v=>changeKey(kv=>kv.easing=v));
     const item=d=>d.objects.find(v=>v.id===o.id);
+    on('hand',v=>update(d=>{
+      if(!v)delete item(d).hold;
+      else{const [actor,side]=v.split('/');item(d).hold={actor,side}}
+    }));
+    click('separate',()=>changeKey(()=>{},true));
     on('name',v=>update(d=>item(d).name=v.trim()));
     if(!a){
       on('paint',v=>update(d=>item(d).paint=v));
-      click('floor-snap',()=>changeKey(kv=>{kv.z=0}));
+      click('floor-snap',()=>changeKey(kv=>{kv.z=floorAt(p.set,kv.x,kv.y)}));
       click('grid-snap',()=>changeKey(kv=>{kv.x=Math.round(kv.x*2)/2;kv.y=Math.round(kv.y*2)/2}));
     }
     if(a){
@@ -633,11 +670,12 @@ function inspect(){
       selected=copy.id;update(d=>d.objects.push(copy));
     });
     click('remove',()=>confirmBox('Hapus '+o.name+'?','Dialog milik tokoh ini ikut dihapus. Kamu bisa mengurungkan perubahan.',()=>{
-      update(d=>{d.objects=d.objects.filter(v=>v.id!==o.id);d.lines=d.lines.filter(v=>v.role!==o.id)},true);
+      update(d=>{for(const v of d.objects)if(v.hold?.actor===o.id)delete v.hold;d.objects=d.objects.filter(v=>v.id!==o.id);d.lines=d.lines.filter(v=>v.role!==o.id)},true);
     }));
   }else if(tab==='camera'){
     el.innerHTML=
       '<div class="card"><div class="card-title"><span>Kamera Aktif</span><span>Frame '+c.f+'</span></div>'+
+        sel('framing','Bingkai',c.framing||'auto',[['auto','Otomatis'],['full','Seluruh tubuh'],['manual','Manual']])+
         field('name','Nama',c.name)+num('at','Frame awal',c.f,0,p.frames-1)+
         num('cx','Sasaran X',c.x,-30,30,.1)+num('cz','Tinggi Z',c.z,-10,30,.05)+
         num('dist','Jarak',c.d,.75,30,.1)+num('angle','Sudut (°)',c.angle,-180,180,5)+
@@ -654,7 +692,7 @@ function inspect(){
       button('split','Potong di frame '+frame,'cut')+
       button('delshot','Hapus bidikan','trash','wide danger')+
       note('Seret batas kanan klip kamera di linimasa untuk menggeser waktu potong.');
-    for(const [k,n] of Object.entries({name:'name',at:'f',cx:'x',cz:'z',dist:'d',angle:'angle',push:'push'}))
+    for(const [k,n] of Object.entries({framing:'framing',name:'name',at:'f',cx:'x',cz:'z',dist:'d',angle:'angle',push:'push'}))
       on(k,v=>update(d=>{
         d.shots.find(s=>s.f===c.f)[n]=v;
         d.shots.sort((a,b)=>a.f-b.f);
@@ -690,6 +728,7 @@ function inspect(){
       '<div class="card"><div class="card-title"><span>Audio & Musik Latar</span></div>'+
         num('volume','Volume utama',p.volume,0,2,.05)+
         (p.music?note(p.music.name)+num('musicAt','Mulai',p.music.start,0,p.frames-1)+num('gain','Volume latar',p.music.volume,0,2,.05)+button('delAudio','Lepas audio','trash'):'')+
+        button('voice-plan','Unduh arahan suara','audio')+
         button('bg','Impor audio latar','audio')+
       '</div>'+
       note('Semua data proyek tersimpan lokal. Audio tertanam dalam JSON.');
@@ -700,6 +739,7 @@ function inspect(){
       on('gain',v=>update(d=>d.music.volume=v,true));
       click('delAudio',()=>update(d=>d.music=null,true));
     }
+    click('voice-plan',()=>download(new Blob([JSON.stringify(window.studio.voicePlan(),null,2)],{type:'application/json'}),'pemeran.json'));
     click('bg',()=>importAudio(null));
   }else if(l){
     el.innerHTML=
@@ -712,6 +752,8 @@ function inspect(){
         num('gain','Volume',l.volume,0,2,.05)+
       '</div>'+
       '<div class="card"><div class="card-title"><span>Rekaman & Lip-sync</span><span>'+(l.audio?l.marks.length+' mark':'Kosong')+'</span></div>'+
+        (voiceFor(p,l.role)?note('Voice ID pemeran · '+voiceFor(p,l.role)):'')+
+        (l.audio?field('clip-id','Voice ID rekaman',l.voiceId||'','text','maxlength="64"'):'')+
         button('voice',l.audio?'Ganti rekaman':'Impor rekaman','audio')+
         (l.audio?button('silence','Lepas rekaman','minus'):'')+
         note('Seret tepi klip di linimasa untuk memotong durasi dialog.')+
@@ -719,7 +761,17 @@ function inspect(){
       button('delLine','Hapus dialog','trash','wide danger');
     const cue=d=>d.lines.find(v=>v.id===l.id);
     for(const k of ['role','text','start','end','emotion','gain'])on(k,v=>update(d=>cue(d)[k==='gain'?'volume':k]=v,true));
-    click('voice',()=>importAudio(l.id));
+    on('clip-id',v=>update(d=>cue(d).voiceId=v.trim()));
+    click('voice',()=>{
+      const expected=voiceFor(p,l.role);
+      if(!expected)return importAudio(l.id);
+      dialog('Konfirmasi asal rekaman',note('Masukkan Voice ID yang dipakai saat membuat audio. Studio membandingkan ID, tanpa mengenali suara dari gelombang audio.')+
+        field('source-id','Voice ID','','text','maxlength="64"')+button('confirm-voice','Pilih audio'));
+      click('confirm-voice',()=>{
+        if($('#source-id').value.trim()!==expected){$('#heading').textContent='Voice ID berbeda dari pemeran';return}
+        modal.close();importAudio(l.id,expected);
+      });
+    });
     if(l.audio)click('silence',()=>update(d=>Object.assign(cue(d),{audio:'',marks:[]}),true));
     click('delLine',()=>update(d=>d.lines=d.lines.filter(v=>v.id!==l.id),true));
   }
@@ -938,6 +990,12 @@ $('#time').onpointerup=guard(async()=>{
   }
 });
 
+$('#time').onpointercancel=()=>{
+  if(!tlDrag)return;
+  if(tlDrag.before)p=tlDrag.before;
+  tlDrag=null;showHud('');refresh();
+};
+
 $('#tracks').onclick=e=>{
   if(tlDrag)return;
   const row=e.target.closest('[data-track]');
@@ -1033,7 +1091,7 @@ canvas.onpointerdown=e=>{
     selected=picked;tab='object';layers();inspect();timeline();draw();
     const target=p.objects.find(v=>v.id===picked);
     const mode=view.gizmo.getMode();
-    if(target&&!target.locked&&(mode==='select'||mode==='move')){
+    if(target&&!target.locked&&!target.hold&&(mode==='select'||mode==='move')){
       const k=poseAt(target,frame);
       const pt=view.gizmo.projectGround(ndc.x,ndc.y,k.z);
       if(pt){
@@ -1052,10 +1110,21 @@ canvas.onpointerup=()=>{
   view.gizmo.endDrag();
   showHud('');
   if(done.changed){
+    try{
+      validate(p);
+      view.place(p,media,frame,[done.objId]);
+      validate(p);
+    }catch(e){p=done.before;refresh();error(e);return}
     pushHistory(done.before);
     scheduleAutosave();
     refresh();
   }
+};
+
+canvas.onpointercancel=()=>{
+  if(!vpDrag)return;
+  p=vpDrag.before;vpDrag=null;
+  canvas.classList.remove('dragging');view.gizmo.endDrag();showHud('');refresh();
 };
 
 // Transform tool rail switching
@@ -1126,7 +1195,7 @@ function file(accept,fn){
   picker.click();
 }
 
-function importAudio(lid){
+function importAudio(lid,voiceId=''){
   file('audio/*',async f=>{
     if(f.size>18000000)throw new Error('Maksimum 18 MB per rekaman.');
     const audio=encodeBytes(await f.arrayBuffer()),samples=await decode(audio);
@@ -1134,13 +1203,18 @@ function importAudio(lid){
       if(!lid)d.music={name:f.name,start:frame,volume:.35,audio};
       else{
         const l=d.lines.find(l=>l.id===lid);
-        Object.assign(l,{audio,marks:[],end:Math.min(p.frames,l.start+Math.ceil(samples.length/2000))});
+        Object.assign(l,{audio,voiceId,marks:[],end:Math.min(p.frames,l.start+Math.ceil(samples.length/2000))});
       }
     },true);
   });
 }
 
-const qc=()=>[...issues(p),...media.warnings,...view.check(p,media)];
+function qc(){
+  const messages=[...issues(p),...media.warnings,...view.check(p,media)];
+  const badge=$('#qc-badge');
+  if(badge){badge.hidden=!messages.length;badge.textContent=String(messages.length)}
+  return messages;
+}
 const slug=()=>p.title.replace(/[^a-zA-Z0-9-]+/g,'-').slice(0,64)||'rex';
 const save=()=>{
   download(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}),slug()+'.json');
@@ -1237,7 +1311,7 @@ click('skills',()=>{
     '<input id="filter" placeholder="Cari skill…" aria-label="Cari skill"><div id="library"></div>');
   const filter=$('#filter');
   (filter.oninput=()=>$('#library').innerHTML=data.skills.filter(v=>v.join(' ').toLowerCase().includes(filter.value.toLowerCase()))
-    .map(([name,desc])=>'<p><a rel="noopener noreferrer" target="_blank" href="https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/v3.0.0/skills/'+encodeURIComponent(name)+'">'+esc(name)+'</a>'+note(desc)+'</p>').join(''))();
+    .map(([name,desc])=>'<p><a rel="noopener noreferrer" target="_blank" href="https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/skills/'+encodeURIComponent(name)+'">'+esc(name)+'</a>'+note(desc)+'</p>').join(''))();
 });
 
 click('close',()=>{if(busy)cancelled=true;else modal.close()});
@@ -1252,7 +1326,9 @@ click('export',()=>{
     return [String(w),d.width+' × '+d.height+' ('+asp+')'];
   });
   const def=String(cfg.sizes[Math.min(2,cfg.sizes.length-1)]);
+  const warnings=qc();
   dialog('Ekspor MP4 · '+asp,
+    (warnings.length?note(warnings.length+' temuan. '+warnings.slice(0,3).join(' ')):'')+
     sel('width','Resolusi',def,opts)+
     note('24 fps · H.264 · '+(p.frames/fps).toFixed(2)+' detik · '+p.frames+' frame. Biarkan tab aktif selama ekspor.')+
     note('Ekspor selalu memakai kualitas Tinggi tanpa gizmo atau grid.')+
@@ -1378,6 +1454,8 @@ function renderCreator(){
       field('cc-tag','Peran / Tag',d.tag,'text','maxlength="28"')+
       sel('cc-habit','Kebiasaan gerak',d.habitAction||'diam',actions)+
       sel('cc-defmood','Ekspresi bawaan',d.defaultMood||'ramah',moods)+
+      field('cc-voice-id','ElevenLabs Voice ID',d.voiceProfile?.voiceId||'','text','maxlength="64"')+
+      note('Opsional. Gunakan ID suara pemeran yang disetujui, jangan kunci API.')+
       field('cc-vtone','Profil suara',d.voiceProfile?.tone||'Natural','text','maxlength="40"')+
       field('cc-vstyle','Gaya bicara',d.voiceProfile?.style||'Santai','text','maxlength="40"')+
       num('cc-vspeed','Kecepatan suara',d.voiceProfile?.speed??1,.5,1.6,.05)+
@@ -1435,7 +1513,7 @@ function renderCreator(){
     click('cc-apply',async()=>{
       const entry=structuredClone(creatorDraft);
       if(creatorTargetId){
-        await update(proj=>{
+        const applied=await update(proj=>{
           const idx=proj.objects.findIndex(v=>v.id===creatorTargetId);
           if(idx<0)return;
           const prev=proj.objects[idx];
@@ -1446,12 +1524,13 @@ function renderCreator(){
           updated.actor.revision=Math.max(prev.actor.revision+1,entry.actor.revision);
           proj.objects[idx]=updated;
         });
+        if(!applied)return;
         toast(entry.name+' diperbarui di adegan.');
       }else{
         const oid=id();
         const obj=charToObject(entry,oid,0,0,0,0);
         selected=oid;tab='object';
-        await update(proj=>proj.objects.push(obj));
+        if(!await update(proj=>proj.objects.push(obj)))return;
         toast(entry.name+' ditambahkan ke adegan.');
       }
       closeCreator();
@@ -1511,6 +1590,10 @@ function renderCreator(){
     on('cc-tag',v=>d.tag=v.trim()||'Kustom');
     on('cc-habit',v=>d.habitAction=v);
     on('cc-defmood',v=>{d.defaultMood=v;creatorMood=v;renderCreatorPreview()});
+    on('cc-voice-id',v=>{
+      if(!validVoice(v.trim()))throw Error('Voice ID tidak valid.');
+      d.voiceProfile={...d.voiceProfile,voiceId:v.trim()};
+    });
     on('cc-vtone',v=>{d.voiceProfile={...(d.voiceProfile||{}),tone:v}});
     on('cc-vstyle',v=>{d.voiceProfile={...(d.voiceProfile||{}),style:v}});
     on('cc-vspeed',v=>{d.voiceProfile={...(d.voiceProfile||{}),speed:v}});
@@ -1556,6 +1639,10 @@ window.studio={
   load,
   project:()=>structuredClone(p),
   qc,
+  voicePlan:()=>p.lines.map(({id,role,text,start,end,emotion})=>({
+    id,role,text,start,end,emotion,voiceId:voiceFor(p,role),model:'eleven_multilingual_v2',language:'id',
+    profile:structuredClone(p.objects.find(o=>o.id===role)?.characterMeta?.voiceProfile??{})
+  })),
   size:(w,asp)=>view.resize(w,asp||p.aspect||'16:9'),
   frame:f=>{view.draw(p,media,f,{exportMode:true});return canvas.toDataURL('image/jpeg',.97).split(',')[1]},
   sound:()=>encodeBytes(media.mix.buffer),

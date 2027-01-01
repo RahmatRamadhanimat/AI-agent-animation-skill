@@ -13,6 +13,15 @@ import {attachAccessories} from './aksesori.mjs';
 import {sampleAction,blendPoses,computeSmartLookAt,smartBlinkFrames} from './animasi.mjs';
 import {buildWorldSet,buildExtraProp,EXTRA_PROP_IDS} from './dunia.mjs';
 
+import {measure,compose,collisions,separate} from './ruang.mjs';
+
+export function floorAt(set,x,y){
+  if(set==='Gang Melati'&&Math.abs(x)<=14&&y>=1.2&&y<=6.4)return .12;
+  if(set==='Jalan Raya'&&Math.abs(x)<=24&&((y>=2.3&&y<=8.1)||(y>=-7.3&&y<=-3.1)))return .16;
+  if(set==='Taman Kota'&&Math.abs(x)<=18&&y>=-.9&&y<=1.3)return .015;
+  return 0;
+}
+
 function release(object){
   const resources=new Set();
   object.traverse(n=>{
@@ -73,7 +82,22 @@ export function stage(canvas){
       return t;
     }});
   let env,name,quality='high',showGrid=false,currentAspect='16:9',currentWidth=768;
-  let lastSelectedId=null;
+  let lastSelectedId=null,scenery;
+  const backdrop={id:'@set',name:'latar'};
+  function measures(p){
+    set.updateMatrixWorld(true);
+    if(!scenery){
+      scenery=measure(env,backdrop);
+      // Lantai dan marka bukan penghalang penempatan.
+      scenery.parts=scenery.parts.filter(b=>b.max.y>.18);
+    }
+    const items=[];
+    for(const o of p.objects)if(o.visible){
+      const it=actors.get(o.id);
+      if(it.root.visible)items.push(measure(it.root,o,it.rig));
+    }
+    return [...items,scenery];
+  }
 
   function applyRenderScale(){
     const qScale=QUALITY_SCALE[quality]??1;
@@ -101,6 +125,7 @@ export function stage(canvas){
     }
     if(name!==p.set){
       if(env)release(env);
+      scenery=null;
       env=new T.Group();set.add(env);name=p.set;
       buildWorldSet(T,env,name,kedai,models);
     }
@@ -138,7 +163,7 @@ export function stage(canvas){
     showGrid=Boolean(v);
     grid.visible=showGrid;
   }
-  function arrange(p,track,f,{exportMode=false,selectedId=lastSelectedId}={}){
+  function arrange(p,track,f,{exportMode=false,selectedId=lastSelectedId,audit=false,layout=false}={}){
     lastSelectedId=selectedId;
     const targetAspect=p.aspect||'16:9';
     if(targetAspect!==currentAspect)resize(currentWidth,targetAspect);
@@ -155,7 +180,7 @@ export function stage(canvas){
       const item=actors.get(o.id),k=poseAt(o,f);
       const ks=k.scale??1;
       if(!item.rig){
-        item.root.position.set(k.x,k.y,k.z);
+        item.root.position.set(k.x,k.y,Math.max(k.z,floorAt(p.set,k.x,k.y)));
         item.root.rotation.z=T.MathUtils.degToRad(k.yaw);
         item.root.scale.setScalar(ks);
         continue;
@@ -175,8 +200,14 @@ export function stage(canvas){
       }
 
       const a=idle([k.x,k.y],T.MathUtils.degToRad(k.yaw));
-      a.L=animPose.L;
-      a.R=animPose.R;
+      const ground=Math.max(k.z,floorAt(p.set,k.x,k.y));
+      const scale=o.actor.scale*ks;
+      for(const [side,sign] of [['L',1],['R',-1]]){
+        const foot=animPose[side],x=sign*.125*scale,y=.5*Math.sin(foot.angle)*scale;
+        const cos=Math.cos(a.yaw),sin=Math.sin(a.yaw);
+        const height=floorAt(p.set,k.x+x*cos-y*sin,k.y+x*sin+y*cos);
+        a[side]={...foot,lift:Math.max(foot.lift,animPose.flight)+(Math.max(k.z,height)-ground)/scale};
+      }
       a.flight=animPose.flight;
       a.lean=animPose.lean;
 
@@ -195,15 +226,29 @@ export function stage(canvas){
         seat:animPose.seat,
         breath:smart?animPose.breath:0,
       });
-      item.rig.root.position.z=k.z;
+      item.rig.root.position.z=ground;
       item.rig.root.scale.setScalar(o.actor.scale*ks);
+      if(audit||layout)continue;
       const blinks=smart?smartBlinkFrames(o.actor.seed,p.frames):[];
       const eyeLook=isListening?lookAt*0.75:k.yaw/160;
       item.face(sampleFace(track,o.id,f,{mood,look:eyeLook,blinks}));
     }
+    // Hitung kembali titik kontak saat berpindah frame.
+    for(const o of p.objects)if(o.hold&&o.visible){
+      const owner=actors.get(o.hold.actor),prop=actors.get(o.id).root;
+      prop.visible=owner.root.visible;
+      const arm=owner.rig['arm_'+o.hold.side];
+      const wrist=arm.localToWorld(new T.Vector3(0,-.1,-.325));
+      prop.position.copy(set.worldToLocal(wrist));
+      prop.rotation.z=owner.root.rotation.z;
+    }
     for(const fn of after)fn(f);
-    const c=cameraAt(p,f);
-    cam.position.set(c.x,c.z,-c.y);cam.lookAt(c.tx,c.tz,0);cam.updateMatrixWorld();
+    const items=measures(p);
+    if(layout)return items;
+    const faults=[];
+    compose(cam,cameraAt(p,f),current(p.shots,f),items,['9:16','4:5'].includes(currentAspect),
+      audit?(item,type,msg)=>faults.push([item.object.id+'/'+type,item.object.name+' '+msg]):null);
+    if(audit)return {items,faults};
 
     // Update helper hanya saat mode editor
     const selObj=!exportMode&&selectedId?p.objects.find(o=>o.id===selectedId&&o.visible):null;
@@ -211,10 +256,11 @@ export function stage(canvas){
     if(selObj){
       const sk=poseAt(selObj,f);
       selRing.visible=true;
-      selRing.position.set(sk.x,sk.y,sk.z+0.015);
+      const pos=actors.get(selObj.id).root.position;
+      selRing.position.set(pos.x,pos.y,pos.z+.015);
       const ringScale=Math.max(0.6,(selObj.actor?selObj.actor.scale:1)*(sk.scale??1));
       selRing.scale.setScalar(ringScale);
-      gizmo.attach(sk.x,sk.y,sk.z,sk.yaw,!selObj.locked);
+      gizmo.attach(pos.x,pos.y,pos.z,sk.yaw,!selObj.locked&&!selObj.hold);
     }else{
       selRing.visible=false;
       gizmo.attach(0,0,0,0,false);
@@ -229,7 +275,9 @@ export function stage(canvas){
     scene.fog=(!exportMode&&quality==='low')?null:new T.FogExp2(night?'#182748':warm?'#86524d':'#d8e4ec',.052);
   }
 
+  let lastDraw;
   function draw(p,track,f,opts={}){
+    lastDraw=[p,track,f,opts];
     const {exportMode=false}=opts;
     let savedQuality=null;
     if(exportMode&&quality!=='high'){
@@ -259,10 +307,12 @@ export function stage(canvas){
           if(ctx.measureText(s).width>w*.84&&lines.at(-1))lines.push(word);
           else lines[lines.length-1]=s.trim();
         }
-        const baseY=h/w>1.2?h*.80:h*.893;
+        const portrait=h/w>1.2;
+        const baseY=h*(portrait?.76:.90);
+        const centerX=w*(portrait?.46:.5),maxWidth=w*(portrait?.72:.82);
         lines.forEach((line,i)=>{
           const y=baseY-(lines.length-i-1)*fontSize*1.26;
-          ctx.strokeText(line,w/2,y,w*.88);ctx.fillText(line,w/2,y,w*.88);
+          ctx.strokeText(line,centerX,y,maxWidth);ctx.fillText(line,centerX,y,maxWidth);
         });
       }
     }finally{
@@ -271,28 +321,40 @@ export function stage(canvas){
   }
 
   function check(p,track){
-    const warnings=new Map(),say=(id,msg)=>{if(!warnings.has(id))warnings.set(id,msg)};
-    for(let f=0;f<p.frames;f++){
-      const c=cameraAt(p,f);
-      cam.position.set(c.x,c.z,-c.y);cam.lookAt(c.tx,c.tz,0);cam.updateMatrixWorld();
-      const people=[];
-      for(const o of p.objects.filter(v=>v.visible&&v.actor)){
-        const k=poseAt(o,f);
-        const effScale=o.actor.scale*(k.scale??1);
-        for(const prev of people)if(Math.hypot(k.x-prev.x,k.y-prev.y)<.51*(prev.s+effScale)&&Math.abs(k.z-prev.z)<1){
-          say(o.id+prev.id,prev.name+' dan '+o.name+' terlalu dekat pada frame '+f+'.');
+    const warnings=new Map();
+    try{
+      for(let f=0;f<p.frames;f++){
+        const {items,faults}=arrange(p,track,f,{audit:true});
+        for(const [a,b] of collisions(items)){
+          faults.push([a.object.id+'/'+b.object.id,a.object.name+' bertabrakan dengan '+b.object.name]);
         }
-        people.push({...k,id:o.id,s:effScale,name:o.name});
-        if(p.lines.some(l=>l.role===o.id&&f>=l.start&&f<l.end)){
-          for(const z of [1.03,1.434]){
-            const v=new T.Vector3(k.x,k.z+z*effScale,-k.y).project(cam);
-            if(Math.abs(v.x)>.94||Math.abs(v.y)>.96||v.z>1||v.z<-1)
-              say(o.id+'crop','Kepala '+o.name+' dekat tepi atau di luar gambar pada frame '+f+'.');
-          }
-        }
+        for(const [id,msg] of faults)if(!warnings.has(id))warnings.set(id,msg+' di frame '+f+'.');
       }
+      return [...warnings.values()];
+    }finally{
+      if(lastDraw)arrange(...lastDraw);
     }
-    return [...warnings.values()];
+  }
+
+  // Jangan menggeser objek saat impor, pemutaran atau undo.
+  function place(p,track,f,ids){
+    if(!ids.length)return;
+    sync(p);
+    const items=arrange(p,track,f,{layout:true});
+    const occupied=items.filter(it=>!ids.includes(it.object.id));
+    for(const id of ids){
+      const item=items.find(it=>it.object.id===id);
+      if(!item)continue;
+      const o=item.object;
+      const z=poseAt(o,f).z;
+      const {x,y,shifted}=separate(item,occupied,(x,y)=>Math.max(z,floorAt(p.set,x,y)));
+      if(x||y){
+        const k=o.keys.find(v=>v.f===f)??(o.keys.length===1?o.keys[0]:null);
+        if(!k)throw Error('Buat pose sebelum menggeser '+o.name+'.');
+        k.x=+(k.x+x).toFixed(4);k.y=+(k.y+y).toFixed(4);
+      }
+      occupied.push(shifted);
+    }
   }
 
   function pick(x,y){
@@ -304,7 +366,7 @@ export function stage(canvas){
   }
 
   return {
-    resize,sync,draw,check,pick,
+    resize,sync,draw,check,pick,place,
     setQuality,getQuality:()=>quality,
     setGrid,getGrid:()=>showGrid,
     gizmo,
