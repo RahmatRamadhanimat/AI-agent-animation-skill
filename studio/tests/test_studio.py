@@ -206,6 +206,81 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors,[])
             browser.close()
 
+    def test_v41_sutradara(self):
+        """Uji antisipasi, cakupan, pelestarian audio dan kamera per adegan."""
+        import json
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b=pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                 args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p=b.new_page(viewport={'width':1350,'height':940})
+            p.set_default_timeout(120000)
+            errors=[]
+            p.on('pageerror',lambda e:errors.append(str(e)[:150]))
+            p.context.set_offline(True)
+            p.set_content(self.path.read_text(encoding='utf8'))
+            p.wait_for_function('window.isReady')
+            p.evaluate('studio.size(360)')
+            result=p.evaluate(r"""async()=>{
+              const {validate,poseAt}=await import('gang/proyek.mjs');
+              const {planScenes}=await import('gang/sinematik.mjs');
+              const make=studio.fromScript;
+              const group=make('Jalu: Apa?\nNara: Ini.\n\nNara: Itu?\nRaka: Bukan.\n\nJalu: Ya.\nRaka: Ah!\nNara: Hai.');
+              const [a,b,c]=group.board.scenes;
+              const saved=JSON.stringify(group);
+              const all=planScenes(group,{style:'smart'},poseAt);
+              const only=planScenes(group,{style:'smart',scene:b.f},poseAt);
+              const outside=x=>JSON.stringify(x.filter(s=>s.f<b.f||s.f>=c.f));
+              const rejected=fn=>{try{fn();return false}catch{return true}};
+              const bad=structuredClone(group);bad.shots=all.shots;bad.shots[0].director.smart='yes';
+              const crossing=structuredClone(group);crossing.lines[1].end=b.f+1;
+              const q=make(studio.exampleScript);
+              await studio.load(q);
+              const d=studio.planScenes();
+              const smart=make(studio.exampleScript,{style:'smart'});
+              return [JSON.stringify(group)===saved,all.changed.join()===[0,b.f].join(),
+                only.changed.join()===String(b.f),outside(group.shots)===outside(only.shots),
+                rejected(()=>validate(bad)),rejected(()=>planScenes(crossing,{style:'smart'},poseAt)),
+                rejected(()=>studio.planScenes({scene:0})),rejected(()=>studio.planScenes({scene:44})),
+                d.changed.join()==='43',d.shots.some(s=>s.f===139&&s.director.kind==='reaction-a'),
+                d.shots.filter(s=>s.director).every(s=>s.director.smart&&s.director.side===1),
+                JSON.stringify(d.shots)===JSON.stringify(smart.shots),
+                JSON.stringify(q.lines)===JSON.stringify(smart.lines)];
+            }""")
+            self.assertTrue(all(result),result)
+            original=p.evaluate('studio.project()')
+            p.click('[data-tab="camera"]')
+            p.click('#plan-camera')
+            self.assertIn('6 frame',p.inner_text('#dir-reason'))
+            p.select_option('#dir-scene','0')
+            self.assertTrue(p.is_disabled('#apply-director'))
+            p.select_option('#dir-scene','43')
+            p.click('#dir-play')
+            p.wait_for_function("Number(document.querySelector('#shot-range').value)>152")
+            p.click('#cancel-director')
+            self.assertEqual(p.evaluate('studio.project()'),original)
+            p.click('#plan-camera')
+            p.click('#apply-director')
+            p.wait_for_function('studio.project().shots[1].director.smart===true')
+            directed=p.evaluate('studio.project()')
+            self.assertEqual({**directed,'shots':original['shots']},original)
+            self.assertTrue(p.evaluate("""()=>{
+              const a=studio.frame(143),act=studio.acting('jalu',143);
+              studio.frame(221);
+              return act.anticipation>.75&&!act.speaking&&studio.acting('jalu',155).anticipation===0&&
+                studio.frame(143)===a
+            }"""))
+            p.click('#undo')
+            p.wait_for_function('!studio.project().shots[1].director.smart')
+            self.assertEqual(p.evaluate('studio.project()'),original)
+            demo=json.loads((STUDIO.parent/'examples/studio/Kopi-Sinematik.json').read_text())
+            self.assertEqual(demo,{**directed,'board':{**directed['board'],'style':'smart'}})
+            for aspect in ('16:9','9:16'):
+                p.evaluate('d=>studio.load(d)',{**demo,'aspect':aspect})
+                self.assertEqual(p.evaluate('studio.qc()'),[],aspect)
+            self.assertEqual(errors,[])
+            b.close()
+
     def test_v40_storyboard(self):
         """Naskah luring, pergantian lokasi, identitas, audio, riwayat dan validasi."""
         import json

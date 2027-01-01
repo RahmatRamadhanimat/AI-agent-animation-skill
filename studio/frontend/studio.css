@@ -796,3 +796,15 @@ dialog::backdrop{background:#05060bbf;backdrop-filter:blur(3px)}
 .ep-footer{justify-content:flex-end;margin-top:6px}
 #content #ep-apply{width:auto;margin:0}
 @media(max-width:780px){.episode{grid-template-columns:minmax(0,1fr)}#ep-text{height:225px}}
+
+/* Sutradara dialog */
+#modal:has(.director){width:min(1080px,95vw)}
+.director-view{min-width:0}
+.director .director-screen{height:clamp(190px,36vh,380px)}
+#dir-reason{margin-top:12px;padding:10px 14px;background:var(--accent-soft);border-left:3px solid var(--accent-hi);border-radius:4px;line-height:1.5;overflow-wrap:anywhere}
+#dir-reason:empty{display:none}
+#shot-label{overflow-wrap:anywhere}
+@media(max-width:480px){
+  #director-transport{flex-wrap:wrap;gap:5px}
+  #director-transport button{font-size:11px;padding:5px}
+}

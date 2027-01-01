@@ -59,7 +59,7 @@ if __name__ == '__main__':
     cli.add_argument('script', type=Path, help='Naskah TXT atau Markdown.')
     cli.add_argument('--base', type=Path, help='Gunakan pemeran dan rekaman dari proyek JSON ini.')
     cli.add_argument('--out', type=Path, required=True, help='Berkas JSON baru.')
-    cli.add_argument('--style', choices=('dialog', 'faces', 'shoulder'), default='dialog')
+    cli.add_argument('--style', choices=('dialog', 'faces', 'shoulder', 'smart'), default='dialog')
     cli.add_argument('--tempo', type=float, default=1.)
     cli.add_argument('--aspect', choices=('16:9', '9:16', '1:1', '4:5'))
     cli.add_argument('--browser', help='Lokasi Chromium lokal.')

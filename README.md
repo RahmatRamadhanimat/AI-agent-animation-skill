@@ -10,15 +10,17 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
 
-## V4.0 · Storyboard & Episode Builder
+## V4.1 · Smart Cinematic Director
 
-**Jalu belum minum kopinya. Kenapa dia sudah melek?** Coba ubah cerita pendek menjadi episode tiga lokasi. Di Rex Studio, buka **Adegan → Storyboard**, tempel naskah atau pilih **Buka TXT**, lalu klik **Susun draf**. Tinjau gambar tiap adegan sebelum membuka hasilnya di editor.
+**Kapan sebaiknya kamera beralih ke Jalu?** Saat Nara menyebut harga kopi, kita sudah bisa melihat senyum Jalu hilang sebelum ia sempat menjawab. Buka **Kamera → Sutradara dialog**, pilih **Sinematik cerdas**, lalu putar mulai F130 di [proyek contoh](examples/studio/Kopi-Sinematik.json).
 
-![Panel Storyboard dengan naskah di kiri, reaksi Jalu di kanan, dan kartu kamar, kedai serta taman di bawahnya](docs/studio-v400.jpg)
+![Sutradara dialog menampilkan reaksi Jalu di kedai, pilihan bidikan dan alasan kamera beralih lebih awal](docs/studio-v410.jpg)
 
-**[Tonton Kopi Tanpa Diminum (10,2 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v4.0.0/docs/episode-v400.mp4)** · [Naskah TXT](examples/studio/Kopi-Tanpa-Diminum.txt) · [Proyek JSON](examples/studio/Kopi-Tanpa-Diminum.json) · [Panduan Storyboard](studio/README.md#storyboard--episode-builder-v40)
+**[Tonton hasil render (10,2 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v4.1.0/docs/director-v410.mp4)** · [Bandingkan dengan v4.0](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v4.0.0/docs/episode-v400.mp4) · [Panduan kamera](studio/README.md#smart-cinematic-director-v41) · [Naskah TXT](examples/studio/Kopi-Tanpa-Diminum.txt)
 
-Agen AI bisa menulis naskah dan menjalankan [perintah lokal](studio/README.md#jalur-agen-dan-terminal). Studio memakai aturan lokal untuk menyusun pemeran, lokasi, ekspresi, kamera dan waktu dialog. Dialog baru yang belum memiliki rekaman tampil sebagai subtitle tanpa suara. [Akting](studio/README.md#akting-tokoh-v39), [Cahaya & VFX](studio/README.md#cahaya--vfx-v38) dan [Audio](studio/README.md#audio--voice-studio-v36) tetap tersedia setelah penyusunan.
+Pilih satu adegan percakapan atau arahkan semua pasangan di storyboard. Kamu bisa mengubah sudut, mengatur gerak kamera dan mendengar dialog sebelum menerapkan draf. Adegan solo dan kelompok di storyboard tetap memakai kamera yang sudah dibuat.
+
+Untuk menyusun episode dari naskah, buka **Adegan → Storyboard** dan ikuti [panduan v4.0](studio/README.md#storyboard--episode-builder-v40). Agen AI bisa menulis naskah dan menjalankan [perintah lokal](studio/README.md#jalur-agen-dan-terminal). Dialog baru yang belum direkam tampil sebagai subtitle tanpa suara.
 
 **Mode bawaan tetap AI Agent.** Baca [AGENTS.md](AGENTS.md) atau pilih skill di bawah. Semua perintah lama tetap bisa berjalan tanpa folder `studio/`.
 

@@ -146,7 +146,7 @@ export function validate(p){
   }
   if(p.board!==undefined){
     const b=p.board;
-    check(b&&str(b.text,60000)&&num(b.tempo,.5,2)&&['dialog','faces','shoulder'].includes(b.style)&&
+    check(b&&str(b.text,60000)&&num(b.tempo,.5,2)&&['dialog','faces','shoulder','smart'].includes(b.style)&&
       Array.isArray(b.scenes)&&b.scenes.length<=48&&b.scenes.every(s=>s&&str(s.name,60)&&
         sets.includes(s.set)&&looks.includes(s.look)&&Array.isArray(s.hidden)&&s.hidden.length<=48&&
         s.hidden.every(id=>ids.has(id))&&new Set(s.hidden).size===s.hidden.length)&&sorted(b.scenes,p.frames),
@@ -174,7 +174,7 @@ export function validate(p){
       const d=c.director;
       check(!c.follow&&Array.isArray(d?.roles)&&d.roles.length===2&&d.roles[0]!==d.roles[1]&&
         d.roles.every(id=>cast.has(id))&&kinds.includes(d.kind)&&[1,-1].includes(d.side)&&
-        num(d.dolly,-.3,.3),'Periksa kedua pemeran dan arahan kamera di frame '+c.f);
+        (d.smart===undefined||typeof d.smart==='boolean')&&num(d.dolly,-.3,.3),'Periksa kedua pemeran dan arahan kamera di frame '+c.f);
     }
   }
   for(const c of p.shots)check(c.framing===undefined||['auto','full','portrait','manual'].includes(c.framing),'Pilihan kamera tidak valid');

@@ -1,6 +1,51 @@
-# Rex Studio 4.0
+# Rex Studio 4.1
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
+
+## Smart Cinematic Director v4.1
+
+[Tonton hasil render](../docs/director-v410.mp4) dan [unduh proyek Kopi Sinematik](../examples/studio/Kopi-Sinematik.json). Bandingkan dengan [kamera versi sebelumnya](../docs/episode-v400.mp4). Keduanya memakai naskah, empat rekaman dan durasi yang sama.
+
+![Reaksi Jalu pada F155 dan susunan kamera untuk tiga lokasi](../docs/studio-v410.jpg)
+
+### Dua pilihan kamera pada frame yang sama
+
+![Frame 141. Di atas, Nara masih tampak sedang menyebut harga. Di bawah, kita sudah melihat Jalu mendengar harga itu.](../docs/banding-v410.jpg)
+
+Pada detik 5,875 (F141), Nara masih berbicara. Versi 4.0 memperlihatkan Nara dari balik bahu Jalu. Versi 4.1 beralih ke Jalu agar penonton menangkap reaksinya sebelum ia menjawab.
+
+### Mengarahkan satu percakapan
+
+1. Buka JSON dari ikon folder. Klik **Kamera → Sutradara dialog** lalu pilih **Sinematik cerdas**. Untuk memulai dari TXT, kamu juga bisa memilih gaya ini di **Adegan → Storyboard** sebelum menyusun draf.
+2. Di **Cakupan**, pilih **2 · Pesan kopi** atau **Semua pasangan**. Pada proyek storyboard, Studio hanya menyusun ulang adegan dengan tepat dua tokoh terlihat yang sama-sama berbicara. Di adegan lain kamu tetap bisa melihat bidikan aslinya. Untuk proyek satu lokasi tanpa storyboard, pilihan cakupan tidak muncul.
+3. Geser ke F130 dan tekan **Putar**. Nara menyebut harga. Di F139 kamera pindah ke Jalu, enam frame sebelum Nara selesai. Jalu mengangkat alis dan sedikit menarik badan ke belakang. Di F150 terdengar “Hah?!”. Perhatikan apakah jeda itu cukup untuk menangkap perubahan ekspresinya.
+4. Sesuaikan **Durasi minimum** dan **Antisipasi** dalam frame. Tiga frame setara 0,125 detik pada 24 fps. Untuk jawaban emosional yang berdekatan, kamera bisa beralih saat ucapan sebelumnya masih terdengar. Nilai nol meniadakan peralihan awal yang direncanakan. Dialog yang sangat pendek bisa berbagi bidikan.
+5. Pilih **Sisi sumbu** untuk seluruh lingkup, lalu atur **Sudut** dan **Maju (%)** per bidikan. Gerak positif mendekat secara bertahap. Angka negatif menjauhkan kamera. Mengganti cakupan, gaya, sisi atau waktu menyusun ulang draf dan menghapus koreksi bidikan di draf itu.
+6. Klik **Batal** untuk kembali atau **Terapkan kamera** untuk mengganti bidikan dalam cakupan. **Undo** memulihkan susunan lama. Teks sumber, waktu suara, pose kunci dan isyarat manual tetap tersimpan. Jalankan **Periksa** dan tinjau hasil terutama saat tokoh berjalan atau membawa benda.
+
+Kamera menjaga sisi sumbu percakapan dan menyisakan ruang di arah tatapan. Pada format vertikal, bahu di depan bisa berada di luar gambar. Isyarat pendengar otomatis berlaku saat tokoh diam, punya pasangan dan tidak sedang menjalankan isyarat akting manual. Matikan **Smart Animation** jika ingin meniadakan reaksi tambahan itu. Pilihan **Sendiri** di panel Akting tetap dihormati.
+
+Pisahkan ucapan yang bertumpuk atau melewati batas adegan. Pastikan ada potongan kamera di awal dan akhir adegan terpilih agar perubahan tidak menggeser gerak kamera di lokasi lain. Setelah mengubah waktu dialog, susun ulang jika perlu. Gaya dan waktu bidikan yang disunting di panel kamera tidak ditulis balik ke naskah.
+
+### Menyiapkan draf lewat agen
+
+Jalankan dari akar repositori. Gunakan nama keluaran baru.
+
+```bash
+python studio/backend/storyboard.py examples/studio/Kopi-Tanpa-Diminum.txt --style smart --out local/sinematik.json
+python studio/backend/render.py local/sinematik.json --width 1280 --out local/sinematik.mp4
+```
+
+Sesudah memuat proyek contoh di browser dan menunggu `window.isReady`, coba kode berikut untuk meninjau draf tanpa mengubah proyek. Parameter `scene` adalah nomor frame pertama adegan, bukan nomor urutnya. Hilangkan parameter itu untuk mengarahkan semua pasangan.
+
+```js
+const awal = studio.project()
+const {shots, changed} = studio.planScenes({scene: 43, style: 'smart', lead: 3, minimum: 12, side: 1})
+console.table(shots.map(({f, name}) => ({f, name})))
+console.log(changed)
+```
+
+`changed` berisi frame awal setiap adegan yang diarahkan. Jalankan `await studio.load({...awal, shots})` untuk menerapkan dan `studio.qc()` untuk memeriksa. Bidikan dengan `director.smart` menggunakan komposisi dan reaksi baru. Simpan proyek dalam JSON dan gunakan Studio 4.1 atau lebih baru untuk memutar hasilnya.
 
 ## Storyboard & Episode Builder v4.0
 

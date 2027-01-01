@@ -13,3 +13,7 @@ Tetapkan perubahan yang perlu dilihat penonton. Saat seseorang memberi kabar men
 5. Pasangkan dengan [akting](../emotional-acting/SKILL.md), [cahaya](../mood-lighting/SKILL.md) dan [audit frame](../auto-qc/SKILL.md). Periksa ujung tiap shot, siluet pendengar, keterbacaan harga dan waktu sebelum reaksi. Tinjau [contoh perbandingan](../../docs/v26.md).
 
 Modul ini khusus dua pemeran dan satu jalur dialog tanpa tumpang tindih. Untuk adegan ramai, rancang blok percakapan atau shot tambahan sesuai sumbu dan kepentingan cerita.
+
+## Proyek Rex Studio 4.1
+
+Jika pengguna memilih Studio atau memberi proyek `rex-1`, buka salinan JSON di Studio. Pada storyboard, arahkan percakapan per lokasi agar bidikan dua pemeran tidak terbawa ke adegan solo. Setelah `window.isReady`, gunakan `studio.planScenes({style:'smart'})` untuk meninjau `shots` dan `changed`. Tambahkan `scene` berisi frame awal jika hanya satu adegan yang boleh berubah. Pertahankan waktu dialog, klip dan pose yang disetujui. Tinjau frame saat informasi penting terdengar, ketika pendengar bereaksi dan saat ia mulai menjawab. Jalankan `studio.qc()` setelah memuat hasil. Lihat [panduan sutradara](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/v4.1.0/studio#smart-cinematic-director-v41) untuk contoh. Alur modul di atas tetap bisa dijalankan tanpa Studio.

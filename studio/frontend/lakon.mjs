@@ -51,7 +51,9 @@ function gaze(p,k,o,target,f,poseAt){
 
 // Mata berpindah sebelum kepala.
 export function actingAt(p,track,o,f,poseAt){
-  const c=o.acting;
+  const dir=p.shots?.findLast(s=>s.f<=f)?.director;
+  const partnerId=p.smartAnim!==false&&dir?.smart&&dir.roles.includes(o.id)?dir.roles.find(id=>id!==o.id):null;
+  const c=o.acting??(partnerId?actingDefaults(partnerId):null);
   if(!c||!o.visible||f>o.physics?.start)return null;
   const k=poseAt(o,f);
   let partner=p.objects.find(v=>v.id===c.partner&&v.visible);
@@ -111,6 +113,32 @@ export function actingAt(p,track,o,f,poseAt){
       nod+=.096*laugh;lean+=.051*laugh;open+=.24*head;both=true;break;
     }
   }
+  // Mata menangkap kabar lebih dulu, lalu badan menahan napas sebelum menjawab.
+  // Jangan mengganti bentuk bibir, gerakan manual, pilihan Sendiri atau pegangan.
+  let anticipation=0;
+  if(partnerId&&partner?.id===partnerId&&!b&&k.action==='diam'&&!state.speaking){
+    const next=track.lines.find(l=>l.role===o.id&&l.start>f);
+    const last=next&&track.lines.findLast(l=>l.end<=next.start);
+    const scene=p.board?.scenes.findLast(s=>s.f<=f);
+    if(next&&last?.role===partnerId&&next.start-last.end<=12&&
+       (!scene||last.start>=scene.f&&p.board.scenes.findLast(s=>s.f<=next.start)===scene)){
+      const at=Math.max(last.start+2,last.end-7,next.start-14);
+      const through=next.start-Math.min(3,Math.floor((next.start-at)/3));
+      const u=(f-at)/Math.max(1,through-at);
+      const peak=Math.sin(Math.PI*limit(u,0,1));
+      const strong=['kaget','kesal','sedih'].includes(next.emotion);
+      anticipation=strong?peak:peak*.52;
+      const recoil=next.emotion==='kaget';
+      const body=Math.sin(Math.PI*limit((u-.18)/.82,0,1))*(strong?1:.52);
+      if(recoil)face.smile=mix(face.smile,-.12,Math.min(1,anticipation*weight));
+      face.brow=limit(face.brow-(recoil?.055:.028)*anticipation*weight,-1,1);
+      face.eyes=limit(face.eyes+(recoil?.23:.08)*anticipation*weight,0,1.45);
+      if(recoil&&peak>.1)face.blink=0;
+      tilt+=side*.073*body;
+      nod+=(recoil?-.105:.065)*body;
+      lean+=(recoil?-.092:.048)*body;
+    }
+  }
   const arms={};
   const free=hand=>!p.objects.some(v=>v.visible&&v.hold?.actor===o.id&&v.hold.side===hand&&
     f>=(v.hold.start??0)&&f<=(v.physics?.start??Infinity)+7);
@@ -121,7 +149,7 @@ export function actingAt(p,track,o,f,poseAt){
       arms[hand]={forward:-Math.min(1.34,reach*factor),outward:Math.min(.62,open*factor)};
     }
   }else lean=0;
-  return {face,arms,gesture:manual??null,target:b?b.target:listener,
+  return {face,arms,anticipation,gesture:manual??null,target:b?b.target:listener,
     speaking:state.speaking,response:state.response,
     yaw:limit(mix(base[0],target[0],head)*.79+yaw*weight,-.73,.73),
     pitch:limit(mix(base[1],target[1],head)+nod*weight,-.34,.41),
