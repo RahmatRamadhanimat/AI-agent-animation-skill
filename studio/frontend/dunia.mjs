@@ -26,6 +26,14 @@ export const EXTRA_PROPS = [
 
 export const EXTRA_PROP_IDS = EXTRA_PROPS.map(p => p.id);
 
+// Hanya tampilkan kontrol cat untuk material yang memang bisa diganti.
+export const PAINT_DEFAULTS = Object.freeze({
+  warung:'#087770', kos:'#efab55', angkot:'#089d86', skuter:'#df422c',
+  sandal:'#0284c7', gerobak:'#0ea5e9', 'kursi-plastik':'#2563eb',
+  pagar:'#78350f', tiang:'#64748b', 'tempat-sampah':'#16a34a',
+  kasur:'#3b82f6', tv:'#1e293b', jendela:'#92400e', pintu:'#9a3412',
+});
+
 export const WORLD_TEMPLATES = [
   {
     id: 'warung-bagas',
@@ -117,7 +125,7 @@ function cyl(T, grp, color, x, y, z, r, h, ax = 'z', seg = 14) {
 
 export function buildExtraProp(T, type, paint) {
   const grp = new T.Group();
-  const c = paint || '#0284c7';
+  const c = paint ?? PAINT_DEFAULTS[type];
 
   switch (type) {
     case 'sandal': {
@@ -137,10 +145,9 @@ export function buildExtraProp(T, type, paint) {
       break;
     }
     case 'gerobak': {
-      const body = paint || '#0ea5e9';
       const wood = '#a16207';
       box(T, grp, wood, 0, 0, 0.72, 1.38, 0.74, 0.56);
-      box(T, grp, body, 0, -0.36, 0.72, 1.4, 0.06, 0.54);
+      box(T, grp, c, 0, -0.36, 0.72, 1.4, 0.06, 0.54);
       box(T, grp, '#e0f2fe', 0, 0, 1.24, 1.32, 0.68, 0.48, 0, 0, 0, 0.2);
       // Rangka & atap kanopi
       for (const sx of [-0.66, 0.66]) {
@@ -162,32 +169,30 @@ export function buildExtraProp(T, type, paint) {
       break;
     }
     case 'kursi-plastik': {
-      const col = paint || '#2563eb';
       // 4 kaki
       for (const sx of [-0.19, 0.19]) {
         for (const sy of [-0.19, 0.19]) {
-          box(T, grp, col, sx, sy, 0.22, 0.05, 0.05, 0.44);
+          box(T, grp, c, sx, sy, 0.22, 0.05, 0.05, 0.44);
         }
       }
       // Dudukan
-      box(T, grp, col, 0, 0, 0.45, 0.46, 0.46, 0.055);
+      box(T, grp, c, 0, 0, 0.45, 0.46, 0.46, 0.055);
       // Sandaran
-      box(T, grp, col, 0, 0.205, 0.72, 0.45, 0.05, 0.50);
+      box(T, grp, c, 0, 0.205, 0.72, 0.45, 0.05, 0.50);
       break;
     }
     case 'pagar': {
-      const col = paint || '#78350f';
       box(T, grp, '#64748b', -0.95, 0, 0.52, 0.14, 0.14, 1.04);
       box(T, grp, '#64748b', 0.95, 0, 0.52, 0.14, 0.14, 1.04);
-      box(T, grp, col, 0, 0, 0.32, 1.88, 0.07, 0.09);
-      box(T, grp, col, 0, 0, 0.78, 1.88, 0.07, 0.09);
+      box(T, grp, c, 0, 0, 0.32, 1.88, 0.07, 0.09);
+      box(T, grp, c, 0, 0, 0.78, 1.88, 0.07, 0.09);
       for (let i = -4; i <= 4; i++) {
-        box(T, grp, col, i * 0.19, 0, 0.52, 0.08, 0.045, 0.88);
+        box(T, grp, c, i * 0.19, 0, 0.52, 0.08, 0.045, 0.88);
       }
       break;
     }
     case 'tiang': {
-      cyl(T, grp, '#64748b', 0, 0, 2.2, 0.09, 4.4, 'z', 10);
+      cyl(T, grp, c, 0, 0, 2.2, 0.09, 4.4, 'z', 10);
       box(T, grp, '#334155', 0, 0, 3.85, 1.35, 0.08, 0.09);
       box(T, grp, '#475569', 0, -0.32, 3.45, 0.12, 0.68, 0.07);
       const lamp = new T.Mesh(
@@ -199,14 +204,12 @@ export function buildExtraProp(T, type, paint) {
       break;
     }
     case 'tempat-sampah': {
-      const col = paint || '#16a34a';
-      cyl(T, grp, col, 0, 0, 0.34, 0.24, 0.68, 'z', 14);
+      cyl(T, grp, c, 0, 0, 0.34, 0.24, 0.68, 'z', 14);
       cyl(T, grp, '#1e293b', 0, 0, 0.70, 0.265, 0.08, 'z', 14);
       box(T, grp, '#475569', 0, 0, 0.77, 0.16, 0.05, 0.06);
       break;
     }
     case 'kasur': {
-      const blanket = paint || '#3b82f6';
       // Rangka kayu
       box(T, grp, '#78350f', 0, 0, 0.16, 1.32, 2.08, 0.32);
       // Headboard
@@ -214,35 +217,32 @@ export function buildExtraProp(T, type, paint) {
       // Kasur putih
       box(T, grp, '#f8fafc', 0, 0, 0.39, 1.24, 1.96, 0.18);
       // Selimut
-      box(T, grp, blanket, 0, -0.26, 0.44, 1.26, 1.28, 0.14);
+      box(T, grp, c, 0, -0.26, 0.44, 1.26, 1.28, 0.14);
       // Bantal
       box(T, grp, '#fef3c7', -0.28, 0.68, 0.54, 0.48, 0.34, 0.14);
       box(T, grp, '#fef3c7', 0.28, 0.68, 0.54, 0.48, 0.34, 0.14);
       break;
     }
     case 'tv': {
-      const col = paint || '#1e293b';
       // Rak meja TV
       box(T, grp, '#78350f', 0, 0, 0.26, 1.24, 0.46, 0.52);
       box(T, grp, '#451a03', 0, -0.21, 0.24, 1.06, 0.05, 0.36);
       // Layar TV
-      box(T, grp, col, 0, 0, 0.88, 1.06, 0.08, 0.62);
+      box(T, grp, c, 0, 0, 0.88, 1.06, 0.08, 0.62);
       box(T, grp, '#0ea5e9', 0, -0.044, 0.88, 0.96, 0.01, 0.52, 0, 0, 0, 0.15);
-      box(T, grp, col, 0, 0, 0.54, 0.24, 0.20, 0.05);
+      box(T, grp, c, 0, 0, 0.54, 0.24, 0.20, 0.05);
       break;
     }
     case 'jendela': {
-      const col = paint || '#92400e';
-      box(T, grp, col, 0, 0, 1.35, 1.45, 0.12, 1.15);
-      box(T, grp, '#7dd3fc', 0, -0.02, 1.35, 1.25, 0.08, 0.95, 0, 0, 0, 0.18);
+      box(T, grp, c, 0, 0, 1.35, 1.45, 0.12, 1.15);
+      box(T, grp, '#7dd3fc', 0, -0.03, 1.35, 1.25, 0.08, 0.95, 0, 0, 0, 0.18);
       box(T, grp, '#f8fafc', 0, -0.05, 1.35, 0.06, 0.09, 0.96);
       box(T, grp, '#f8fafc', 0, -0.05, 1.35, 1.26, 0.09, 0.06);
       break;
     }
     case 'pintu': {
-      const col = paint || '#9a3412';
       box(T, grp, '#451a03', 0, 0, 1.08, 1.12, 0.16, 2.16);
-      box(T, grp, col, 0, -0.02, 1.04, 0.94, 0.12, 2.02);
+      box(T, grp, c, 0, -0.03, 1.04, 0.94, 0.12, 2.02);
       cyl(T, grp, '#facc15', 0.34, -0.10, 0.98, 0.045, 0.08, 'y', 10);
       break;
     }

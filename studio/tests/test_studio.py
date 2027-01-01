@@ -391,6 +391,65 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors, [])
             b.close()
 
+    def test_v34_material_dan_posisi(self):
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                   args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            p = b.new_page(viewport={'width':1440,'height':900})
+            errors = []
+            p.on('pageerror',lambda e:errors.append(str(e)[:200]))
+            p.context.set_offline(True)
+            p.set_content(self.path.read_text(encoding='utf8'),timeout=90000)
+            p.wait_for_function('window.isReady',timeout=90000)
+            p.evaluate('studio.setQuality("low")')
+
+            # Periksa material hasil konstruksi, bukan sekadar nilai paint di JSON.
+            result = p.evaluate("""async()=>{
+              const T=await import('gang/lib/three/three.module.js');
+              const {buildExtraProp,EXTRA_PROP_IDS,PAINT_DEFAULTS}=await import('gang/dunia.mjs');
+              const {models}=await import('gang/model.mjs');
+              const bad=[];
+              for(const type of Object.keys(PAINT_DEFAULTS)){
+                const build=EXTRA_PROP_IDS.includes(type)?buildExtraProp:models;
+                for(const paint of [undefined,'#be135a']){
+                  const obj=build(T,type,paint);
+                  const colors=[];
+                  obj.traverse(n=>{
+                    if(n.isMesh)for(const m of [n.material].flat())colors.push('#'+m.color.getHexString());
+                  });
+                  if(!colors.includes(paint??PAINT_DEFAULTS[type]))bad.push(type);
+                }
+              }
+              return bad;
+            }""")
+            self.assertEqual(result,[])
+            p.click('[data-object="meja"]')
+            self.assertEqual(p.locator('#paint').count(),0)
+            p.evaluate("""async()=>{
+              const {key,starter}=await import('gang/proyek.mjs');
+              const project=starter(window.studioData,true);
+              project.set='Gang Melati';
+              project.frames=24;
+              const chair=(id,x)=>({id,name:id,type:'kursi-plastik',visible:true,
+                keys:[key(0,x,3.5,.12)]});
+              project.objects=[chair('kursi',-.22),{...chair('tetap',.33),locked:true}];
+              await studio.load(project);
+            }""")
+            self.assertEqual(p.input_value('#paint'),'#2563eb')
+            p.click('#grid-snap')
+            k=p.evaluate('studio.project().objects[0].keys[0]')
+            self.assertEqual(k['x']*2,round(k['x']*2))
+            self.assertEqual(p.evaluate('studio.project().objects[1].keys[0].x'),.33)
+            self.assertEqual(p.evaluate('studio.qc()'),[])
+            p.fill('#y','0')
+            p.dispatch_event('#y','change')
+            self.assertEqual(p.evaluate('studio.project().objects[0].keys[0].z'),0)
+            p.click('#undo')
+            self.assertEqual(p.evaluate('studio.project().objects[0].keys[0].z'),.12)
+            self.assertEqual(errors,[])
+            b.close()
+
     def test_v34_world_builder(self):
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:

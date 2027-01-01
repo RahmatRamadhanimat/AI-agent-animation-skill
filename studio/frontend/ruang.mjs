@@ -33,7 +33,7 @@ export function collisions(items){
   return hits;
 }
 
-export function separate(item,others,ground){
+export function separate(item,others,ground,step=.2){
   const origin=item.root.position;
   function tryAt(x,y){
     if(Math.abs(origin.x+x)>30||Math.abs(origin.y+y)>30)return;
@@ -45,9 +45,9 @@ export function separate(item,others,ground){
   }
   const first=tryAt(0,0);
   if(first)return first;
-  for(let i=1;i<=40;i++){
+  for(let i=1;i*step<=8;i++){
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
-      const result=tryAt(dx*i/5,dy*i/5);
+      const result=tryAt(dx*i*step,dy*i*step);
       if(result)return result;
     }
   }

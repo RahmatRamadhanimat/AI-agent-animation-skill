@@ -337,7 +337,7 @@ export function stage(canvas){
   }
 
   // Jangan menggeser objek saat impor, pemutaran atau undo.
-  function place(p,track,f,ids){
+  function place(p,track,f,ids,step=.2){
     if(!ids.length)return;
     sync(p);
     const items=arrange(p,track,f,{layout:true});
@@ -346,12 +346,15 @@ export function stage(canvas){
       const item=items.find(it=>it.object.id===id);
       if(!item)continue;
       const o=item.object;
-      const z=poseAt(o,f).z;
-      const {x,y,shifted}=separate(item,occupied,(x,y)=>Math.max(z,floorAt(p.set,x,y)));
+      const pos=poseAt(o,f);
+      const grounded=pos.z<=floorAt(p.set,pos.x,pos.y);
+      const ground=(x,y)=>Math.max(grounded?0:pos.z,floorAt(p.set,x,y));
+      const {x,y,shifted}=separate(item,occupied,ground,step);
       if(x||y){
         const k=o.keys.find(v=>v.f===f)??(o.keys.length===1?o.keys[0]:null);
         if(!k)throw Error('Buat pose sebelum menggeser '+o.name+'.');
         k.x=+(k.x+x).toFixed(4);k.y=+(k.y+y).toFixed(4);
+        if(grounded)k.z=ground(k.x,k.y);
       }
       occupied.push(shifted);
     }
