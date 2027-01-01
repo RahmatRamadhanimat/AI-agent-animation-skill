@@ -12,13 +12,13 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 ## V3.4 · Rex Studio opsional
 
-**World Builder** menyediakan empat templat adegan dengan pilihan untuk menggabungkan atau mengganti properti. Objek terkunci dan dialog tetap tersimpan.
+**World Builder** menambahkan 10 properti dan empat templat. Coba **Aset → Gang Sore** lalu pilih **Gabungkan** atau **Ganti properti**. Keduanya mempertahankan tokoh, dialog dan benda yang dikunci.
 
 **Mode bawaan tetap AI Agent.** Baca [AGENTS.md](AGENTS.md) atau pilih skill di bawah. Semua perintah lama tetap bisa berjalan tanpa folder `studio/`.
 
-**Yang berubah di v3.3.1** — Studio dapat menyesuaikan kamera untuk Shorts, memeriksa penghalang wajah dan benturan, serta mencocokkan Voice ID rekaman dengan pemeran. Putar ulang, skala elastis, dan pemulihan setelah undo juga diperbaiki.
+Studio mencari ruang kosong saat menempatkan properti ke grid. Objek yang dipindahkan dari trotoar ke jalan mengikuti tinggi permukaan. Pilih **Periksa** untuk melihat peringatan tabrakan atau tokoh yang tertutup sebelum ekspor.
 
-![Rex Studio 3.3.1 menampilkan bidikan Nara, pilihan bingkai otomatis dan linimasa](docs/studio-v331.jpg)
+![Rex Studio 3.4 menampilkan Nara di Gang Sore, pilihan templat dan linimasa](docs/studio-v340.jpg)
 
 **[Tonton Kopi Bikin Melek (9:16, 7,5 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.3.1/docs/kopi-v331.mp4)** · [Panduan Studio dan format JSON](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio)
 

@@ -2,14 +2,17 @@
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
 
-## Pembaruan v3.4 — World Builder
+## World Builder v3.4
 
-- **7 lingkungan 3D siap pakai**: `Kedai Sore`, `Gang Melati`, `Jalan Raya`, `Taman Kota`, `Kamar Kos`, `Lapangan`, dan `Kosong`.
-- **10 properti ekstra Indonesia** (`sandal`, `gerobak`, `kursi-plastik`, `pagar`, `tiang`, `tempat-sampah`, `kasur`, `tv`, `jendela`, `pintu`) melengkapi 15 aset bangunan/kendaraan/furnitur bawaan (`warung`, `kos`, `angkot`, `skuter`, `meja`, `bangku`, dll.).
-- **4 templat Tata Dunia** (`Warung & Sandal`, `Gang Sore`, `Taman Santai`, `Kamar Kos`) di tab **Aset**, lengkap dengan kustomisasi **Warna Cat** (`#paint`), **Taruh di lantai**, dan **Ratakan grid**.
+Buka **Aset → Templat Tata Dunia**. Pilih **Warung & Sandal**, **Gang Sore**, **Taman Santai** atau **Kamar Kos**. Keempat gambar di bawah berasal dari editor.
 
-- Pada proyek berisi properti, **Gabungkan** mempertahankan benda yang ada. **Ganti properti** mengganti benda yang tidak terkunci beserta animasinya. **Batal** mempertahankan adegan. Kedua pilihan tetap menyimpan tokoh, dialog dan properti terkunci. Gunakan **Undo** untuk mengembalikan seluruh adegan.
-- Penempatan dan kaki karakter mengikuti ketinggian trotoar di Gang Melati dan Jalan Raya serta jalur pejalan kaki di Taman Kota. Pijakan ini mengikuti geometri lantai bawaan. Untuk naik ke atas properti lain, tetapkan ketinggian pose secara manual.
+![Warung dan sandal, Nara di Gang Sore, taman kota dan kamar kos](../docs/templat-v340.jpg)
+
+- **Gabungkan** mempertahankan properti lama. **Ganti properti** menghapus properti yang tidak dikunci beserta animasinya. Kedua pilihan menjaga tokoh, dialog dan properti terkunci. **Batal** mempertahankan adegan. **Undo** mengembalikan perubahan dalam satu langkah.
+- Untuk mengubah latar saja, gunakan **Efek → Lokasi**. Pilih Kedai Sore, Gang Melati, Jalan Raya, Taman Kota, Kamar Kos, Lapangan atau Kosong.
+- Ada 10 properti baru, yaitu sandal, gerobak, kursi plastik, pagar, tiang listrik, tempat sampah, kasur, TV, jendela dan pintu. Kontrol **Warna cat** tersedia pada semuanya serta pada warung, kos, angkot dan skuter.
+- **Ratakan grid** mencari posisi kosong pada kelipatan 0,5 meter. **Taruh di lantai** mengikuti permukaan set. Ketika digeser, benda yang berpijak di trotoar akan turun ke jalan, sedangkan pose yang sengaja diangkat mempertahankan ketinggiannya. Pijakan otomatis mengikuti lantai bawaan. Untuk naik ke atas properti lain, atur ketinggian pose.
+- Setelah mengganti latar, periksa seluruh linimasa. Penempatan otomatis menghindari tabrakan pada frame yang sedang diedit. Jalur gerak pada frame lain tetap perlu diperiksa.
 
 ## Perbaikan v3.3.1
 
@@ -48,7 +51,7 @@ Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin m
 
 Dari akar repositori jalankan `python studio/install.py` dengan Python 3.10+. Buka `local/Rex-Studio.html` di Chrome atau Edge terbaru dengan WebGL2, import map dan Web Audio. Pilih `--out local/Editor-baru.html` untuk membuat salinan lain. Pengemasan hanya memakai pustaka standar Python.
 
-![Kamera otomatis dan linimasa versi 3.3.1](../docs/studio-v331.jpg)
+![Gang Sore dan panel kamera di Rex Studio 3.4](../docs/studio-v340.jpg)
 
 1. Tekan Spasi untuk memutar **Kopi Bikin Melek**, percakapan 7,5 detik antara Jalu dan Nara. Klik penggaris waktu untuk berpindah. Tombol panah bergerak satu frame.
 2. Pilih Jalu di panggung. Geser waktu, ubah gerakan ke **Sapa**, lalu kembalikan ke **Diam** di frame berikutnya yang diinginkan. Perubahan posisi dan rotasi membuat pose baru. Warna, rambut dan ukuran berlaku untuk seluruh adegan.
