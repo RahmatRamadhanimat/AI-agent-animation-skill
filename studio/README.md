@@ -39,7 +39,7 @@ Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin m
 
 Dari akar repositori jalankan `python studio/install.py` dengan Python 3.10+. Buka `local/Rex-Studio.html` di Chrome atau Edge terbaru dengan WebGL2, import map dan Web Audio. Pilih `--out local/Editor-baru.html` untuk membuat salinan lain. Pengemasan hanya memakai pustaka standar Python.
 
-![Editor dan linimasa contoh versi 3.0](../docs/studio-v30.jpg)
+![Kamera otomatis dan linimasa versi 3.3.1](../docs/studio-v331.jpg)
 
 1. Tekan Spasi untuk memutar **Kopi Bikin Melek**, percakapan 7,5 detik antara Jalu dan Nara. Klik penggaris waktu untuk berpindah. Tombol panah bergerak satu frame.
 2. Pilih Jalu di panggung. Geser waktu, ubah gerakan ke **Sapa**, lalu kembalikan ke **Diam** di frame berikutnya yang diinginkan. Perubahan posisi dan rotasi membuat pose baru. Warna, rambut dan ukuran berlaku untuk seluruh adegan.

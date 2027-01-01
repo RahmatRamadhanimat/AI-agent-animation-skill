@@ -16,9 +16,9 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 **Yang berubah di v3.3.1** — Studio dapat menyesuaikan kamera untuk Shorts, memeriksa penghalang wajah dan benturan, serta mencocokkan Voice ID rekaman dengan pemeran. Putar ulang, skala elastis, dan pemulihan setelah undo juga diperbaiki.
 
-![Rex Studio menampilkan Jalu dan Nara, dialog, linimasa kamera dan bentuk gelombang audio](docs/studio-v30.jpg)
+![Rex Studio 3.3.1 menampilkan bidikan Nara, pilihan bingkai otomatis dan linimasa](docs/studio-v331.jpg)
 
-**[Tonton Kopi Bikin Melek (contoh v3.0)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.0.0/docs/kopi-v30.mp4)** · [Panduan Studio dan format JSON](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio)
+**[Tonton Kopi Bikin Melek (9:16, 7,5 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v3.3.1/docs/kopi-v331.mp4)** · [Panduan Studio dan format JSON](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/tree/main/studio)
 
 - **AI Agent** — minta agen membuat atau merender adegan langsung dari proyekmu.
 - **Studio** — atur karakter, properti, pose, kamera, ekspresi, subtitle dan audio secara visual. Periksa adegan lalu ekspor MP4.
@@ -30,7 +30,7 @@ Untuk mencoba editor, jalankan satu perintah dari akar repositori dengan Python 
 python studio/install.py
 ```
 
-Buka `local/Rex-Studio.html` di browser modern dengan WebGL2. Contoh 3D sudah berisi empat rekaman dialog. Editor bekerja luring dalam format 16:9, 24 fps. Ekspor di browser bergantung pada dukungan WebCodecs. Jalur FFmpeg tersedia terpisah.
+Buka `local/Rex-Studio.html` di browser modern dengan WebGL2. Contoh 3D sudah berisi empat rekaman dialog. Editor bekerja luring dalam format 16:9, 9:16, 1:1 dan 4:5 pada 24 fps. Ekspor di browser bergantung pada dukungan WebCodecs. Jalur FFmpeg tersedia terpisah.
 
 ## V2.9 · Interaksi dunia 3D
 
@@ -171,7 +171,7 @@ Buka [demo lokal](http://127.0.0.1:8765/) dan pilih **Putar dengan suara**. [Aud
 
 ![Jalu memesan kopi, mendengar harga dan langsung terbelalak](docs/kopi-v22.jpg)
 
-**[Tonton Kopi Bikin Melek (contoh v3.0)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v2.2.0/docs/kopi-v22.mp4)** · [Panduan dan perintah](docs/v22.md) · [Dialog dan klip](examples/v22)
+**[Tonton Kopi Bikin Melek](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v2.2.0/docs/kopi-v22.mp4)** · [Panduan dan perintah](docs/v22.md) · [Dialog dan klip](examples/v22)
 
 Jalu minta kopi supaya matanya melek. Nara cukup menyebut harganya. Demo 7,5 detik ini memakai dua suara sintetis Indonesia, empat baris dialog dan ekspresi yang mengikuti reaksi masing-masing tokoh.
 
