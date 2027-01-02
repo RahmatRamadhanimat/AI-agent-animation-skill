@@ -206,6 +206,56 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors,[])
             browser.close()
 
+    def test_v43_gaya(self):
+        """Lima render, audio identik, peralihan bolak-balik dan riwayat."""
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                      args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            page=browser.new_page(viewport={'width':1350,'height':940})
+            errors=[]
+            page.on('pageerror',lambda e:errors.append(str(e)[:160]))
+            page.set_default_timeout(120000)
+            page.context.set_offline(True)
+            page.set_content(self.path.read_text(encoding='utf8'))
+            page.wait_for_function('window.isReady')
+            page.evaluate('studio.size(360)')
+            original=page.evaluate('studio.project()')
+            page.evaluate('window.soundBefore=studio.sound()')
+            ref=page.evaluate('studio.frame(121)')
+            page.click('[data-tab="mix"]')
+            page.select_option('#visualStyle','flatink')
+            page.wait_for_function('studio.project().visualStyle==="flatink"')
+            self.assertEqual(page.evaluate('studio.fromScript(studio.exampleScript).visualStyle'),'flatink')
+            self.assertEqual(page.evaluate('studio.project()'),dict(original,visualStyle='flatink'))
+            page.click('#undo')
+            page.wait_for_function('studio.project().visualStyle===undefined')
+            self.assertEqual(page.evaluate('studio.project()'),original)
+            page.click('#redo')
+            page.wait_for_function('studio.project().visualStyle==="flatink"')
+            styles=page.evaluate('Object.keys(studio.visualStyles)')
+            self.assertEqual(styles,['roblox','low-poly','minecraft','cartoon-world','flatink'])
+            results={}
+            for style in styles+['roblox']:
+                data=dict(original,visualStyle=style)
+                page.evaluate('p=>studio.load(p)',data)
+                page.evaluate('studio.size(360)')
+                self.assertEqual(page.evaluate('studio.project()'),data)
+                self.assertTrue(page.evaluate('studio.sound()===soundBefore'))
+                image=page.evaluate('studio.frame(121)')
+                self.assertGreater(len(image),5000)
+                if style=='roblox':
+                    self.assertEqual(image,ref)
+                results[style]=image
+            self.assertEqual(len(set(results.values())),5)
+            self.assertTrue(page.evaluate("""async()=>{
+              try{await studio.load({...studio.project(),visualStyle:'__proto__'})}
+              catch(e){return /Gaya visual/.test(e.message)}
+              return false
+            }"""))
+            self.assertFalse(errors)
+            browser.close()
+
     def test_v42_interaksi(self):
         """Kontak telapak, giliran memegang, konflik dan draf editor."""
         from playwright.sync_api import sync_playwright

@@ -1,3 +1,4 @@
+import {visualStyles,withStyle} from './gaya.mjs';
 import {openInteractions} from './panel-interaksi.mjs';
 import {episodeDialog} from './panel-naskah.mjs';
 import {exampleScript,fromScript} from './naskah.mjs';
@@ -1208,6 +1209,7 @@ function inspect(){
   }else if(tab==='mix'){
     el.innerHTML=
       '<div class="card"><div class="card-title"><span>Format & Proyek</span></div>'+
+        sel('visualStyle','Gaya visual',p.visualStyle??'roblox',Object.entries(visualStyles))+
         sel('aspect','Rasio video',p.aspect||'16:9',aspectKeys.map(k=>[k,aspects[k].label]))+
         num('frames','Jumlah frame',p.frames,24,7200)+
         note('Durasi: '+(p.frames/fps).toFixed(2)+' detik pada 24 fps.')+
@@ -1229,7 +1231,7 @@ function inspect(){
         button('bg','Impor audio latar','audio')+
       '</div>'+
       note('Semua data proyek tersimpan lokal. Audio tertanam dalam JSON.');
-    for(const fld of ['set','look','exposure','vignette','volume','frames','subtitles','aspect','smartAnim'])
+    for(const fld of ['visualStyle','set','look','exposure','vignette','volume','frames','subtitles','aspect','smartAnim'])
       on(fld,v=>update(d=>{(['set','look'].includes(fld)?sceneAt(d,frame):d)[fld]=v},['volume','frames'].includes(fld)));
     if(p.music){
       on('musicAt',v=>update(d=>d.music.start=v,true));
@@ -2152,6 +2154,7 @@ refreshLibrary();
 // Public API (100% compatible with v3.0 & v3.1 tools & tests)
 window.setAnimationTime=s=>seek(s*fps);
 window.studio={
+  visualStyles,withStyle,
   exampleScript,
   fromScript:(text,options)=>fromScript(text,p,charLibrary,options),
   scene:(f=frame)=>p.board?structuredClone(sceneAt(p,f)):null,

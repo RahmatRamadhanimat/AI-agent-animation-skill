@@ -10,6 +10,10 @@ Untuk rute di dalam ruangan, engsel, tangga atau berkendara gunakan [interaksi d
 
 Untuk seri, susun [bekal episode](../series-memory/SKILL.md) sebelum naskah. Jalankan [audit cerita](../continuity-guard/SKILL.md) sebelum mengunci daftar rekaman. Baca [contoh V2.5](../../docs/v25.md).
 
+## Memakai ulang adegan dalam gaya berbeda
+
+Untuk rig `bang-block-v1`, ikuti [V4.3](../../docs/v43.md) dan hubungkan [modul visual](scripts/gaya.mjs) setelah menyiapkan pose serta wajah. Gunakan `--gaya` pada contoh V2.2. Uji shot lebar, reaksi dekat dan interaksi dari arah samping. Tinjau ulang siluet dan tepi layar tiap variasi. Pertahankan waktu dialog dan arah pandang. Gunakan panduan mesin pilihan untuk rig atau dunia dengan geometri berbeda.
+
 ## Menentukan ritme
 
 - Untuk komedi pendek, tunjukkan tindakan sehari-hari, satu aturan mustahil, akibat berantai, lalu respons yang justru biasa saja. Misalnya pembeli menyalakan kipas warung, atap ikut terbang, penjual berkomentar soal angka pada sakelar. Biarkan gambar membuktikan keanehan. Gunakan pembuka khas seri hanya bila sesuai.

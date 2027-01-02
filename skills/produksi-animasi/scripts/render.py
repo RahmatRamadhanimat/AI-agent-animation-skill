@@ -43,6 +43,11 @@ async def run(a):
             await page.goto(base+'/index.html?clean=1&t=0'+('&draft=1' if a.preview else ''),wait_until='load')
             if errors:raise RuntimeError(errors)
             await page.wait_for_function('window.isReady === true && typeof window.setAnimationTime === "function"',timeout=90000)
+            if a.gaya:
+                supported=await page.evaluate('''id => typeof window.setVisualStyle==="function" &&
+                    Object.hasOwn(window.visualStyles??{},id)''',a.gaya)
+                if not supported:raise ValueError('Gaya visual tidak didukung oleh adegan ini: '+a.gaya)
+                await page.evaluate('id => window.setVisualStyle(id)',a.gaya)
             info=await page.evaluate('window.animationInfo || null')
             if info and (info['fps']!=a.fps or info['width']*h!=info['height']*w):
                 raise ValueError(f'FPS atau rasio tidak sesuai dengan adegan {info}')
@@ -77,6 +82,7 @@ if __name__=='__main__':
     p.add_argument('root',type=Path,help='Folder index.html')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--browser',help='Path Chromium jika tidak memakai bawaan Playwright')
+    p.add_argument('--gaya',help='ID dalam window.visualStyles, jika didukung adegan')
     p.add_argument('--size',default='1080x1920')
     p.add_argument('--fps',type=int,default=30)
     p.add_argument('--start',type=int,default=0)

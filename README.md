@@ -10,6 +10,16 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
 
+## V4.3 · Satu adegan, lima gaya
+
+Bagaimana ekspresi Jalu saat tahu harga kopinya tujuh puluh ribu? Bandingkan **Roblox, Low Poly, Minecraft, Cartoon World dan Flatink**. Lima render ini memakai gerak, kamera dan suara yang sama.
+
+[![Perbandingan ekspresi kaget Jalu dalam lima gaya](docs/gaya-v430.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v4.3.0/docs/gaya-v430.mp4)
+
+**[Tonton 4 detik](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v4.3.0/docs/gaya-v430.mp4)** · [Panduan agen dan batas dukungan](docs/v43.md) · [Modul Three.js](skills/produksi-animasi/scripts/gaya.mjs)
+
+Agen bisa menjalankan contoh Kedai Sore dengan opsi `--gaya` tanpa memasang Studio. Untuk proyek `rex-1`, pilih **Efek → Gaya visual** atau buat salinan dengan `node tools/gaya.mjs examples/studio/Salam-dan-Kopi.json variasi`. Lima gaya ini menggunakan rig dasar yang sama. Set dan properti tetap mengikuti geometri proyek.
+
 ## V4.2 · Smart Character Interaction
 
 **Siapa yang memegang cangkir saat Nara menyebut harga kopi?** Buka **Interaksi → Coba demo** di Rex Studio, lalu pilih **Oper · F94**. Kedua tangan menyentuh cangkir pada frame yang sama. Jalu menerima kopi dan Nara menarik tangannya.

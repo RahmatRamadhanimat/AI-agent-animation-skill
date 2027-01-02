@@ -53,6 +53,8 @@ def build(dest):
         for name in ('adegan.mjs','proyek.mjs','panggung.mjs','media.mjs','gizmo.mjs','penyimpanan.mjs','aksesori.mjs','karakter.mjs','ruang.mjs','animasi.mjs','dunia.mjs','sinematik.mjs','suara.mjs','mixer.mjs','dinamika.mjs','film.mjs','lakon.mjs','panel-akting.mjs','naskah.mjs','panel-naskah.mjs','interaksi.mjs','panel-interaksi.mjs'):
             shutil.copy2(HERE/'frontend'/name,src)
             modules.append(name)
+        shutil.copy2(SKILLS/'produksi-animasi'/'scripts'/'gaya.mjs',src)
+        modules.append('gaya.mjs')
         shutil.copy2(HERE/'vendor/mp4-muxer.mjs',src)
         modules.append('mp4-muxer.mjs')
         template=(HERE/'frontend/index.html').read_text(encoding='utf8')

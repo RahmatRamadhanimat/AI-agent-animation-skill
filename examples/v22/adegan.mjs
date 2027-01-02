@@ -1,3 +1,4 @@
+import {visualStyles,createVisualLayer,styleId} from './gaya.mjs';
 import {sampleFace,attachFace} from './wajah.mjs';
 import * as T from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -40,7 +41,11 @@ sun.shadow.bias=-.0002;
 const rim=new T.DirectionalLight(0xffc179,2.3);
 rim.position.set(1.4,2,-3);
 scene.add(sun,rim,new T.HemisphereLight(0xe1faff,0xffcfb4,1.6));
-kedai(SET);
+const env=new T.Group();
+SET.add(env);
+kedai(env);
+const visual=createVisualLayer(T);
+let style=styleId(params.get('gaya')??undefined),lastFrame=0;
 
 const timeline=await (await fetch('lipsync.json')).json();
 const after=[], FPS=timeline.fps, frames=timeline.frames;
@@ -58,6 +63,7 @@ const [a,b]=await Promise.all(['jalu','nara'].map(async name=>{
   return spawn(kit,ct,await response.json());
 }));
 
+const actors=[a,b].map(rig=>({rig,root:rig.root}));
 const drawA=attachFace(a), drawB=attachFace(b);
 const text=document.querySelector('#teks');
 const [order,price,shock,joke]=timeline.lines;
@@ -98,11 +104,18 @@ function setFrame(frame) {
   const shot=plan(frame,eye(a),eye(b));
   applyCamera(camera,shot,blur);
   blur.enabled=shot.kind!=='pair';
-  composer.render(0);
+  visual.render(style,{scene,camera,actors,env},()=>composer.render(0));
+  lastFrame=frame;
   return shot.kind;
 }
 const audio=new Audio('./audio_master.wav'), button=document.querySelector('button');
 const seek=t=>setFrame(Math.max(0,Math.min(frames-1,Math.floor(t*FPS+1e-6))));
+window.visualStyles=visualStyles;
+window.setVisualStyle=id=>{
+  style=styleId(id);
+  setFrame(lastFrame);
+  return style;
+};
 window.animationInfo={width:1280,height:720,fps:FPS,frames};
 window.setAnimationTime=t=>{
   if (!Number.isFinite(t)) throw new TypeError('Waktu harus berupa angka');

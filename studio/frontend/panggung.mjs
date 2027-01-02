@@ -1,3 +1,4 @@
+import {createVisualLayer} from './gaya.mjs';
 import {choreograph,linkHands} from './interaksi.mjs';
 import {actingAt} from './lakon.mjs';
 import {film,shakeAt} from './film.mjs';
@@ -81,6 +82,7 @@ export function stage(canvas){
 
   const gizmo=createGizmo(T,set,cam);
 
+  const visual=createVisualLayer(T);
   const actors=new Map(),after=[];
   const kit=createAvatarKit({SET:set,FPS:fps,L:{glow:1},afterFrame:cb=>after.push(cb),
     texture(cv,{repeat=false}={}){
@@ -127,6 +129,7 @@ export function stage(canvas){
 
   function environment(location){
     if(name===location)return;
+    visual.reset();
     if(env)release(env);
     scenery=null;
     env=new T.Group();set.add(env);name=location;
@@ -146,7 +149,7 @@ export function stage(canvas){
       if(v.type!=='pickup')sides.get(v.b).add(v.right);
     }
     const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.accessories||[],o.accColor||'',o.paint||'',!!(o.actor&&o.physics),...sides.get(o.id)])]));
-    for(const [id,item] of actors)if(wanted.get(id)!==item.sig){release(item.root);actors.delete(id)}
+    for(const [id,item] of actors)if(wanted.get(id)!==item.sig){visual.reset();release(item.root);actors.delete(id)}
     for(const o of p.objects){
       if(!actors.has(o.id)){
         const rig=o.type==='tokoh'?spawn(kit,ct,o.actor):null;
@@ -438,7 +441,8 @@ export function stage(canvas){
       applyRenderScale();
     }
     try{
-      arrange(p,track,f,opts);r.render(scene,cam);
+      arrange(p,track,f,opts);
+      visual.render(p.visualStyle,{scene,camera:cam,actors,env},()=>r.render(scene,cam));
       const w=canvas.width,h=canvas.height;
       ctx.imageSmoothingEnabled=quality!=='low';
       ctx.drawImage(r.domElement,0,0,w,h);

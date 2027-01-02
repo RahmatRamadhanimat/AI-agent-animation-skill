@@ -154,6 +154,7 @@ export function fromScript(text,source,library,{tempo=1,style='dialog',aspect=so
   const {scenes,names,title}=parse(text),actors=castFor(names,source,library,unique);
   const p=starter({frames:24},true);
   const board={text,style,tempo,scenes:[]};
+  if(source.visualStyle!==undefined)p.visualStyle=source.visualStyle;
   Object.assign(p,{title,aspect,set:scenes[0].set,look:scenes[0].look,board,objects:[...actors.values()],shots:[]});
   const setsOfProps=new Map();
   let f=0;

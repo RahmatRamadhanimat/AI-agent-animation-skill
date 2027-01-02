@@ -2,6 +2,14 @@
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
 
+## Gaya visual v4.3
+
+1. Buka **Efek → Gaya visual**. Pilih Roblox, Low Poly, Minecraft, Cartoon World atau Flatink. Geser ke F121 pada demo bawaan untuk melihat reaksi Jalu. Gunakan Undo dan Redo untuk membandingkan.
+2. Putar ulang untuk meninjau sudut samping, aksesori dan kontak tangan. Gerak, suara dan kamera mengikuti proyek. Pemeriksaan tabrakan memakai rig dasar. Ilustrasi wajah 2D tetap menggunakan tubuh dan set 3D.
+3. Simpan JSON baru lalu ekspor. Pilihan `visualStyle` berlaku untuk seluruh proyek. Versi lama tanpa pilihan gaya terbuka dalam Roblox. Contoh API untuk salinan terpisah adalah `studio.withStyle(studio.project(), 'flatink')`. Panggil `await studio.load(salinan)` untuk menampilkannya.
+
+[Tonton perbandingan](../docs/gaya-v430.mp4) · [Buat perbandingan proyek sendiri](../docs/v43.md) · [Kode pembanding](backend/banding.py)
+
 ## Smart Character Interaction v4.2
 
 Buka **Interaksi** di bilah linimasa. Pilih **Coba demo** untuk memuat [Salam dan Secangkir Kopi](../examples/studio/Salam-dan-Kopi.json) sebagai draf terpisah. [Tonton render](../docs/interaksi-v420.mp4) untuk memeriksa gerak dari awal sampai akhir. Contoh berdurasi 180 frame pada 24 fps.

@@ -31,6 +31,7 @@ def build(out, source=EXAMPLE, automatic=False, *, quiet=False):
         for filename in ('adegan.mjs','index.html'):
             shutil.copy2(EXAMPLE/filename,page)
         shutil.copy2(SKILLS/'facial-expression/scripts/wajah.mjs',page)
+        shutil.copy2(SKILLS/'produksi-animasi/scripts/gaya.mjs',page)
         page.rename(out)
     if not quiet:
         print('Siap',out/'index.html',plan['frames'],'frame')
