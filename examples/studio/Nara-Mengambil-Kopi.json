@@ -1,0 +1,115 @@
+{
+  "version": "rex-1",
+  "title": "Nara Mengambil Kopi",
+  "fps": 24,
+  "frames": 105,
+  "aspect": "16:9",
+  "set": "Kedai Sore",
+  "look": "Sore",
+  "exposure": 1.15,
+  "vignette": 0.25,
+  "volume": 0.91,
+  "subtitles": true,
+  "objects": [
+    {
+      "id": "nara",
+      "name": "Nara",
+      "type": "tokoh",
+      "actor": {
+        "id": "nara",
+        "revision": 1,
+        "rig": "bang-block-v1",
+        "seed": 66,
+        "scale": 0.96,
+        "skin": "#F0B07B",
+        "hair": {
+          "color": "#472438",
+          "top": "bun",
+          "fringe": "side",
+          "tie": "ponytail"
+        },
+        "face": {
+          "brows": "normal",
+          "freckles": false,
+          "glasses": "round"
+        },
+        "outfit": {
+          "top": "#009C93",
+          "pants": "#2D2850",
+          "shoes": "#FCE8B0",
+          "badge": "none"
+        }
+      },
+      "visible": true,
+      "keys": [
+        {
+          "x": 0.304,
+          "y": 0,
+          "z": 0,
+          "yaw": -86,
+          "f": 0,
+          "action": "diam",
+          "mood": "ramah"
+        }
+      ]
+    },
+    {
+      "id": "meja",
+      "name": "Meja kayu",
+      "type": "meja",
+      "visible": true,
+      "keys": [
+        {
+          "x": 0,
+          "y": -0.9,
+          "z": 0,
+          "yaw": 0,
+          "f": 0,
+          "action": "diam",
+          "mood": "ramah"
+        }
+      ]
+    },
+    {
+      "id": "kopi",
+      "name": "Cangkir",
+      "type": "kopi",
+      "visible": true,
+      "keys": [
+        {
+          "x": 0.054,
+          "y": -0.563,
+          "z": 0.78,
+          "yaw": -90,
+          "f": 0,
+          "action": "diam",
+          "mood": "ramah"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "f": 0,
+      "name": "Nara",
+      "d": 2.68,
+      "push": 0.22,
+      "x": 0.15,
+      "z": 0.9,
+      "angle": -33,
+      "framing": "full"
+    }
+  ],
+  "lines": [],
+  "music": null,
+  "interactions": [
+    {
+      "type": "pickup",
+      "a": "nara",
+      "left": "L",
+      "prop": "kopi",
+      "start": 49,
+      "touch": 67
+    }
+  ]
+}

@@ -1,6 +1,55 @@
-# Rex Studio 4.1
+# Rex Studio 4.2
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
+
+## Smart Character Interaction v4.2
+
+Buka **Interaksi** di bilah linimasa. Pilih **Coba demo** untuk memuat [Salam dan Secangkir Kopi](../examples/studio/Salam-dan-Kopi.json) sebagai draf terpisah. [Tonton render](../docs/interaksi-v420.mp4) untuk memeriksa gerak dari awal sampai akhir. Contoh berdurasi 180 frame pada 24 fps.
+
+![Pratinjau serah terima di kedai](../docs/studio-v420.jpg)
+
+| Frame | Yang perlu dilihat |
+| --- | --- |
+| F3–F15 | Jalu mengulurkan tangan kanan. Nara menyambut dengan tangan kiri. Kedua telapak bertemu di F15. |
+| F16–F44 | Kedua tangan bergerak bersama, lalu kembali ke posisi semula. |
+| F49–F67 | Nara meraih cangkir. Cangkir tetap di atas meja sampai tangannya tiba. |
+| F68–F93 | Nara membawa cangkir mendekati Jalu. Ia masih memegang cangkir. |
+| F94 | Kedua telapak menyentuh sisi yang berlawanan. Pegangan berpindah ke Jalu. |
+| F95–F179 | Tangan Nara mundur. Jalu tetap membawa cangkir. |
+
+### Mengatur gerakan
+
+1. Dekatkan pemeran di editor dan arahkan tubuh mereka ke satu sama lain. Untuk latihan pertama, buka [Nara Mengambil Kopi](../examples/studio/Nara-Mengambil-Kopi.json) lewat ikon folder. Contoh satu tokoh ini tanpa suara. Seret waktu ke F49 dan pilih **Interaksi → Putar**.
+2. Klik **Tambah** atau pilih gerakan yang sudah ada. Pilih **Jabat tangan**, **Ambil benda** atau **Serah terima**. Tangan A milik pemeran pertama, tangan B milik lawan main. Kanan dan kiri mengikuti tubuh masing-masing.
+3. Untuk benda, pilih cangkir, stoples kerupuk atau termos. Arahkan gagang ke sisi yang bebas. Pastikan benda bisa dijangkau tanpa membuat lengan melalui meja. Gunakan satu benda per rangkaian dalam satu adegan. Panel Fisika tetap tersedia untuk pegangan lama, lemparan atau benda jatuh di luar rangkaian ini.
+4. Beri sedikitnya empat frame dari **Mulai** ke sentuhan pertama. Untuk jabat tangan sisakan minimal enam frame hingga **Selesai**. Untuk serah terima sisakan minimal dua belas frame antara **Ambil** dan **Berpindah**. Pegangan bertahan sampai akhir adegan atau akhir proyek jika tanpa storyboard. Setiap gerakan harus berada dalam satu adegan.
+5. Gunakan tombol frame di bawah gambar untuk memeriksa kontak. Selisih dalam mm adalah jarak ujung telapak ke titik sasaran pada model. **Periksa dan terapkan** meninjau gerak dan berhenti di masalah pertama. Sesuaikan tangan, waktu atau posisi. **Batal** menjaga proyek lama. Menerapkan demo mengganti proyek aktif. Gunakan **Undo** untuk kembali.
+6. Simpan JSON baru. Buka kembali di versi 4.2 atau lebih baru. Jalankan **Periksa** untuk kamera dan sisa adegan. Lihat dari samping untuk menilai siku, arah gagang dan kontak. Ganti sudut jika benda menutupi wajah.
+
+### Batas pemeriksaan
+
+Panjang lengan mengikuti skala tokoh. Studio memutar bahu, siku dan pergelangan memakai inverse kinematics dua ruas. Studio melaporkan kesalahan jangkauan di atas 3 mm saat kontak. Pengukuran benturan memakai kotak pembatas bagian mesh dan toleransi 12 mm. Pemeriksaan ini dapat melewatkan celah kecil atau gerak sangat cepat di antara frame. Jangan mengandalkannya untuk memeriksa jari, tumbukan antarbagian tubuh tokoh yang sama atau dinamika cairan.
+
+Satu tangan tidak dapat menjalankan dua kontak bersamaan. Tangan penerima disiapkan sepuluh frame sebelum perpindahan. Tangan pengirim kembali selama sepuluh frame berikutnya. Lepas pegangan lama dari benda terkait dan matikan simulasi jatuh pada peserta sebelum membuat interaksi. Untuk menghapus pemeran yang masih digunakan, hapus interaksinya dahulu.
+
+### Data interaksi untuk agen
+
+Tambahkan daftar opsional `interactions` ke salinan proyek `rex-1`. Gunakan ID objek yang ada di proyek. Field `left` dan `right` memilih tangan pemeran A dan B. Masing-masing menerima `L` atau `R`. Nomor frame dihitung dari nol.
+
+```json
+[
+  {"type":"shake","a":"jalu","left":"R","b":"nara","right":"L","start":3,"touch":15,"finish":44},
+  {"type":"pass","a":"nara","left":"L","b":"jalu","right":"R","prop":"kopi","start":49,"touch":67,"finish":94}
+]
+```
+
+Untuk mengambil benda saja, gunakan `{"type":"pickup","a":"nara","left":"L","prop":"kopi","start":49,"touch":67}` pada proyek latihan satu tokoh. Tiga tipe memakai frame absolut. Akhir adegan tidak termasuk dalam rentang kontak.
+
+Setelah `window.isReady`, buka demo dan jalankan `studio.physics(94).interactions` untuk membaca pemegang, posisi telapak, sasaran dan selisih dalam meter. `studio.checkHands()` mengembalikan masalah pertama berupa `{f,message}` atau `null`. Jalankan `studio.qc()` sebelum ekspor. Pastikan lompatan F94 → F15 → F94 menghasilkan gambar yang sama.
+
+```bash
+python studio/backend/render.py examples/studio/Salam-dan-Kopi.json --width 1280 --out local/salam.mp4
+```
 
 ## Smart Cinematic Director v4.1
 

@@ -1,3 +1,4 @@
+import {choreograph,linkHands} from './interaksi.mjs';
 import {actingAt} from './lakon.mjs';
 import {film,shakeAt} from './film.mjs';
 import {articulate} from './ruas.mjs';
@@ -139,7 +140,12 @@ export function stage(canvas){
       resize(currentWidth,currentAspect);
     }
     if(!p.board||!env)environment(p.set);
-    const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.accessories||[],o.accColor||'',o.paint||'',!!(o.actor&&o.physics)])]));
+    const sides=new Map(p.objects.map(o=>[o.id,new Set()]));
+    for(const v of p.interactions??[]){
+      sides.get(v.a).add(v.left);
+      if(v.type!=='pickup')sides.get(v.b).add(v.right);
+    }
+    const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.accessories||[],o.accColor||'',o.paint||'',!!(o.actor&&o.physics),...sides.get(o.id)])]));
     for(const [id,item] of actors)if(wanted.get(id)!==item.sig){release(item.root);actors.delete(id)}
     for(const o of p.objects){
       if(!actors.has(o.id)){
@@ -148,7 +154,8 @@ export function stage(canvas){
         if(rig)attachAccessories(T,rig,o.accessories||[],o.accColor||'#ef4444',o.actor);
         const root=rig?rig.root:(EXTRA_PROP_IDS.includes(o.type)?buildExtraProp(T,o.type,o.paint):models(T,o.type,o.paint));
         if(!rig)set.add(root);
-        actors.set(o.id,{sig:wanted.get(o.id),root,rig,body,face:rig&&attachFace(rig)});
+        const hands=rig?linkHands(rig,sides.get(o.id)):{};
+        actors.set(o.id,{hands,sig:wanted.get(o.id),root,rig,body,face:rig&&attachFace(rig)});
       }
       actors.get(o.id).root.visible=o.visible;
     }
@@ -179,7 +186,7 @@ export function stage(canvas){
     if(!p.objects.some(o=>o.physics)){
       signature='';plans.clear();failures=[];return;
     }
-    const sig=JSON.stringify([p.frames,p.set,p.board?.scenes,p.smartAnim,p.objects,p.lines.map(l=>[l.start,l.end,l.emotion,l.role])]);
+    const sig=JSON.stringify([p.frames,p.set,p.board?.scenes,p.interactions,p.smartAnim,p.objects,p.lines.map(l=>[l.start,l.end,l.emotion,l.role])]);
     if(signature===sig)return;
     signature=sig;plans.clear();failures=[];
     // Simulasikan tubuh sebelum mengambil posisi lepas dari telapak.
@@ -200,9 +207,9 @@ export function stage(canvas){
     if(!Number.isInteger(f)||f<0||f>=p.frames)throw Error('Frame di luar proyek.');
     const items=arrange(p,track,f,{layout:true});
     const bodies=items.filter(i=>i.object!==backdrop).map(i=>({
-      id:i.object.id,position:i.root.position.toArray(),bottom:i.box.min.y,top:i.box.max.y,heldBy:i.heldBy??null
+      id:i.object.id,position:i.root.position.toArray(),bottom:i.box.min.y,top:i.box.max.y,heldBy:i.carried??i.heldBy??null
     }));
-    return {bodies,contacts:collisions(items).map(pair=>pair.map(i=>i.object.id)),
+    return {bodies,interactions:items.interactions,contacts:collisions(items).map(pair=>pair.map(i=>i.object.id)),
       events:[...plans.values()].flatMap(v=>v.events).sort((a,b)=>a.frame-b.frame).map(e=>({...e})),
       failures:failures.map(v=>({...v}))};
   }
@@ -213,7 +220,7 @@ export function stage(canvas){
     const fixed=[],moving=[],changes=[];
     for(const item of items){
       const o=item.object;
-      if(o===backdrop||o.locked||o.actor||o.physics||o.hold||o.keys.length!==1)fixed.push(item);
+      if(o===backdrop||o.locked||o.actor||o.physics||o.hold||p.interactions?.some(e=>e.prop===o.id)||o.keys.length!==1)fixed.push(item);
       else moving.push(item);
     }
     // Pertahankan perabot besar, cari ruang untuk benda yang lebih kecil.
@@ -260,6 +267,9 @@ export function stage(canvas){
       const item=actors.get(o.id),k=poseAt(o,f);
       const ks=k.scale??1;
       item.root.visible=true;
+      for(const link of Object.values(item.hands)){
+        link.elbow.quaternion.identity();link.wrist.quaternion.identity();
+      }
       if(item.body)for(const link of item.body.links){
         link.joint.rotation.x=0;link.shoe.rotation.x=0;
       }
@@ -357,10 +367,18 @@ export function stage(canvas){
     }
     for(const o of p.objects)if(!o.actor&&o.visible&&o.physics&&f>o.physics.start)
       plans.get(o.id)?.apply(actors.get(o.id).root,f);
+    const interactions=choreograph(p,f,actors,set);
     for(const fn of after)fn(f);
     const items=measures(p,f);
+    items.interactions=interactions;
+    for(const item of items){
+      item.precise=interactions.some(e=>e.prop===item.object.id||e.hands.some(h=>h.actor===item.object.id));
+      const event=interactions.find(v=>v.prop===item.object.id&&v.owner);
+      if(event)item.carried=event.owner;
+    }
     if(layout)return items;
     const faults=failures.filter(v=>v.f===f).map(v=>['fisika/'+v.id,v.message]);
+    for(const e of interactions)if(e.error)faults.push(['grip/'+e.index,e.error]);
     const shot=current(p.shots,f);
     let camera=cameraAt(p,f);
     if(shot.director){
@@ -455,6 +473,21 @@ export function stage(canvas){
     }
   }
 
+  function checkHands(p,track){
+    let prev=null;
+    for(let f=0;f<p.frames;f++){
+      const items=arrange(p,track,f,{layout:true});
+      if(p.board&&sceneAt(p,f).f===f)prev=null;
+      const problem=items.interactions.find(e=>e.error);
+      if(problem)return {f,message:problem.error};
+      if(items.interactions.length){
+        const hit=[...collisions(items),...crossings(prev,items)].find(([a,b])=>a.precise||b.precise);
+        if(hit)return {f,message:hit.map(o=>o.object.name).join(' bertabrakan dengan ')};
+      }
+      prev=items;
+    }
+    return null;
+  }
   function check(p,track){
     const warnings=new Map();
     let prev=null;
@@ -509,7 +542,7 @@ export function stage(canvas){
   }
 
   return {
-    resize,sync,draw,check,pick,place,inspectPhysics,correct,reroute,
+    resize,sync,draw,check,checkHands,pick,place,inspectPhysics,correct,reroute,
     setQuality,getQuality:()=>quality,
     setGrid,getGrid:()=>showGrid,
     gizmo,

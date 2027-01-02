@@ -1,3 +1,4 @@
+import {openInteractions} from './panel-interaksi.mjs';
 import {episodeDialog} from './panel-naskah.mjs';
 import {exampleScript,fromScript} from './naskah.mjs';
 import {projectAt,sceneAt} from './proyek.mjs';
@@ -814,6 +815,23 @@ function physicsDialog(){
   view.sync(draft);fields();preview(frame);
 }
 click('physics-studio',physicsDialog);
+click('interaction-studio',()=>{
+  pause();
+  openInteractions({p,media,data,frame,view,canvas,modal,dialog,button,num,sel,click,on,esc,refresh,
+    apply:async(draft,f,demo)=>{
+      const was=frame;
+      frame=f;
+      if(demo){
+        try{await replace(draft)}catch(e){frame=was;throw e}
+        selected=draft.objects[0].id;tab='object';lineId=null;setZoom(1);refresh();
+      }else if(!await update(d=>{
+        if(draft.interactions)d.interactions=draft.interactions;
+        else delete d.interactions;
+      })){frame=was;refresh();return false}
+      toast('Interaksi diterapkan. Gunakan Undo untuk kembali.');
+      return true;
+    }});
+});
 
 function audioStudio(){
   pause();
@@ -2142,6 +2160,7 @@ window.studio={
     if(!actor||!Number.isInteger(f)||f<0||f>=p.frames)throw Error('Tokoh atau frame akting tidak valid.');
     const local=projectAt(p,f);return actingAt(local,media,local.objects.find(o=>o.id===id),f,poseAt);
   },
+  checkHands:()=>view.checkHands(p,media),
   physics:f=>view.inspectPhysics(p,media,f??frame),
   corrected:(f=frame)=>{const project=structuredClone(p);return {project,changes:view.correct(project,media,f)}},
   rerouted:id=>{const project=structuredClone(p);return {project,turns:view.reroute(project,media,id)}},

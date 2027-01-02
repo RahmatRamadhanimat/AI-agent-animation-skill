@@ -206,6 +206,80 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors,[])
             browser.close()
 
+    def test_v42_interaksi(self):
+        """Kontak telapak, giliran memegang, konflik dan draf editor."""
+        from playwright.sync_api import sync_playwright
+        import json
+        examples=STUDIO.parent/'examples/studio'
+        demo=json.loads((examples/'Salam-dan-Kopi.json').read_text())
+        single=json.loads((examples/'Nara-Mengambil-Kopi.json').read_text())
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                      args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            page=browser.new_page(viewport={'width':1350,'height':940})
+            errors=[]
+            page.on('pageerror',lambda e:errors.append(str(e)[:160]))
+            page.set_default_timeout(120000)
+            page.context.set_offline(True)
+            page.set_content(self.path.read_text(encoding='utf8'))
+            page.wait_for_function('window.isReady')
+            page.evaluate('studio.size(360)')
+            original=page.evaluate('studio.project()')
+            page.click('#interaction-studio')
+            page.click('#ix-add')
+            page.click('#ix-apply')
+            self.assertIn('jangkauan',page.inner_text('#ix-info'))
+            page.click('#ix-cancel')
+            self.assertEqual(page.evaluate('studio.project()'),original)
+            page.click('#interaction-studio')
+            page.click('#ix-demo')
+            page.wait_for_selector('#ix-mark2')
+            page.select_option('#ix-b','nara')
+            self.assertTrue(page.is_disabled('#ix-apply'))
+            page.select_option('#ix-b','jalu')
+            page.click('#ix-mark2')
+            self.assertIn('Jalu memegang',page.inner_text('#ix-read'))
+            page.click('#ix-apply')
+            page.wait_for_function('studio.project().interactions?.length===2')
+            self.assertEqual(page.evaluate('studio.project()'),demo)
+            checks=page.evaluate("""async()=>{
+              const {validate}=await import('gang/proyek.mjs');
+              const bad=[
+                (p,v)=>v.finish=v.touch,(p,v)=>v.a=v.b,(p,v)=>v.prop='meja',
+                (p,v)=>p.objects[0].visible=false,(p,v)=>v.right='Z',
+                (p,v)=>p.interactions.push({...p.interactions[0]}),
+                (p,v)=>p.objects[3].hold={actor:'jalu',side:'R'},
+                (p,v)=>p.interactions[0].finish=p.frames
+              ].every(fn=>{
+                const d=studio.project();fn(d,d.interactions[1]);
+                try{validate(d);return false}catch{return true}
+              });
+              const states=Array.from({length:180},(_,f)=>studio.physics(f));
+              const owner=f=>states[f].bodies.find(t=>t.id==='kopi').heldBy;
+              const grips=f=>states[f].interactions[0].hands.filter(h=>h.contact);
+              const cup=f=>states[f].bodies.find(t=>t.id==='kopi').position;
+              const before=studio.frame(94);studio.frame(15);
+              return [bad,states.every(t=>!t.contacts.length),
+                grips(15).length===2,grips(94).length===2,
+                states.every(t=>t.interactions.every(e=>!e.error&&e.hands.every(h=>!h.contact||h.gap<.003))),
+                !owner(66),owner(67)==='nara',owner(93)==='nara',owner(94)==='jalu',owner(179)==='jalu',
+                Math.hypot(...cup(94).map((x,i)=>x-cup(93)[i]))<.02,before===studio.frame(94)];
+            }""")
+            self.assertTrue(all(checks),checks)
+            self.assertEqual(page.evaluate('studio.qc()'),[])
+            page.click('#undo')
+            self.assertEqual(page.evaluate('studio.project()'),original)
+            page.evaluate('d=>studio.load(d)',single)
+            self.assertIsNone(page.evaluate('studio.checkHands()'))
+            self.assertEqual(page.evaluate('studio.qc()'),[])
+            self.assertEqual(page.evaluate('studio.physics(67).interactions[0].owner'),'nara')
+            page.click('#interaction-studio')
+            page.click('#ix-remove')
+            page.click('#ix-apply')
+            self.assertFalse(page.evaluate('!!studio.project().interactions'))
+            self.assertEqual(errors,[])
+            browser.close()
+
     def test_v41_sutradara(self):
         """Uji antisipasi, cakupan, pelestarian audio dan kamera per adegan."""
         import json

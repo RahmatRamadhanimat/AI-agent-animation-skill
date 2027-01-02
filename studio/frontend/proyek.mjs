@@ -1,3 +1,4 @@
+import {validateInteractions} from './interaksi.mjs';
 import {validateActing} from './lakon.mjs';
 import {validateFilm} from './film.mjs';
 import {shapes} from './suara.mjs';
@@ -165,6 +166,7 @@ export function validate(p){
     check(!intervals.some(([a,b])=>a<=end&&b>=start),'Tangan ini sudah memegang benda lain.');
     intervals.push([start,end]);
   }
+  validateInteractions(p,hands);
   check(sorted(p.shots,p.frames),'Kamera pertama harus pada frame 0 dan urutan harus unik');
   for(const c of p.shots){
     if(c.arc!==undefined)check(num(c.arc,-180,180),'Orbit kamera harus antara -180° dan 180°');

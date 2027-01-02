@@ -10,17 +10,17 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
 
-## V4.1 · Smart Cinematic Director
+## V4.2 · Smart Character Interaction
 
-**Kapan sebaiknya kamera beralih ke Jalu?** Saat Nara menyebut harga kopi, kita sudah bisa melihat senyum Jalu hilang sebelum ia sempat menjawab. Buka **Kamera → Sutradara dialog**, pilih **Sinematik cerdas**, lalu putar mulai F130 di [proyek contoh](examples/studio/Kopi-Sinematik.json).
+**Siapa yang memegang cangkir saat Nara menyebut harga kopi?** Buka **Interaksi → Coba demo** di Rex Studio, lalu pilih **Oper · F94**. Kedua tangan menyentuh cangkir pada frame yang sama. Jalu menerima kopi dan Nara menarik tangannya.
 
-![Sutradara dialog menampilkan reaksi Jalu di kedai, pilihan bidikan dan alasan kamera beralih lebih awal](docs/studio-v410.jpg)
+![Panel Interaksi dengan kontak telapak Nara dan Jalu di frame 94](docs/studio-v420.jpg)
 
-**[Tonton hasil render (10,2 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v4.1.0/docs/director-v410.mp4)** · [Bandingkan dengan v4.0](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v4.0.0/docs/episode-v400.mp4) · [Panduan kamera](studio/README.md#smart-cinematic-director-v41) · [Naskah TXT](examples/studio/Kopi-Tanpa-Diminum.txt)
+**[Tonton hasil render (7,5 detik)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v4.2.0/docs/interaksi-v420.mp4)** · [Demo Jalu dan Nara](examples/studio/Salam-dan-Kopi.json) · [Latihan satu tokoh](examples/studio/Nara-Mengambil-Kopi.json) · [Panduan Interaksi](studio/README.md#smart-character-interaction-v42)
 
-Pilih satu adegan percakapan atau arahkan semua pasangan di storyboard. Kamu bisa mengubah sudut, mengatur gerak kamera dan mendengar dialog sebelum menerapkan draf. Adegan solo dan kelompok di storyboard tetap memakai kamera yang sudah dibuat.
+Atur jabat tangan, pengambilan benda dan serah terima. Editor memeriksa jangkauan, konflik tangan dan benturan di sepanjang gerakan. Sesuaikan posisi bahu atau benda jika ada peringatan. Periksa juga [kamera dialog](studio/README.md#smart-cinematic-director-v41) saat tangan berada di depan wajah.
 
-Untuk menyusun episode dari naskah, buka **Adegan → Storyboard** dan ikuti [panduan v4.0](studio/README.md#storyboard--episode-builder-v40). Agen AI bisa menulis naskah dan menjalankan [perintah lokal](studio/README.md#jalur-agen-dan-terminal). Dialog baru yang belum direkam tampil sebagai subtitle tanpa suara.
+Untuk membuat episode dari naskah, buka **Adegan → Storyboard** dan ikuti [panduan v4.0](studio/README.md#storyboard--episode-builder-v40). Agen AI bisa menulis naskah dan menjalankan [perintah lokal](studio/README.md#jalur-agen-dan-terminal). Dialog baru yang belum direkam tampil sebagai subtitle tanpa suara.
 
 **Mode bawaan tetap AI Agent.** Baca [AGENTS.md](AGENTS.md) atau pilih skill di bawah. Semua perintah lama tetap bisa berjalan tanpa folder `studio/`.
 

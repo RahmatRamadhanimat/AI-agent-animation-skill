@@ -6,7 +6,7 @@ import {floorPlan} from './kendali.mjs';
 import {fps,poseAt} from './proyek.mjs';
 
 export const holding=(o,f)=>!!o.hold&&f>=(o.hold.start??0)&&f<=(o.physics?.start??Infinity);
-const staticItem=i=>!i.face&&!i.object.physics&&!i.object.hold&&(i.object.keys?.length??1)===1;
+const staticItem=i=>!i.carried&&!i.face&&!i.object.physics&&!i.object.hold&&(i.object.keys?.length??1)===1;
 const center=b=>[(b.max.x+b.min.x)/2,-(b.max.z+b.min.z)/2,(b.max.y+b.min.y)/2];
 function bounds(id,b){
   return box(id,center(b),[b.max.x-b.min.x,b.max.z-b.min.z,b.max.y-b.min.y].map(v=>Math.max(.0001,v)));
