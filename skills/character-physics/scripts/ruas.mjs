@@ -42,6 +42,7 @@ export function articulate(T,rig){
       l.joint.rotation.x=upper-lower;
       l.shoe.rotation.x=lower-(state.freeFeet?lower:0);
     }
+    rig.motion?.align();
   }
   return {links,apply};
 }

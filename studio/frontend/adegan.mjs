@@ -1,3 +1,4 @@
+import {rigLabels,dimensionsFor,factors} from './adaptor.mjs';
 import {visualStyles,withStyle} from './gaya.mjs';
 import {openInteractions} from './panel-interaksi.mjs';
 import {episodeDialog} from './panel-naskah.mjs';
@@ -1030,6 +1031,8 @@ function inspect(){
         '<div class="ease-preview">'+easingSvg(easeType)+'<span>Interpolasi menuju keyframe berikutnya memakai kurva <b>'+esc(easingLabels[easeType])+'</b>.</span></div>'+
       '</div>'+
       (a?'<div class="card"><div class="card-title"><span>Identitas Karakter</span><span>Rev '+a.revision+'</span></div>'+
+        sel('rigProfile','Proporsi tubuh',o.rigSpec?.profile??'klasik',Object.entries(rigLabels))+
+        note('Ubah detail di Character Creator → Tubuh. Periksa jangkauan setelah mengganti profil.')+
         button('open-creator','Buka Character Creator','person','wide key')+
         field('top','Hoodie',a.outfit.top,'color')+field('pants','Celana',a.outfit.pants,'color')+
         field('skin','Kulit',a.skin,'color')+field('hair','Warna rambut',a.hair.color,'color')+
@@ -1090,6 +1093,11 @@ function inspect(){
         else actor[prop]=v;
         actor.revision++;
       }));
+      on('rigProfile',v=>update(d=>{
+        const cur=item(d);
+        cur.rigSpec={profile:v};
+        cur.actor.revision++;
+      }));
       click('open-creator',()=>{
         const entry={
           uid:o.characterMeta?.libUid||null,
@@ -1104,6 +1112,7 @@ function inspect(){
           accColor:o.accColor||'#ef4444',
           altOutfits:structuredClone(o.characterMeta?.altOutfits||[]),
           actor:structuredClone(o.actor),
+          ...(o.rigSpec?{rigSpec:structuredClone(o.rigSpec)}:{}),
           history:structuredClone(o.characterMeta?.history||[{rev:o.actor.revision,at:'adegan',note:'Dari adegan aktif'}]),
           builtin:false,
         };
@@ -1923,14 +1932,14 @@ creatorModal.onclose=()=>{if(creatorPreview){creatorPreview.dispose();creatorPre
 
 function renderCreatorPreview(){
   if(!creatorDraft||!creatorPreview)return;
-  creatorPreview.render(creatorDraft,creatorYaw,creatorMood,creatorAction);
+  creatorPreview.render(creatorDraft,creatorYaw,creatorMood,creatorAction,p.visualStyle);
 }
 
 function renderCreator(){
   if(!creatorDraft)return;
   const d=creatorDraft,a=d.actor;
   $('#creator-title').textContent='Character Creator · '+d.name+' (Rev '+a.revision+')';
-  const tabs=[['look','Wajah & Rambut'],['outfit','Pakaian & Aksesori'],['meta','Identitas & Suara']];
+  const tabs=[['look','Wajah & Rambut'],['rig','Tubuh'],['outfit','Pakaian & Aksesori'],['meta','Identitas & Suara']];
   let panelHtml='';
   if(creatorTab==='look'){
     panelHtml='<div class="creator-grid">'+
@@ -1945,6 +1954,14 @@ function renderCreator(){
       num('cc-scale','Skala dasar',a.scale,.25,4,.05)+
       num('cc-seed','Seed acak',a.seed,1,99999,1)+
     '</div>';
+  }else if(creatorTab==='rig'){
+    const dim=dimensionsFor(d.rigSpec,p.visualStyle);
+    panelHtml=sel('cc-rig','Profil tubuh',d.rigSpec?.profile??'klasik',Object.entries(rigLabels))+
+      note('Profil aktif · '+rigLabels[dim.profile]+'. Angka 1 berarti ukuran asli. Memilih profil akan mengatur ulang angka.')+
+      '<div class="creator-grid">'+Object.entries(factors).map(([k,label])=>
+        num('cc-rig-'+k,label,dim[k],.75,1.4,.005)).join('')+'</div>'+
+      button('cc-rig-reset','Pulihkan ukuran profil','undo','wide')+
+      note('Untuk pilihan Ikuti gaya visual, nilai yang kamu ubah manual tetap dipakai saat gaya berganti.');
   }else if(creatorTab==='outfit'){
     panelHtml='<div class="creator-grid">'+
       field('cc-top','Baju / Hoodie',a.outfit.top,'color')+
@@ -2037,6 +2054,8 @@ function renderCreator(){
           const prev=proj.objects[idx];
           const updated=charToObject(entry,prev.id,0,0,0,0);
           updated.keys=prev.keys;
+          if(prev.acting)updated.acting=prev.acting;
+          if(prev.physics)updated.physics=prev.physics;
           updated.visible=prev.visible;
           updated.locked=prev.locked;
           updated.actor.revision=Math.max(prev.actor.revision+1,entry.actor.revision);
@@ -2062,7 +2081,16 @@ function renderCreator(){
   $('#cc-panel').innerHTML=panelHtml;
 
   // Bind controls by tab
-  if(creatorTab==='look'){
+  if(creatorTab==='rig'){
+    function reset(profile){d.rigSpec={profile};renderCreator()}
+    on('cc-rig',reset);
+    click('cc-rig-reset',()=>reset(d.rigSpec?.profile??'klasik'));
+    for(const k of Object.keys(factors))on('cc-rig-'+k,v=>{
+      const next={...d.rigSpec,[k]:v};
+      try{dimensionsFor(next,p.visualStyle)}catch(err){renderCreator();throw err}
+      d.rigSpec=next;renderCreatorPreview();
+    });
+  }else if(creatorTab==='look'){
     on('cc-skin',v=>{a.skin=v;renderCreatorPreview()});
     on('cc-hair-color',v=>{a.hair.color=v;renderCreatorPreview()});
     on('cc-brows',v=>{a.face.brows=v;renderCreatorPreview()});
@@ -2154,7 +2182,7 @@ refreshLibrary();
 // Public API (100% compatible with v3.0 & v3.1 tools & tests)
 window.setAnimationTime=s=>seek(s*fps);
 window.studio={
-  visualStyles,withStyle,
+  visualStyles,withStyle,rigLabels,dimensionsFor,
   exampleScript,
   fromScript:(text,options)=>fromScript(text,p,charLibrary,options),
   scene:(f=frame)=>p.board?structuredClone(sceneAt(p,f)):null,

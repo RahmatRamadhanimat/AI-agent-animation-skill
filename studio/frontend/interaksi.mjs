@@ -77,7 +77,10 @@ export function choreograph(p,f,actors,set){
     events.push(event);
     function hand(id,side){
       const item=actors.get(id),link=item.hands[side];
-      return {...link,id,side,at:point(set,link.arm),size:item.root.scale.x,
+      const dim=item.rig.motion?.dimensions;
+      const length=dim?.arm??1;
+      return {...link,id,side,at:point(set,link.arm),length,size:item.root.scale.x*length,
+        adapted:!!dim&&[dim.leg,dim.width,dim.arm,dim.torso,dim.thickness].some(n=>n!==1),
         facing:vec(0,-1,0).applyQuaternion(item.root.quaternion)};
     }
     const a=hand(v.a,v.left),b=type==='pickup'?null:hand(v.b,v.right);
@@ -98,7 +101,7 @@ export function choreograph(p,f,actors,set){
       // Inverse kinematics dua ruas dengan arah tekukan menjauhi cangkir.
       const pole=vec(0,0,-1);
       if(!shake){
-        const away=forward.clone().negate().addScaledVector(up,.25);
+        const away=forward.clone().negate().addScaledVector(up,h.adapted?.62:.25);
         pole.lerp(away,.82*ease((Math.abs(at.y-target.y)-.036)/.095));
       }
       pole.addScaledVector(dir,-pole.dot(dir));
@@ -120,7 +123,7 @@ export function choreograph(p,f,actors,set){
       arm.quaternion.copy(parent.invert().multiply(base));
       elbow.quaternion.copy(base.invert().multiply(fore));
       wrist.quaternion.copy(fore.invert().multiply(palm));
-      const tip=point(set,wrist,-.1),gap=tip.distanceTo(target);
+      const tip=point(set,wrist,-.1*h.length),gap=tip.distanceTo(target);
       event.hands.push({actor:h.id,side:h.side,tip:tip.toArray(),target:target.toArray(),gap,contact:w>=.999999});
       if(w>=.999999&&gap>.003)event.error='Di luar jangkauan '+p.objects.find(o=>o.id===h.id).name+
         ' ('+Math.ceil(gap*100)+' cm). Dekatkan bahu atau benda.';
@@ -139,8 +142,16 @@ export function choreograph(p,f,actors,set){
     const [radius,height]=profiles[kind].map(n=>n*prop.scale.x);
     const grip=prop.position.clone();grip.z+=height;
     function carry(h,sign){
-      const pos=h.at.clone().addScaledVector(axis,sign*(.294*h.size+radius));
-      pos.z+=.027*h.size;return pos;
+      // Sesuaikan jarak genggam dengan panjang lengan pendek. Lengan panjang
+      // tetap membawa benda dekat tubuh agar tidak menyentuh lawan bicara.
+      const distance=(h.adapted?.264:.294)*h.size/Math.max(1,h.length);
+      const pos=h.at.clone().addScaledVector(axis,sign*(distance+radius));
+      if(h.adapted){
+        // Bawa ke sisi luar bahu pemegang, menjauhi dada lawan bicara.
+        const outward=vec(-h.facing.y,h.facing.x,0);
+        pos.addScaledVector(outward,(h.side==='L'?1:-1)*.054*h.size);
+      }
+      pos.z+=(h.adapted?-.048:.027)*h.size;return pos;
     }
     if(pass){
       const u=ease((f-touch)/(finish-touch));

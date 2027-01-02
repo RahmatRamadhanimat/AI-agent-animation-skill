@@ -820,3 +820,18 @@ dialog::backdrop{background:#05060bbf;backdrop-filter:blur(3px)}
   #director-transport{flex-wrap:wrap;gap:5px}
   #director-transport button{font-size:11px;padding:5px}
 }
+
+/* Pertahankan kontrol profil dan tombol Simpan di dalam dialog sempit. */
+.creator-tabs,.creator-footer,.creator-footer .tools{flex-wrap:wrap}
+.creator-tabs button{white-space:normal;line-height:1.25}
+.creator-grid .split input[type=number]{max-width:45%}
+@media(max-width:740px){
+  #creator-modal{overflow-y:auto}
+  .creator-layout{display:flex;flex-direction:column;max-height:none}
+  .creator-stage{padding:8px;border-right:none}
+  #creator-canvas{width:164px;height:192px}
+  .creator-tabs button{flex:1 1 42%}
+  .creator-grid{grid-template-columns:minmax(0,1fr)}
+  .creator-scroll{overflow:visible}
+  .creator-footer,.creator-footer .tools{justify-content:center}
+}

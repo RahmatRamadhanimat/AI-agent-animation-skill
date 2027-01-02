@@ -206,6 +206,57 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors,[])
             browser.close()
 
+    def test_v44_rig(self):
+        """Proporsi aktor, oper cangkir, simpan ulang dan penggunaan lintas episode."""
+        import json
+        from playwright.sync_api import sync_playwright
+        demo=json.loads((STUDIO.parent/'examples/studio/Dua-Postur.json').read_text())
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                      args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            page=browser.new_page(viewport={'width':1440,'height':980})
+            errors=[]
+            page.on('pageerror',lambda e:errors.append(str(e)[:160]))
+            page.set_default_timeout(120000)
+            page.context.set_offline(True)
+            page.set_content(self.path.read_text(encoding='utf8'))
+            page.wait_for_function('window.isReady')
+            page.evaluate('studio.size(360)')
+            page.evaluate('window.beforeRig=studio.sound()')
+            page.evaluate('d=>studio.load(d)',demo)
+            self.assertTrue(page.evaluate('studio.sound()===beforeRig'))
+            self.assertEqual(page.evaluate('studio.qc()'),[])
+            self.assertIsNone(page.evaluate('studio.checkHands()'))
+            self.assertTrue(page.evaluate("""()=>{
+              const hand=f=>studio.physics(f).interactions[0];
+              return hand(67).owner==='nara' && hand(94).owner==='jalu' &&
+                [15,67,94].every(f=>hand(f).hands.filter(h=>h.contact).every(h=>h.gap<.003))
+            }"""))
+            image=page.evaluate('studio.frame(94)')
+            page.evaluate('studio.frame(15)')
+            self.assertEqual(page.evaluate('studio.frame(94)'),image)
+            page.click('#open-creator')
+            page.click('[data-cc-tab="rig"]')
+            page.select_option('#cc-rig','ramping')
+            page.fill('#cc-rig-head','1.17')
+            page.dispatch_event('#cc-rig-head','change')
+            page.click('#cc-apply')
+            page.wait_for_function('studio.project().objects[0].rigSpec.head===1.17')
+            spec={'profile':'ramping','head':1.17}
+            self.assertEqual(page.evaluate('studio.project().objects[0].rigSpec'),spec)
+            self.assertEqual(page.evaluate("studio.fromScript(studio.exampleScript).objects.find(o=>o.id==='jalu').rigSpec"),spec)
+            page.click('#undo')
+            page.wait_for_function("studio.project().objects[0].rigSpec.profile==='atlet'")
+            self.assertEqual(page.evaluate('studio.project()'),demo)
+            self.assertTrue(page.evaluate("""async()=>{
+              const bad=studio.project();bad.objects[1].rigSpec.arm=-1;
+              try{await studio.load(bad)}catch(e){return /Panjang lengan/.test(e.message)}
+              return false
+            }"""))
+            self.assertEqual(page.evaluate('studio.project()'),demo)
+            self.assertEqual(errors,[])
+            browser.close()
+
     def test_v43_gaya(self):
         """Lima render, audio identik, peralihan bolak-balik dan riwayat."""
         from playwright.sync_api import sync_playwright

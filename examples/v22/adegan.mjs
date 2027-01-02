@@ -1,3 +1,4 @@
+import {rigLabels,rigSwitcher,dimensionsFor} from './adaptor.mjs';
 import {visualStyles,createVisualLayer,styleId} from './gaya.mjs';
 import {sampleFace,attachFace} from './wajah.mjs';
 import * as T from 'three';
@@ -64,6 +65,12 @@ const [a,b]=await Promise.all(['jalu','nara'].map(async name=>{
 }));
 
 const actors=[a,b].map(rig=>({rig,root:rig.root}));
+const switches=[rigSwitcher(a),rigSwitcher(b)];
+let profile=params.get('rig')??'klasik';
+function applyProfile(){
+  for(const setRig of switches)setRig({profile},style);
+}
+applyProfile();
 const drawA=attachFace(a), drawB=attachFace(b);
 const text=document.querySelector('#teks');
 const [order,price,shock,joke]=timeline.lines;
@@ -75,7 +82,7 @@ const plan=cameraPlan([
   {start:joke.start-3,end:frames-10,kind:'reaction-b',push:.045},
   {start:frames-10,end:frames,kind:'pair',push:-.035}
 ],frames);
-const eye=rig=>[rig.root.position.x,rig.root.position.y,rig.scale*1.13];
+const eye=rig=>[rig.root.position.x,rig.root.position.y,rig.scale*(rig.motion?.dimensions.eye??1.13)];
 function setFrame(frame) {
   const t=frame/FPS;
   const j=travel(t,{start:0,end:.9,from:[-1.45,0],to:[-.8,0],scale:a.scale,steps:4});
@@ -110,9 +117,18 @@ function setFrame(frame) {
 }
 const audio=new Audio('./audio_master.wav'), button=document.querySelector('button');
 const seek=t=>setFrame(Math.max(0,Math.min(frames-1,Math.floor(t*FPS+1e-6))));
+window.rigLabels=rigLabels;
+window.setRigProfile=id=>{
+  dimensionsFor({profile:id},style);
+  profile=id;
+  applyProfile();
+  setFrame(lastFrame);
+  return profile;
+};
 window.visualStyles=visualStyles;
 window.setVisualStyle=id=>{
   style=styleId(id);
+  applyProfile();
   setFrame(lastFrame);
   return style;
 };

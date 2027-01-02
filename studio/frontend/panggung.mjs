@@ -1,3 +1,4 @@
+import {bindRig} from './adaptor.mjs';
 import {createVisualLayer} from './gaya.mjs';
 import {choreograph,linkHands} from './interaksi.mjs';
 import {actingAt} from './lakon.mjs';
@@ -148,7 +149,7 @@ export function stage(canvas){
       sides.get(v.a).add(v.left);
       if(v.type!=='pickup')sides.get(v.b).add(v.right);
     }
-    const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.accessories||[],o.accColor||'',o.paint||'',!!(o.actor&&o.physics),...sides.get(o.id)])]));
+    const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.rigSpec,o.rigSpec?.profile==='otomatis'?p.visualStyle:null,o.accessories||[],o.accColor||'',o.paint||'',!!(o.actor&&o.physics),...sides.get(o.id)])]));
     for(const [id,item] of actors)if(wanted.get(id)!==item.sig){visual.reset();release(item.root);actors.delete(id)}
     for(const o of p.objects){
       if(!actors.has(o.id)){
@@ -158,6 +159,7 @@ export function stage(canvas){
         const root=rig?rig.root:(EXTRA_PROP_IDS.includes(o.type)?buildExtraProp(T,o.type,o.paint):models(T,o.type,o.paint));
         if(!rig)set.add(root);
         const hands=rig?linkHands(rig,sides.get(o.id)):{};
+        if(rig)bindRig(rig,o.rigSpec,p.visualStyle);
         actors.set(o.id,{hands,sig:wanted.get(o.id),root,rig,body,face:rig&&attachFace(rig)});
       }
       actors.get(o.id).root.visible=o.visible;
@@ -189,7 +191,7 @@ export function stage(canvas){
     if(!p.objects.some(o=>o.physics)){
       signature='';plans.clear();failures=[];return;
     }
-    const sig=JSON.stringify([p.frames,p.set,p.board?.scenes,p.interactions,p.smartAnim,p.objects,p.lines.map(l=>[l.start,l.end,l.emotion,l.role])]);
+    const sig=JSON.stringify([p.frames,p.set,p.visualStyle,p.board?.scenes,p.interactions,p.smartAnim,p.objects,p.lines.map(l=>[l.start,l.end,l.emotion,l.role])]);
     if(signature===sig)return;
     signature=sig;plans.clear();failures=[];
     // Simulasikan tubuh sebelum mengambil posisi lepas dari telapak.
@@ -300,7 +302,7 @@ export function stage(canvas){
       const ground=Math.max(k.z,floorAt(p.set,k.x,k.y));
       const scale=o.actor.scale*ks;
       for(const [side,sign] of [['L',1],['R',-1]]){
-        const foot=animPose[side],x=sign*.125*scale,y=.5*Math.sin(foot.angle)*scale;
+        const foot=animPose[side],x=sign*(item.rig.motion?.dimensions.hip??.125)*scale,y=.5*Math.sin(foot.angle)*scale;
         const cos=Math.cos(a.yaw),sin=Math.sin(a.yaw);
         const height=floorAt(p.set,k.x+x*cos-y*sin,k.y+x*sin+y*cos);
         a[side]={...foot,lift:Math.max(foot.lift,animPose.flight)+(Math.max(k.z,height)-ground)/scale};
@@ -364,7 +366,7 @@ export function stage(canvas){
       const name='arm_'+o.hold.side;
       const elbow=owner.body?.links.find(l=>l.name===name)?.joint;
       const arm=elbow||owner.rig[name];
-      const wrist=arm.localToWorld(new T.Vector3(0,-.1,elbow?-.1375:-.325));
+      const wrist=arm.localToWorld(new T.Vector3(0,-.1,(elbow?-.1375:-.325)*(owner.rig.motion?.dimensions.arm??1)));
       prop.position.copy(set.worldToLocal(wrist));
       prop.rotation.z=owner.root.rotation.z;
     }
@@ -592,27 +594,32 @@ export function createCharPreview(canvas){
       return t;
     }});
 
-  let sig='',rig=null,face=null;
-  function render(entry,yawDeg=0,mood='ramah',action='diam'){
+  const visual=createVisualLayer(T);
+  let sig='',rig=null,face=null,dims;
+  function render(entry,yawDeg=0,mood='ramah',action='diam',style='roblox'){
     const safeActor={...entry.actor,id:'preview-actor'};
-    const nextSig=JSON.stringify([safeActor,entry.accessories||[],entry.accColor||'']);
+    const nextSig=JSON.stringify([safeActor,style,entry.rigSpec,entry.accessories||[],entry.accColor||'']);
     if(nextSig!==sig){
+      visual.reset();
       if(rig)release(rig.root);
       sig=nextSig;
       rig=spawn(kit,ct,safeActor);
       attachAccessories(T,rig,entry.accessories||[],entry.accColor||'#ef4444',safeActor);
+      dims=bindRig(rig,entry.rigSpec,style);
       face=attachFace(rig);
     }
     const a=idle([0,0],T.MathUtils.degToRad(yawDeg));
     pose(rig,0,a,{head:0,nod:0,waveR:action==='sapa'?wave(0.8,0,1.96):undefined});
-    const dist=Math.max(1.85,Math.min(3.8,2.75*Math.max(0.7,safeActor.scale)));
-    const mid=0.76*safeActor.scale;
+    const height=(dims.eye+.27*dims.head)*safeActor.scale;
+    const dist=Math.max(1.85,height*2.08,safeActor.scale*dims.width*2.2);
+    const mid=.51*height;
     cam.position.set(0,mid+0.24,dist);cam.lookAt(0,mid,0);
     face(sampleFace({lines:[]},'preview-actor',0,{mood,look:0,blinks:[]}));
     for(const fn of after)fn(0);
-    r.render(scene,cam);
+    visual.render(style,{scene,camera:cam,actors:[{rig,root:rig.root}]},()=>r.render(scene,cam));
   }
   function dispose(){
+    visual.reset();
     if(rig)release(rig.root);
     release(ped);release(rimRing);
     r.dispose();

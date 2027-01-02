@@ -48,6 +48,11 @@ async def run(a):
                     Object.hasOwn(window.visualStyles??{},id)''',a.gaya)
                 if not supported:raise ValueError('Gaya visual tidak didukung oleh adegan ini: '+a.gaya)
                 await page.evaluate('id => window.setVisualStyle(id)',a.gaya)
+            if a.rig:
+                supported=await page.evaluate('''id => typeof window.setRigProfile==="function" &&
+                    Object.hasOwn(window.rigLabels??{},id)''',a.rig)
+                if not supported:raise ValueError('Profil rig tidak didukung oleh adegan ini: '+a.rig)
+                await page.evaluate('id => window.setRigProfile(id)',a.rig)
             info=await page.evaluate('window.animationInfo || null')
             if info and (info['fps']!=a.fps or info['width']*h!=info['height']*w):
                 raise ValueError(f'FPS atau rasio tidak sesuai dengan adegan {info}')
@@ -82,6 +87,7 @@ if __name__=='__main__':
     p.add_argument('root',type=Path,help='Folder index.html')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--browser',help='Path Chromium jika tidak memakai bawaan Playwright')
+    p.add_argument('--rig',help='Profil dalam window.rigLabels, misalnya otomatis')
     p.add_argument('--gaya',help='ID dalam window.visualStyles, jika didukung adegan')
     p.add_argument('--size',default='1080x1920')
     p.add_argument('--fps',type=int,default=30)

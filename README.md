@@ -10,6 +10,16 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
 
+## V4.4 · Dua postur, satu cangkir
+
+**Bagaimana Jalu menerima kopi dari Nara kalau panjang lengan mereka berbeda?** Pilih profil tubuh per tokoh. Gerak langkah dan jangkauan tangan mengikuti ukuran baru. Lihat F15 untuk jabat tangan, F67 saat Nara mengambil cangkir dan F94 saat Jalu menerimanya.
+
+[![Jalu menerima cangkir dari Nara dalam gaya Cartoon World](docs/rig-v440.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v4.4.0/docs/rig-v440.mp4)
+
+**[Tonton 7,5 detik](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v4.4.0/docs/rig-v440.mp4)** · [Proyek untuk diedit](examples/studio/Dua-Postur.json) · [Panduan rig dan gerak](docs/v44.md) · [Kode adaptor](skills/natural-motion/scripts/adaptor.mjs)
+
+Agen dapat menggunakan `--rig otomatis` pada contoh V2.2. Di Rex Studio, pilih tokoh lalu buka **Character Creator → Tubuh**. Atur kepala, badan, lengan, kaki dan ayunan. Untuk menjaga tampilan lama, proyek tanpa profil tubuh memakai **Klasik**. Rig eksternal dengan sumbu yang sesuai dapat memakai pemetaan rotasi lewat kode.
+
 ## V4.3 · Satu adegan, lima gaya
 
 Bagaimana ekspresi Jalu saat tahu harga kopinya tujuh puluh ribu? Bandingkan **Roblox, Low Poly, Minecraft, Cartoon World dan Flatink**. Lima render ini memakai gerak, kamera dan suara yang sama.

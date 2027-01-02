@@ -6,6 +6,8 @@ description: Jaga desain dan proporsi tokoh saat berganti adegan atau episode. G
 
 Mulai dari rig atau lembar karakter terakhir yang disetujui. Pertahankan berkas sumber dan nama tokohnya. Bila ada beberapa versi, cocokkan dengan episode yang disebut pengguna. Jangan mengarang ulang desain dari nama saja.
 
+Untuk variasi tubuh pada proyek rex-1, simpan `rigSpec` di objek tokoh di luar `actor`. Gunakan [profil V4.4](../../docs/v44.md) yang sama saat tokoh kembali. Catat pilihan otomatis jika proporsi memang boleh berubah mengikuti gaya.
+
 ## Membuat pemeran
 
 1. Pisahkan **identitas tetap** seperti tinggi, siluet, warna kulit, rambut, skala, aksesori dan versi rig dari **keadaan adegan** seperti posisi tubuh, ekspresi, debu dan cedera. Simpan rig di satu tempat dan impor untuk setiap shot.

@@ -1,3 +1,4 @@
+import {dimensionsFor} from './adaptor.mjs';
 import {styleId} from './gaya.mjs';
 import {validateInteractions} from './interaksi.mjs';
 import {validateActing} from './lakon.mjs';
@@ -115,6 +116,10 @@ export function validate(p){
     add(o.id);
     check(str(o.name,40)&&typeof o.visible==='boolean'&&sorted(o.keys,p.frames),'Nama atau urutan pose tidak valid');
     if(o.locked!==undefined)check(typeof o.locked==='boolean','Status kunci objek tidak valid');
+    if(o.rigSpec!==undefined){
+      check(o.type==='tokoh','Hanya tokoh boleh memakai profil rig.');
+      dimensionsFor(o.rigSpec,p.visualStyle);
+    }
     if(o.type==='tokoh'){
       const voice=o.characterMeta?.voiceProfile?.voiceId;
       if(voice!==undefined)check(validVoice(voice),'Voice ID tidak valid. Jangan masukkan kunci API.');

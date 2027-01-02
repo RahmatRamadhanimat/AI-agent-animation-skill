@@ -87,6 +87,7 @@ export function pose(rig,t,state,{head=0,nod=0,waveL,waveR,seat=0,breath=1}={}) 
     arm.rotation.set((seat>0 ? -.42 : -.91*foot.angle)+(w?.forward ?? 0),
       -sign*(.065+(w?.outward ?? 0)),0);
   }
+  rig.motion?.apply(state,seat);
 }
 
 // Ikat properti Three.js ke tangan hanya di antara dua waktu kontak.

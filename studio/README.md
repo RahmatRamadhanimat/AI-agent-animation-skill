@@ -2,6 +2,14 @@
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
 
+## Profil tubuh v4.4
+
+Buka [Dua Postur, Satu Cangkir](../examples/studio/Dua-Postur.json). Pilih Jalu, lalu **Character Creator → Tubuh**. Pilih **Atlet**, **Voxel**, **Mungil**, **Ramping**, **Klasik** atau **Ikuti gaya visual**. Ganti angka untuk menyesuaikan satu bagian tubuh. Klik **Terapkan ke Adegan**. Periksa kontak di F15, F67 dan F94 sebelum menyimpan.
+
+![Pengaturan proporsi tubuh Jalu](../docs/studio-v440.jpg)
+
+[Panduan, API dan batas pemetaan](../docs/v44.md) · [Hasil render](../docs/rig-v440.mp4)
+
 ## Gaya visual v4.3
 
 1. Buka **Efek → Gaya visual**. Pilih Roblox, Low Poly, Minecraft, Cartoon World atau Flatink. Geser ke F121 pada demo bawaan untuk melihat reaksi Jalu. Gunakan Undo dan Redo untuk membandingkan.

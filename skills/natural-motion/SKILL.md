@@ -8,6 +8,8 @@ Untuk siku dan lutut, pijakan di dua ketinggian dan gerak jatuh dari samping, gu
 
 Mulai dengan tiga pose kunci setiap aksi, yaitu antisipasi, kontak dan pemulihan. Tentukan titik tumpu serta sasaran tokoh. Bila tokoh berbicara, gunakan jeda rekaman untuk memberi ruang bagi reaksi pendengar. Bedakan tempo tiap tokoh. Jangan membuat semua orang bergerak serempak.
 
+Untuk proporsi berbeda, pasang [adaptor](scripts/adaptor.mjs) sesuai [panduan V4.4](../../docs/v44.md). Gunakan `bindRig` sebelum pose pertama. Uji panjang langkah pada kaki terpendek. Petakan rotasi lokal dengan `poseBridge` hanya jika sumbu rig tujuan searah.
+
 ## Modul gerak
 
 Gunakan [gerak.mjs](scripts/gerak.mjs) bersama [contoh adegan](../../examples/v21/adegan.mjs). Data gerak dihitung dari waktu absolut dalam detik. Koordinat lantai memakai meter dengan Z ke atas, sumbu depan lokal −Y dan sudut dalam radian. `pose` memakai pivot Bang. Untuk rig lain pakai keluaran `travel`, `turn`, `wave` dan buat pemetaan pivot sendiri.
