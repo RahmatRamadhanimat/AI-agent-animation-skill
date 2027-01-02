@@ -119,6 +119,7 @@ function castFor(names,source,library,unique){
     if(prior){
       const {actor,accessories,accColor,characterMeta}=structuredClone(prior);
       o={id,name,type:'tokoh',visible:true,actor};
+      if(prior.wardrobe)o.wardrobe=structuredClone(prior.wardrobe);
       if(prior.rigSpec)o.rigSpec=structuredClone(prior.rigSpec);
       if(accessories)o.accessories=accessories;
       if(accColor)o.accColor=accColor;

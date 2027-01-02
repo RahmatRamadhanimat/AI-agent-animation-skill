@@ -1,3 +1,4 @@
+import {presets,lookFor} from './variasi.mjs';
 import {rigLabels,rigSwitcher,dimensionsFor} from './adaptor.mjs';
 import {visualStyles,createVisualLayer,styleId} from './gaya.mjs';
 import {sampleFace,attachFace} from './wajah.mjs';
@@ -8,7 +9,7 @@ import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {createAvatarKit} from './lib/avatar.js';
 import * as ct from './lib/codetex.js';
-import {spawn} from './profil.mjs';
+import {spawn,profile as actorProfile} from './profil.mjs';
 import {ease,travel,idle,turn,wave,pose} from './gerak.mjs';
 import {applyCamera,cameraPlan} from './kamera.mjs';
 import {kedai} from './kedai.mjs';
@@ -58,16 +59,25 @@ const kit=createAvatarKit({SET,FPS,L:{glow:1},afterFrame:f=>after.push(f),
     return texture;
   }
 });
-const [a,b]=await Promise.all(['jalu','nara'].map(async name=>{
+const wardrobe=document.documentElement.dataset.koleksi==='1'?[presets(0),presets(1)]:[];
+const [a,b]=await Promise.all(['jalu','nara'].map(async (name,index)=>{
   const response=await fetch('./'+name+'.json');
   if (!response.ok) throw new Error('Profil tidak tersedia '+name);
-  return spawn(kit,ct,await response.json());
+  const person={actor:await response.json(),wardrobe:wardrobe[index]};
+  const rig=spawn(kit,ct,lookFor(person).actor);
+  rig.person=person;
+  return rig;
 }));
 
 const actors=[a,b].map(rig=>({rig,root:rig.root}));
 const switches=[rigSwitcher(a),rigSwitcher(b)];
 let profile=params.get('rig')??'klasik';
 function applyProfile(){
+  for(const rig of [a,b]){
+    const selected=lookFor(rig.person,style);
+    rig.identity=actorProfile(selected.actor);
+    rig.costume=selected.look;
+  }
   for(const setRig of switches)setRig({profile},style);
 }
 applyProfile();

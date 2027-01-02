@@ -1,3 +1,4 @@
+import {choices,collection,lookFor} from './variasi.mjs';
 import {rigLabels,dimensionsFor,factors} from './adaptor.mjs';
 import {visualStyles,withStyle} from './gaya.mjs';
 import {openInteractions} from './panel-interaksi.mjs';
@@ -1112,6 +1113,7 @@ function inspect(){
           accColor:o.accColor||'#ef4444',
           altOutfits:structuredClone(o.characterMeta?.altOutfits||[]),
           actor:structuredClone(o.actor),
+          ...(o.wardrobe?{wardrobe:structuredClone(o.wardrobe)}:{}),
           ...(o.rigSpec?{rigSpec:structuredClone(o.rigSpec)}:{}),
           history:structuredClone(o.characterMeta?.history||[{rev:o.actor.revision,at:'adegan',note:'Dari adegan aktif'}]),
           builtin:false,
@@ -1921,6 +1923,7 @@ refresh();info.hidden=true;
 
 // Character Creator Modal (v3.2)
 const creatorModal=$('#creator-modal');
+let creatorStyle='roblox',applyStyle=false;
 let creatorPreview=null,creatorDraft=null,creatorTargetId=null,creatorTab='look',creatorYaw=18,creatorMood='ramah',creatorAction='diam';
 
 function closeCreator(){
@@ -1932,16 +1935,34 @@ creatorModal.onclose=()=>{if(creatorPreview){creatorPreview.dispose();creatorPre
 
 function renderCreatorPreview(){
   if(!creatorDraft||!creatorPreview)return;
-  creatorPreview.render(creatorDraft,creatorYaw,creatorMood,creatorAction,p.visualStyle);
+  creatorPreview.render(creatorDraft,creatorYaw,creatorMood,creatorAction,creatorStyle);
 }
 
 function renderCreator(){
   if(!creatorDraft)return;
   const d=creatorDraft,a=d.actor;
   $('#creator-title').textContent='Character Creator · '+d.name+' (Rev '+a.revision+')';
-  const tabs=[['look','Wajah & Rambut'],['rig','Tubuh'],['outfit','Pakaian & Aksesori'],['meta','Identitas & Suara']];
+  const tabs=[['variasi','Gaya'],['look','Wajah'],['rig','Tubuh'],['outfit','Pakaian'],['meta','Identitas']];
   let panelHtml='';
-  if(creatorTab==='look'){
+  if(creatorTab==='variasi'){
+    const current=d.wardrobe?.[creatorStyle]??{};
+    const fields=[['eyes','Mata'],['hair','Rambut'],['shirt','Busana'],['extra','Aksesori'],['build','Tubuh']];
+    const packages=collection[creatorStyle];
+    panelHtml=sel('cc-visual','Gaya pratinjau',creatorStyle,Object.entries(visualStyles))+
+      '<div class="cc-packages">'+packages.map(({title,values},i)=>{
+        const active=Object.entries(values).every(([k,v])=>current[k]===v);
+        return '<button type="button" data-preset="'+i+'" aria-pressed="'+active+'">'+
+          '<i style="--cloth:'+values.primary+';--trim:'+values.accent+'"></i>'+esc(title)+'</button>';
+      }).join('')+'</div>'+
+      '<div class="creator-grid">'+fields.map(([k,label])=>sel('cc-design-'+k,label,current[k]??'',
+        [['','Asli'],...Object.entries(choices[k])])).join('')+
+        '<div class="cc-swatches">'+field('cc-design-primary','Baju',current.primary??a.outfit.top,'color')+
+        field('cc-design-accent','Aksen',current.accent??'#ffbf42','color')+'</div></div>'+
+      button('cc-reset-design','Pulihkan tampilan gaya ini','undo','wide')+
+      '<label class="cc-apply-style"><input type="checkbox" id="cc-use-style" '+(applyStyle?'checked':'')+
+      '>Ganti gaya seluruh proyek saat diterapkan</label>'+
+      note('Tiap gaya menyimpan variasi sendiri. Pilihan Asli mengikuti desain dasar. Aksesori di sini menggantikan aksesori kepala bawaan.');
+  }else if(creatorTab==='look'){
     panelHtml='<div class="creator-grid">'+
       field('cc-skin','Warna kulit',a.skin,'color')+
       field('cc-hair-color','Warna rambut',a.hair.color,'color')+
@@ -1955,7 +1976,7 @@ function renderCreator(){
       num('cc-seed','Seed acak',a.seed,1,99999,1)+
     '</div>';
   }else if(creatorTab==='rig'){
-    const dim=dimensionsFor(d.rigSpec,p.visualStyle);
+    const dim=dimensionsFor(d.rigSpec,creatorStyle);
     panelHtml=sel('cc-rig','Profil tubuh',d.rigSpec?.profile??'klasik',Object.entries(rigLabels))+
       note('Profil aktif · '+rigLabels[dim.profile]+'. Angka 1 berarti ukuran asli. Memilih profil akan mengatur ulang angka.')+
       '<div class="creator-grid">'+Object.entries(factors).map(([k,label])=>
@@ -2010,6 +2031,7 @@ function renderCreator(){
     $('#creator-body').innerHTML=
       '<div class="creator-layout">'+
         '<div class="creator-stage">'+
+          '<strong id="cc-title-style"></strong>'+
           '<canvas id="creator-canvas" width="248" height="290" aria-label="Pratinjau 3D karakter"></canvas>'+
           '<div class="muted" style="font-size:10.5px">Seret untuk memutar 360°</div>'+
           '<div class="creator-moods" id="cc-moods"></div>'+
@@ -2057,8 +2079,9 @@ function renderCreator(){
           if(prev.acting)updated.acting=prev.acting;
           if(prev.physics)updated.physics=prev.physics;
           updated.visible=prev.visible;
-          updated.locked=prev.locked;
+          if(prev.locked!==undefined)updated.locked=prev.locked;
           updated.actor.revision=Math.max(prev.actor.revision+1,entry.actor.revision);
+          if(applyStyle)proj.visualStyle=creatorStyle;
           proj.objects[idx]=updated;
         });
         if(!applied)return;
@@ -2067,7 +2090,10 @@ function renderCreator(){
         const oid=id();
         const obj=charToObject(entry,oid,0,0,0,0);
         selected=oid;tab='object';
-        if(!await update(proj=>proj.objects.push(obj)))return;
+        if(!await update(proj=>{
+          if(applyStyle)proj.visualStyle=creatorStyle;
+          proj.objects.push(obj);
+        }))return;
         toast(entry.name+' ditambahkan ke adegan.');
       }
       closeCreator();
@@ -2080,14 +2106,39 @@ function renderCreator(){
   all('[data-cc-tab]').forEach(b=>b.onclick=()=>{creatorTab=b.dataset.ccTab;renderCreator()});
   $('#cc-panel').innerHTML=panelHtml;
 
+  const override=d.wardrobe?.[creatorStyle];
+  $('#cc-title-style').textContent=visualStyles[creatorStyle]+(override?' · variasi':' · asli');
+  if(creatorTab!=='variasi'&&override)$('#cc-panel').insertAdjacentHTML('afterbegin',
+    note('Kamu mengedit desain dasar. Pilihan khusus di tab Gaya tetap diutamakan.'));
   // Bind controls by tab
-  if(creatorTab==='rig'){
+  if(creatorTab==='variasi'){
+    function setDesign(value){
+      d.wardrobe??={};
+      if(Object.keys(value).length)d.wardrobe[creatorStyle]=value;
+      else delete d.wardrobe[creatorStyle];
+      if(!Object.keys(d.wardrobe).length)delete d.wardrobe;
+      renderCreator();
+    }
+    on('cc-visual',value=>{creatorStyle=value;renderCreator()});
+    on('cc-use-style',v=>applyStyle=v);
+    all('#cc-panel [data-preset]').forEach(btn=>btn.onclick=()=>{
+      const values=collection[creatorStyle][Number(btn.dataset.preset)].values;
+      setDesign({...override,...values});
+    });
+    for(const key of [...Object.keys(choices),'primary','accent'])on('cc-design-'+key,v=>{
+      const next={...override};
+      if(v)next[key]=v;
+      else delete next[key];
+      setDesign(next);
+    });
+    click('cc-reset-design',()=>setDesign({}));
+  }else if(creatorTab==='rig'){
     function reset(profile){d.rigSpec={profile};renderCreator()}
     on('cc-rig',reset);
     click('cc-rig-reset',()=>reset(d.rigSpec?.profile??'klasik'));
     for(const k of Object.keys(factors))on('cc-rig-'+k,v=>{
       const next={...d.rigSpec,[k]:v};
-      try{dimensionsFor(next,p.visualStyle)}catch(err){renderCreator();throw err}
+      try{dimensionsFor(next,creatorStyle)}catch(err){renderCreator();throw err}
       d.rigSpec=next;renderCreatorPreview();
     });
   }else if(creatorTab==='look'){
@@ -2153,6 +2204,7 @@ function openCreator(entry,targetObjId=null){
   pause();
   creatorDraft=structuredClone(entry);
   creatorTargetId=targetObjId;
+  creatorStyle=p.visualStyle??'roblox';applyStyle=false;
   creatorTab='look';
   creatorYaw=18;
   creatorMood=creatorDraft.defaultMood||'ramah';
@@ -2171,7 +2223,7 @@ click('creator-export',()=>{
 });
 click('creator-import',()=>file('.json',async f=>{
   const parsed=parseCharacterJson(await f.text());
-  creatorDraft=parsed;
+  creatorDraft=parsed;applyStyle=false;
   renderCreator();
   toast('Karakter '+parsed.name+' dimuat. Klik Simpan ke Perpustakaan untuk menyimpan permanen.');
 }));
@@ -2182,7 +2234,7 @@ refreshLibrary();
 // Public API (100% compatible with v3.0 & v3.1 tools & tests)
 window.setAnimationTime=s=>seek(s*fps);
 window.studio={
-  visualStyles,withStyle,rigLabels,dimensionsFor,
+  visualStyles,withStyle,rigLabels,dimensionsFor,collection,lookFor,
   exampleScript,
   fromScript:(text,options)=>fromScript(text,p,charLibrary,options),
   scene:(f=frame)=>p.board?structuredClone(sceneAt(p,f)):null,

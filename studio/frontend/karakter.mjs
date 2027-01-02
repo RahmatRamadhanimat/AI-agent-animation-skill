@@ -1,3 +1,4 @@
+import {validateWardrobe} from './variasi.mjs';
 import {dimensionsFor} from './adaptor.mjs';
 // Perpustakaan karakter permanen (preset ikonik Indonesia + karakter kustom di penyimpanan lokal).
 import {profile} from './profil.mjs';
@@ -282,6 +283,7 @@ export function parseCharacterJson(raw) {
   }
   profile(data.actor);
   dimensionsFor(data.rigSpec);
+  validateWardrobe(data.wardrobe);
   if(!validVoice(data.voiceProfile?.voiceId??''))throw Error('Voice ID karakter tidak valid.');
   return {
     uid: 'char-' + crypto.getRandomValues(new Uint32Array(2)).join(''),
@@ -302,6 +304,7 @@ export function parseCharacterJson(raw) {
     accColor: /^#[0-9a-f]{6}$/i.test(data.accColor || '') ? data.accColor : '#ef4444',
     altOutfits: Array.isArray(data.altOutfits) ? data.altOutfits : [],
     actor: structuredClone(data.actor),
+    ...(data.wardrobe?{wardrobe:structuredClone(data.wardrobe)}:{}),
     ...(data.rigSpec?{rigSpec:structuredClone(data.rigSpec)}:{}),
     history: Array.isArray(data.history) ? data.history : [{ rev: 1, at: nowIso(), note: 'Diimpor dari JSON' }],
     builtin: false,
@@ -335,6 +338,7 @@ export function charToObject(entry, objId, x = 0, y = 0, z = 0, yaw = 0) {
   actor.id = objId;
   return {
     id: objId,
+    ...(entry.wardrobe?{wardrobe:structuredClone(entry.wardrobe)}:{}),
     ...(entry.rigSpec?{rigSpec:structuredClone(entry.rigSpec)}:{}),
     name: String(entry.name).slice(0, 40),
     type: 'tokoh',

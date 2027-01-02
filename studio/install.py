@@ -57,6 +57,8 @@ def build(dest):
         modules.append('gaya.mjs')
         shutil.copy2(SKILLS/'natural-motion'/'scripts'/'adaptor.mjs',src)
         modules.append('adaptor.mjs')
+        shutil.copy2(SKILLS/'character-dna'/'scripts'/'variasi.mjs',src)
+        modules.append('variasi.mjs')
         shutil.copy2(HERE/'vendor/mp4-muxer.mjs',src)
         modules.append('mp4-muxer.mjs')
         template=(HERE/'frontend/index.html').read_text(encoding='utf8')

@@ -1,3 +1,4 @@
+import {validateWardrobe} from './variasi.mjs';
 import {dimensionsFor} from './adaptor.mjs';
 import {styleId} from './gaya.mjs';
 import {validateInteractions} from './interaksi.mjs';
@@ -116,6 +117,10 @@ export function validate(p){
     add(o.id);
     check(str(o.name,40)&&typeof o.visible==='boolean'&&sorted(o.keys,p.frames),'Nama atau urutan pose tidak valid');
     if(o.locked!==undefined)check(typeof o.locked==='boolean','Status kunci objek tidak valid');
+    if(o.wardrobe!==undefined){
+      check(o.type==='tokoh','Variasi gaya hanya untuk tokoh.');
+      validateWardrobe(o.wardrobe);
+    }
     if(o.rigSpec!==undefined){
       check(o.type==='tokoh','Hanya tokoh boleh memakai profil rig.');
       dimensionsFor(o.rigSpec,p.visualStyle);

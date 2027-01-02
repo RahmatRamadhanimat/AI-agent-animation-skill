@@ -835,3 +835,19 @@ dialog::backdrop{background:#05060bbf;backdrop-filter:blur(3px)}
   .creator-scroll{overflow:visible}
   .creator-footer,.creator-footer .tools{justify-content:center}
 }
+
+/* Variasi per gaya di Character Creator */
+#cc-title-style{font-size:12px;letter-spacing:.02em;color:#c9c4ff}
+.creator-tabs button{min-width:0}
+.creator-layout{min-height:500px}
+.cc-packages,.cc-swatches,.cc-apply-style{display:flex;align-items:center;gap:8px}
+.cc-packages{margin:10px 0;background:#10121e;border-radius:9px;padding:4px}
+.cc-packages button{flex:1;gap:9px;white-space:normal;font-size:12px;min-height:42px}
+.cc-packages i{width:26px;height:26px;border-radius:8px;flex:none;
+  background:linear-gradient(135deg,var(--cloth) 55%,var(--trim) 56%);border:1px solid #ffffff50}
+.cc-swatches{justify-content:space-between}
+.cc-swatches .split input[type=color]{width:40px}
+.cc-apply-style{margin:14px 0 4px;font-size:12px;color:#dddff3;cursor:pointer}
+#cc-panel .creator-grid select{min-width:0}
+#cc-reset-design{margin-top:7px}
+@media(max-width:740px){.creator-tabs button{flex:1 1 28%}.cc-packages button{padding:5px}}

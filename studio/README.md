@@ -1,6 +1,14 @@
-# Rex Studio 4.2
+# Rex Studio 4.5
 
 Rex Studio adalah editor lokal untuk adegan 3D bergaya balok. Jika hanya ingin menggunakan skill, ikuti [panduan agen](../AGENTS.md). Folder ini boleh dikeluarkan seluruhnya. Editor menggunakan aset dari repositori saat dikemas. Setelah dikemas, cukup bawa satu HTML.
+
+## Desain tokoh per gaya v4.5
+
+![Pilihan desain Jalu di tab Gaya](../docs/studio-v450.jpg)
+
+Buka [Lima Tampilan](../examples/studio/Lima-Tampilan.json), pilih Jalu lalu buka **Character Creator → Gaya**. Ubah satu tampilan dan pindah ke gaya lain untuk membandingkannya. Pilih **Terapkan ke Adegan** untuk menyimpan perubahan pada tokoh. Gaya proyek hanya ikut berubah jika kotaknya dicentang.
+
+[Panduan dan contoh untuk agen](../docs/v45.md) · [Video lima panel](../docs/kreator-v450.mp4)
 
 ## Profil tubuh v4.4
 

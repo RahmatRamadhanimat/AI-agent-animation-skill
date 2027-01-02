@@ -10,6 +10,14 @@ Buat naskah, atur akting tokoh, bangun adegan 2D atau 3D, lalu periksa hasil ren
 
 [Mulai dengan agen](AGENTS.md) · [Panduan render lokal](docs/render.md) · [Contoh naskah](examples/warung.json) · [Sumber dan lisensi](SUMBER.md)
 
+## V4.5 · Satu tokoh, lima tampilan
+
+Jalu bisa memakai gogel saat menjadi perakit voxel dan headphone saat bergaya Cartoon World. Simpan pilihannya sekali, lalu gunakan lagi di episode berikutnya. Tersedia **10 desain awal** dengan pilihan mata, rambut, busana, aksesori, warna dan bentuk tubuh.
+
+[![Reaksi Jalu dalam lima gaya dengan satu trek dialog](docs/kreator-v450.jpg)](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v4.5.0/docs/kreator-v450.mp4)
+
+**[Tonton 4 detik](https://github.com/RahmatRamadhanimat/AI-agent-animation-skill/raw/refs/tags/v4.5.0/docs/kreator-v450.mp4)** · [Proyek Jalu dan Nara](examples/studio/Lima-Tampilan.json) · [Gunakan dengan agen atau Studio](docs/v45.md) · [Koleksi desain](skills/character-dna/scripts/variasi.mjs)
+
 ## V4.4 · Dua postur, satu cangkir
 
 **Bagaimana Jalu menerima kopi dari Nara kalau panjang lengan mereka berbeda?** Pilih profil tubuh per tokoh. Gerak langkah dan jangkauan tangan mengikuti ukuran baru. Lihat F15 untuk jabat tangan, F67 saat Nara mengambil cangkir dan F94 saat Jalu menerimanya.

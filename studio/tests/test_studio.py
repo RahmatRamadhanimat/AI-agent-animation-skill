@@ -206,6 +206,67 @@ class Studio(unittest.TestCase):
             self.assertEqual(errors,[])
             browser.close()
 
+    def test_v45_creator(self):
+        """Variasi per gaya, ekspor, impor, naskah dan pelestarian audio."""
+        import json
+        from playwright.sync_api import sync_playwright
+        demo=json.loads((STUDIO.parent/'examples/studio/Lima-Tampilan.json').read_text())
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=os.getenv('QC_CHROMIUM'),
+                                      args=['--enable-webgl','--enable-unsafe-swiftshader'])
+            page=browser.new_page(viewport={'width':1440,'height':980})
+            errors=[]
+            page.on('pageerror',lambda e:errors.append(str(e)[:160]))
+            page.set_default_timeout(120000)
+            page.context.set_offline(True)
+            page.set_content(self.path.read_text(encoding='utf8'))
+            page.wait_for_function('window.isReady')
+            page.evaluate('studio.size(360)')
+            page.evaluate('window.beforeSound=studio.sound()')
+            page.evaluate('d=>studio.load(d)',demo)
+            self.assertEqual(page.evaluate('studio.qc()'),[])
+            page.click('#open-creator')
+            page.click('[data-cc-tab="variasi"]')
+            page.select_option('#cc-visual','minecraft')
+            page.click('[data-preset="1"]')
+            page.select_option('#cc-design-build','ramping')
+            page.select_option('#cc-visual','flatink')
+            page.click('#cc-reset-design')
+            page.select_option('#cc-visual','minecraft')
+            self.assertEqual(page.input_value('#cc-design-build'),'ramping')
+            self.assertEqual(page.input_value('#cc-design-extra'),'pita')
+            self.assertEqual(page.evaluate('studio.project()'),demo)
+            with page.expect_download() as downloaded:
+                page.click('#creator-export')
+            page.click('#cc-reset-design')
+            with page.expect_file_chooser() as chooser:
+                page.click('#creator-import')
+            chooser.value.set_files(downloaded.value.path())
+            page.wait_for_function("document.querySelector('#cc-design-build')?.value==='ramping'")
+            page.check('#cc-use-style')
+            page.click('#cc-apply')
+            page.wait_for_function("studio.project().visualStyle==='minecraft'")
+            saved=page.evaluate('studio.project()')
+            look=saved['objects'][0]['wardrobe']
+            self.assertNotIn('flatink',look)
+            self.assertEqual(look['minecraft']['extra'],'pita')
+            self.assertEqual(look['roblox'],demo['objects'][0]['wardrobe']['roblox'])
+            self.assertEqual(saved['objects'][1],demo['objects'][1])
+            self.assertEqual(page.evaluate("studio.fromScript(studio.exampleScript).objects.find(o=>o.id==='jalu').wardrobe"),look)
+            frame=page.evaluate('studio.frame(121)')
+            page.evaluate('d=>studio.load(d)',dict(saved,visualStyle='flatink'))
+            self.assertNotEqual(page.evaluate('studio.frame(121)'),frame)
+            page.evaluate('d=>studio.load(d)',saved)
+            self.assertEqual(page.evaluate('studio.frame(121)'),frame)
+            self.assertTrue(page.evaluate('studio.sound()===beforeSound'))
+            self.assertTrue(page.evaluate("""async()=>{
+              const bad=studio.project();bad.objects[0].wardrobe.minecraft.hair='??';
+              try{await studio.load(bad)}catch(e){return /variasi/.test(e.message)}
+              return false
+            }"""))
+            self.assertEqual(errors,[])
+            browser.close()
+
     def test_v44_rig(self):
         """Proporsi aktor, oper cangkir, simpan ulang dan penggunaan lintas episode."""
         import json

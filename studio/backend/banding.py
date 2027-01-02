@@ -26,7 +26,7 @@ def montage(root, start, count, video):
         text.append(f"drawtext=font='DejaVu Sans\\:style=Bold':fontsize={size}:"
                     f"fontcolor=0x{color}:x={x}:y={y}:text='{words}'")
 
-    label(44, 58, 17, '97A3FF', 'REX   /   STUDIO     4.3')
+    label(44, 58, 17, '97A3FF', 'REX   /   STUDIO     4.5')
     label(40, 103, 47, 'FFFFFF', 'Satu adegan.')
     label(40, 162, 47, '79F2CC', 'Lima gaya.')
     label(44, 246, 18, 'C9CDDF', 'Jalu  +  Nara      /      Kedai Sore')

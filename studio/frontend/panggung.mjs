@@ -1,3 +1,4 @@
+import {lookFor} from './variasi.mjs';
 import {bindRig} from './adaptor.mjs';
 import {createVisualLayer} from './gaya.mjs';
 import {choreograph,linkHands} from './interaksi.mjs';
@@ -149,17 +150,19 @@ export function stage(canvas){
       sides.get(v.a).add(v.left);
       if(v.type!=='pickup')sides.get(v.b).add(v.right);
     }
-    const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.rigSpec,o.rigSpec?.profile==='otomatis'?p.visualStyle:null,o.accessories||[],o.accColor||'',o.paint||'',!!(o.actor&&o.physics),...sides.get(o.id)])]));
+    const wanted=new Map(p.objects.map(o=>[o.id,JSON.stringify([o.type,o.actor,o.rigSpec,o.wardrobe?.[p.visualStyle??'roblox'],(o.wardrobe||o.rigSpec?.profile==='otomatis')?p.visualStyle:null,o.accessories||[],o.accColor||'',o.paint||'',!!(o.actor&&o.physics),...sides.get(o.id)])]));
     for(const [id,item] of actors)if(wanted.get(id)!==item.sig){visual.reset();release(item.root);actors.delete(id)}
     for(const o of p.objects){
       if(!actors.has(o.id)){
-        const rig=o.type==='tokoh'?spawn(kit,ct,o.actor):null;
+        const look=o.type==='tokoh'?lookFor(o,p.visualStyle):null;
+        const rig=look?spawn(kit,ct,look.actor):null;
+        if(rig)rig.costume=look.look;
         const body=rig&&o.physics?articulate(T,rig):null;
         if(rig)attachAccessories(T,rig,o.accessories||[],o.accColor||'#ef4444',o.actor);
         const root=rig?rig.root:(EXTRA_PROP_IDS.includes(o.type)?buildExtraProp(T,o.type,o.paint):models(T,o.type,o.paint));
         if(!rig)set.add(root);
         const hands=rig?linkHands(rig,sides.get(o.id)):{};
-        if(rig)bindRig(rig,o.rigSpec,p.visualStyle);
+        if(rig)bindRig(rig,look.spec,p.visualStyle);
         actors.set(o.id,{hands,sig:wanted.get(o.id),root,rig,body,face:rig&&attachFace(rig)});
       }
       actors.get(o.id).root.visible=o.visible;
@@ -597,15 +600,17 @@ export function createCharPreview(canvas){
   const visual=createVisualLayer(T);
   let sig='',rig=null,face=null,dims;
   function render(entry,yawDeg=0,mood='ramah',action='diam',style='roblox'){
-    const safeActor={...entry.actor,id:'preview-actor'};
-    const nextSig=JSON.stringify([safeActor,style,entry.rigSpec,entry.accessories||[],entry.accColor||'']);
+    const {actor,look,spec}=lookFor(entry,style);
+    const safeActor={...actor,id:'preview-actor'};
+    const nextSig=JSON.stringify([safeActor,style,look,spec,entry.accessories||[],entry.accColor||'']);
     if(nextSig!==sig){
       visual.reset();
       if(rig)release(rig.root);
       sig=nextSig;
       rig=spawn(kit,ct,safeActor);
       attachAccessories(T,rig,entry.accessories||[],entry.accColor||'#ef4444',safeActor);
-      dims=bindRig(rig,entry.rigSpec,style);
+      rig.costume=look;
+      dims=bindRig(rig,spec,style);
       face=attachFace(rig);
     }
     const a=idle([0,0],T.MathUtils.degToRad(yawDeg));

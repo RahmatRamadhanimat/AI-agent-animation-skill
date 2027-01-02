@@ -70,7 +70,22 @@ export function attachFace(actor) {
         curve(x-.107,up+a,x,up-(style.brows==='flat'?0:.07),x+.107,up-a,thick);
       }
       if(h<.014) curve(x-.075,y,x,y+.035,x+.075,y,.025);
-      else {
+      else if(actor.costume?.eyes==='pixel'){
+        ctx.fillStyle=ink;ctx.fillRect(bx-.067,y-h,.134,2*h);
+        ctx.fillStyle='#fffbec';ctx.fillRect(bx-.041,y-h*.79,.055,h*.64);
+        ctx.fillStyle='#cd8051';ctx.fillRect(bx+.003,y+h*.49,.049,h*.32);
+      }else if(actor.costume?.eyes==='binar'){
+        ellipse(x,y,.092,h*1.14,ink);ellipse(x,y,.079,h,'#fff7ee');
+        ellipse(x+.021*look,y,.061,h,'#723d37');
+        ellipse(x+.021*look,y-.08*h,.048,h*.82,ink);
+        ellipse(x+.021*look-.02,y-.42*h,.023,.26*h,'#fff');
+        ellipse(x+.021*look+.025,y+.45*h,.012,.135*h,'#fff');
+      }else if(actor.costume?.eyes==='tajam'){
+        ctx.save();ctx.translate(x,y);ctx.rotate(-sign*.16);
+        ellipse(0,0,.092,h*.82,ink);ellipse(0,0,.079,h*.68,'#fff7e9');
+        ellipse(.027*look,0,.05,h*.72,ink);ellipse(.027*look+.012,-.23*h,.016,h*.18,'#fff');
+        curve(-.095,-.46*h,0,-.94*h,.095,-.46*h,.028);ctx.restore();
+      }else {
         ellipse(bx,y,.065,h,ink);
         ellipse(bx+.016,y-.37*h,.022,.265*h,'#fffdfa');
         ellipse(bx-.021,y+.29*h,.008,.10*h,'#f5c797');
